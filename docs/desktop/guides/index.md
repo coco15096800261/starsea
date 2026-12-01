@@ -1,14 +1,14 @@
-# OpenWorker Desktop
+# Starsea Desktop
 
 Turn a request into finished work, using your files and the apps you already use.
 
-OpenWorker runs on your computer and works with the context you share. Ask it to prepare a brief, investigate a codebase or finish a task across connected apps. It reads, uses tools and creates files while you follow its progress and decide which actions to allow.
+Starsea runs on your computer and works with the context you share. Ask it to prepare a brief, investigate a codebase or finish a task across connected apps. It reads, uses tools and creates files while you follow its progress and decide which actions to allow.
 
 ## Start with work you already have
 
-Give OpenWorker an outcome and the material it needs. You can start with a single folder; connected apps are optional.
+Give Starsea an outcome and the material it needs. You can start with a single folder; connected apps are optional.
 
-![Three meeting notes flow into OpenWorker, where you review the proposed action, and become a brief with decisions, open questions and next steps.](images/notes-to-brief.svg)
+![Three meeting notes flow into Starsea, where you review the proposed action, and become a brief with decisions, open questions and next steps.](images/notes-to-brief.svg)
 
 - **Make sense of information.** Compare documents, pull together research and turn scattered notes into a clear recommendation.
 - **Move a project forward.** Explore code, investigate a failing test or prepare changes you can review.
@@ -50,6 +50,6 @@ Your conversations and app settings are stored locally. When you use a cloud mod
 <details>
 <summary>Looking to build your own AI application?</summary>
 
-This documentation is for using the OpenWorker Desktop App. The [OpenWorker Harness SDK](https://openworker.com/docs/sdk/) is for developers building their own desktop or web applications with agents, tools and durable sessions.
+This documentation is for using the Starsea Desktop App. The [Starsea Harness SDK](https://openworker.com/docs/sdk/) is for developers building their own desktop or web applications with agents, tools and durable sessions.
 
 </details>

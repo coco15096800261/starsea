@@ -35,7 +35,7 @@ def test_settings_rest_roundtrip(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(data_dir=tmp_path / "data")
     client = TestClient(create_app(manager))
 
@@ -74,7 +74,7 @@ def test_default_model_and_onboarding_persist(tmp_path, monkeypatch):
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     data_dir = tmp_path / "data"
     client = TestClient(create_app(SessionManager(data_dir=data_dir)))
 
@@ -107,7 +107,7 @@ def test_nav_layout_setting_roundtrips(tmp_path, monkeypatch):
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     data_dir = tmp_path / "data"
     client = TestClient(create_app(SessionManager(data_dir=data_dir)))
 
@@ -136,12 +136,12 @@ def test_scratch_base_setting_persists_and_drives_provisioning(tmp_path, monkeyp
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     data_dir = tmp_path / "data"
     client = TestClient(create_app(SessionManager(data_dir=data_dir)))
 
-    # defaults to ~/OpenWorker
-    assert client.get("/v1/settings").json()["scratch_base"] == "~/OpenWorker"
+    # defaults to ~/Starsea
+    assert client.get("/v1/settings").json()["scratch_base"] == "~/Starsea"
 
     base = tmp_path / "my coworker files"
     resp = client.post("/v1/settings/scratch-base", json={"path": str(base)}).json()
@@ -165,7 +165,7 @@ def test_ollama_models_gated_on_liveness(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(data_dir=tmp_path / "data")
     manager.add_model("ollama:llama3.3")
 
@@ -183,7 +183,7 @@ def _ollama_manager(tmp_path, monkeypatch, pulled=("qwen2.5:7b-instruct",)):
     from coworker.server.manager import SessionManager
 
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
 
     from coworker.providers import ollama_facts, probe_http
 

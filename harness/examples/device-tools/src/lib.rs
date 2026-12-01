@@ -1,4 +1,4 @@
-//! Partner-owned Windows tools. No dependency on OpenWorker's engine.
+//! Partner-owned Windows tools. No dependency on Starsea's engine.
 #[cfg(windows)]
 use openworker_tools::ToolOutput;
 use openworker_tools::{Tool, ToolContext, ToolDescriptor, ToolError, ToolFuture, ToolRegistry};

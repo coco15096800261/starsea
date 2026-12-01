@@ -402,7 +402,7 @@ def test_complete_salvages_only_when_tools_requested():
 
 # -- manager get/set_provider ---------------------------------------------------
 def test_manager_provider_config(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -425,7 +425,7 @@ def test_manager_provider_config(tmp_path, monkeypatch):
 def test_custom_openai_compatible_provider_routes_and_persists(tmp_path, monkeypatch):
     """A custom route owns its key/endpoint and strips only its own prefix. The slug
     must not be a built-in provider's name (openrouter is one now), so a neutral one."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -473,7 +473,7 @@ def test_custom_openai_compatible_provider_routes_and_persists(tmp_path, monkeyp
 
 
 def test_custom_provider_requires_safe_route_and_complete_config(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -491,7 +491,7 @@ def test_custom_provider_requires_safe_route_and_complete_config(tmp_path, monke
 
 def test_custom_provider_slug_cannot_shadow_a_built_in(tmp_path, monkeypatch):
     """A custom route prefix is the model id's namespace; a built-in's name is taken."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -505,7 +505,7 @@ def test_custom_provider_slug_cannot_shadow_a_built_in(tmp_path, monkeypatch):
 def test_custom_provider_key_change_reaches_the_router(tmp_path, monkeypatch):
     """Re-saving a custom provider's key rebuilds its client (the adopt step used to look
     the descriptor up without the store and skip the refresh for custom routes)."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -520,7 +520,7 @@ def test_custom_provider_key_change_reaches_the_router(tmp_path, monkeypatch):
 def test_custom_provider_lists_models_from_its_server(tmp_path, monkeypatch):
     """"Fetch from server" reads GET /models with the saved key; a server without the
     listing comes back as a note, not a failure."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -546,7 +546,7 @@ def test_custom_provider_lists_models_from_its_server(tmp_path, monkeypatch):
 
 
 def test_custom_provider_verify_allows_missing_models_endpoint(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -562,7 +562,7 @@ def test_custom_provider_verify_allows_missing_models_endpoint(tmp_path, monkeyp
 
 
 def test_custom_provider_verify_applies_endpoint_transport_policy(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -586,7 +586,7 @@ def test_manager_curated_models(tmp_path, monkeypatch):
     """No seed list: the picker is the curated matrix filtered to key-holding providers,
     plus user-added custom ids. A fresh install shows only the (not-yet-usable) default.
     """
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.providers.registry import provider_descriptors
 
     for d in provider_descriptors():  # ambient dev-shell keys must not leak in
@@ -639,7 +639,7 @@ def test_manager_curated_models(tmp_path, monkeypatch):
 
 
 def test_set_provider_auto_adds_recommended_when_pulled(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -654,7 +654,7 @@ def test_set_provider_auto_adds_recommended_when_pulled(tmp_path, monkeypatch):
 
 
 def test_set_provider_skips_recommended_when_not_pulled(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -706,7 +706,7 @@ def test_anthropic_gemini_capabilities():
 
 
 def test_anthropic_gemini_provider_config(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     from coworker.server.manager import SessionManager
@@ -733,7 +733,7 @@ def test_anthropic_gemini_provider_config(tmp_path, monkeypatch):
 
 
 def test_first_configured_provider_wins_default(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "GEMINI_API_KEY"):
         monkeypatch.delenv(var, raising=False)
     from coworker.server.manager import SessionManager
@@ -753,7 +753,7 @@ def test_first_configured_provider_wins_default(tmp_path, monkeypatch):
 
 
 def test_surface_visibility(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -779,7 +779,7 @@ def test_surface_visibility(tmp_path, monkeypatch):
 
 
 def test_provider_suggested_models(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     mgr = SessionManager(data_dir=tmp_path)
@@ -817,7 +817,7 @@ def test_router_on_use_failures_never_break_the_call():
 def test_manager_key_hygiene_stamps(tmp_path, monkeypatch):
     """set_provider stamps key_set_at; _note_provider_use records (throttled) last_used_at;
     get_providers exposes both for the Settings pane."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from datetime import date
 
     from coworker.server.manager import SessionManager
@@ -852,7 +852,7 @@ def test_manager_azure_card_saves_endpoint_and_key_and_verifies_at_the_resource(
     """Settings ▸ Models for Azure OpenAI: both fields are required to save; the stored
     endpoint comes back for prefilling, the key never does; Test probes the resource with
     the merged (stored + typed) fields; nothing is auto-added to the picker (no catalogue)."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.delenv("AZURE_OPENAI_API_KEY", raising=False)
     from coworker.server.manager import SessionManager
 

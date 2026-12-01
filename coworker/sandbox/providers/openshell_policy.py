@@ -14,7 +14,7 @@ from typing import Any, Optional, Sequence
 
 from .. import network_profiles
 
-RUNNER_MOUNT = "/opt/openworker"
+RUNNER_MOUNT = "/opt/starsea"
 RUNTIME_DIR = "/tmp"  # the runner's socket and HOME live here; always read-write
 
 # Read-only system paths every sandbox needs to run programs at all. With Landlock as a hard

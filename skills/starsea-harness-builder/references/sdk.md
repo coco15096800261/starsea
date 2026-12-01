@@ -15,7 +15,7 @@ The release matrix covers darwin/win32/linux and arm64/x64; Linux artifacts targ
 glibc. Do not put a macOS helper into a Linux container or promise musl support.
 
 Run the SDK in Node.js (a local script, Electron main or an application server). For Rust, the
-crate name remains `openworker-sdk`; npm package renaming does not rename Cargo
+crate name remains `starsea-sdk`; npm package renaming does not rename Cargo
 crates. Rust in-process embedding and the TypeScript managed subprocess are
 separate integration modes.
 

@@ -17,7 +17,7 @@ from coworker.server.manager import SessionManager
 @pytest.fixture
 def client(tmp_path, monkeypatch):
     # Isolate config.toml: no hand-set flag leaking in from the dev machine.
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     return TestClient(create_app(SessionManager(data_dir=tmp_path / "data")))
 
 
@@ -44,7 +44,7 @@ def test_shadow_is_independent_of_the_live_flag(client):
 
 
 def test_flags_persist_across_restart(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     data_dir = tmp_path / "data"
     c1 = TestClient(create_app(SessionManager(data_dir=data_dir)))
     c1.post("/v1/settings/auto-approve", json={"auto_approve": True})
@@ -59,7 +59,7 @@ def test_prefs_falls_back_to_config_when_unset(tmp_path, monkeypatch):
     state = tmp_path / "state"
     state.mkdir(parents=True)
     (state / "config.toml").write_text("auto_approve = true\n")
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(state))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(state))
     mgr = SessionManager(data_dir=tmp_path / "data")
     assert mgr.auto_approve() is True  # config value, no prefs entry
     # A prefs write then wins over config.
@@ -69,7 +69,7 @@ def test_prefs_falls_back_to_config_when_unset(tmp_path, monkeypatch):
 
 def test_build_engine_override_beats_config(tmp_path, monkeypatch):
     # build_engine's auto_approve arg (what the server passes) overrides the config value.
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.agent import build_engine
     from coworker.agents.chat import chat_agent
 

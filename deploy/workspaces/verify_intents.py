@@ -70,7 +70,7 @@ def run():
     # A test-owned finalizer holds the actual claim across a controller restart.
     pvc = json.loads(kube(workload,"get","pvc",ref["dataId"],"-o","json"))
     pv = pvc["spec"]["volumeName"]
-    marker="qualification.openworker.dev/hold"
+    marker="qualification.starsea.dev/hold"
     finalizers=pvc["metadata"].get("finalizers",[])
     kube(workload,"patch","pvc",ref["dataId"],"--type=json","-p",json.dumps([
         {"op":"test","path":"/metadata/resourceVersion","value":pvc["metadata"]["resourceVersion"]},

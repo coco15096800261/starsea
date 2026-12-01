@@ -120,7 +120,7 @@ def test_read_only_modes_and_self_protection_are_not_approvals_and_stay(tmp_path
     # Read-only modes hard-deny consequential calls regardless of the new mode existing.
     denied = _gate(tmp_path, Mode.PLAN).evaluate("run_shell", {"command": "rm -rf x"}, _Meta())
     assert not denied.allowed and not denied.needs_user
-    # The self-protection floor guards OpenWorker's own settings: a refusal, never a card,
+    # The self-protection floor guards Starsea's own settings: a refusal, never a card,
     # and the dangerous mode does not touch refusals.
     from coworker import permissions as perms
 
@@ -131,7 +131,7 @@ def test_read_only_modes_and_self_protection_are_not_approvals_and_stay(tmp_path
     gate = _gate(tmp_path, DANGEROUS)
     verdict = gate.evaluate("write_file", {"path": str(own), "content": "y"}, _Meta())
     assert not verdict.allowed and not verdict.needs_user
-    assert "OpenWorker's own settings" in verdict.reason
+    assert "Starsea's own settings" in verdict.reason
 
 
 # -- the downloaded-file floor in the engine ----------------------------------------
@@ -234,7 +234,7 @@ def test_server_downgrades_the_mode_unless_started_with_the_switch():
 def test_server_entrypoint_requires_the_switch_for_the_mode(monkeypatch):
     from coworker.server import run as server_run
 
-    monkeypatch.delenv("COWORKER_ALLOW_DANGEROUS_MODE", raising=False)
+    monkeypatch.delenv("STARSEA_ALLOW_DANGEROUS_MODE", raising=False)
     with pytest.raises(SystemExit) as exc:
         server_run.main(["--mode", "dangerously-bypass-approvals"])
     assert exc.value.code == 2

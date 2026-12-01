@@ -1,5 +1,5 @@
 apiVersion: v2
-name: openworker-service
+name: starsea-service
 version: 0.1.0
-description: OpenWorker Service control plane and workers; external PostgreSQL and NVIDIA OpenShell.
+description: Starsea Service control plane and workers; external PostgreSQL and NVIDIA OpenShell.
 type: application

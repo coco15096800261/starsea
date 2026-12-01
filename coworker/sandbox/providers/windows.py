@@ -6,9 +6,9 @@ it never runs open). The daemon is logged on as a hidden local account
 (CreateProcessWithLogonW, the secondary logon service; no privilege needed), chosen by the
 network profile: `OWSandboxClosedNet` for the allow-list profiles, `OWSandboxOpenNet` for
 `open` (ruling 3d.2). Windows keeps both out of the person's profile: `.ssh`, `.aws`,
-documents, OpenWorker's own state and keys cannot be read. The session's folders get one
+documents, Starsea's own state and keys cannot be read. The session's folders get one
 inheritable entry each for the account (Modify for writable, Read for read-only); the
-sandbox's private folder lives under `C:\\ProgramData\\OpenWorker\\sandbox\\sandboxes`. For the
+sandbox's private folder lives under `C:\\ProgramData\\Starsea\\sandbox\\sandboxes`. For the
 closed account a firewall rule from setup blocks every outbound connection and WFP filters
 close loopback except the proxy's port range (netproxy.WINDOWS_PORTS), so the internet is
 reachable only through our allow-list proxy; `verify()` proves both from inside before the
@@ -49,7 +49,7 @@ from . import windows_setup
 
 FULL = "full"
 _FULL_REASON = (
-    "Windows sandbox account: the user's profile (keys, documents, OpenWorker's state) is out of reach; files limited to"
+    "Windows sandbox account: the user's profile (keys, documents, Starsea's state) is out of reach; files limited to"
     " the session's folders plus what any local account may read outside profiles"
 )
 
@@ -111,7 +111,7 @@ class WindowsProvider:
         self.kind = windows_setup.OPEN if self.open_network else windows_setup.CLOSED
         account = windows_setup.account(self.kind)
         if account is None:
-            raise WindowsUnavailable(windows_setup.problem() or f"the {self.kind} sandbox account is not usable; run `openworker machine sandbox setup` again")
+            raise WindowsUnavailable(windows_setup.problem() or f"the {self.kind} sandbox account is not usable; run `starsea machine sandbox setup` again")
         self._account = account
         # The entries on the folders and the pipe's descriptor name the account.
         self.session_sid = account[1]
@@ -281,7 +281,7 @@ class WindowsProvider:
         if reached.get("ok"):
             raise WindowsUnavailable(
                 "the sandbox did not take effect: a local port outside the proxy's range can be reached from inside"
-                " (the loopback filters are missing; run `openworker machine sandbox setup` again)"
+                " (the loopback filters are missing; run `starsea machine sandbox setup` again)"
             )
         via = client.call("net.probe", {"host": "127.0.0.1", "port": self._proxy.port}, timeout=15)
         if not via.get("ok"):

@@ -1,13 +1,13 @@
-# Contributing to OpenWorker
+# Contributing to Starsea
 
-Thanks for helping improve OpenWorker. Start with the [README](README.md) for the
+Thanks for helping improve Starsea. Start with the [README](README.md) for the
 product overview and local development setup. This guide covers the contribution
 workflow.
 
 ## Pick a change
 
-Search [open issues](https://github.com/andrewyng/openworker/issues) and
-[open pull requests](https://github.com/andrewyng/openworker/pulls) before
+Search [open issues](https://github.com/andrewyng/starsea/issues) and
+[open pull requests](https://github.com/andrewyng/starsea/pulls) before
 starting. Check the issue discussion and the PR list for the issue number or
 relevant code path so you do not duplicate active work. For a new feature or a
 large behavior change, discuss the direction in an issue first: the project has
@@ -30,9 +30,9 @@ a packaged desktop app.
 Fork the repository on GitHub, then run:
 
 ```bash
-git clone https://github.com/<your-user>/openworker.git
-cd openworker
-git remote add upstream https://github.com/andrewyng/openworker.git
+git clone https://github.com/<your-user>/starsea.git
+cd starsea
+git remote add upstream https://github.com/andrewyng/starsea.git
 git fetch upstream
 git switch -c fix/short-description upstream/main
 bash packaging/setup_dev_env.sh
@@ -40,7 +40,7 @@ bash packaging/setup_dev_env.sh
 
 On Windows, use WSL for this bootstrap flow. Git Bash currently creates a
 `.venv/Scripts/` layout that the script does not handle (see
-[#9](https://github.com/andrewyng/openworker/issues/9)). The README shows how
+[#9](https://github.com/andrewyng/starsea/issues/9)). The README shows how
 to start the server and browser UI; from `surfaces/gui/`, run `npm ci` before
 GUI tests or development.
 
@@ -66,7 +66,7 @@ did run.
 1. Rebase or merge the latest `upstream/main` into your branch and resolve any
    conflicts.
 2. Commit the focused change and push your branch to your fork.
-3. Open a PR targeting `andrewyng/openworker:main`. Link the issue and explain
+3. Open a PR targeting `andrewyng/starsea:main`. Link the issue and explain
    the failure, fix, and validation.
 4. Attach before/after screenshots for visible UI bugs and changes, as requested
    in the README. For nonvisual changes, include a short reproduction and test

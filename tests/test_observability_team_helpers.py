@@ -7,7 +7,7 @@
 - E19b: the read API lists, under each lead turn, the worker turns that lead woke during it.
   Their tokens are display only, never in the lead's pill.
 - E19c: TeamView's totals come from the recording, so helper tokens count (V2-29).
-- Export: a worker turn's span carries `openworker.team.id` and `openworker.lead.session.id`.
+- Export: a worker turn's span carries `starsea.team.id` and `starsea.lead.session.id`.
 """
 
 from __future__ import annotations
@@ -234,7 +234,7 @@ def test_note_team_does_nothing_outside_a_recorded_tool_call():
 def _manager(tmp_path, monkeypatch, provider=None):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     (tmp_path / "repo").mkdir(exist_ok=True)
     return SessionManager(workspace=str(tmp_path / "repo"), data_dir=tmp_path / "data", provider=provider)
 
@@ -408,6 +408,6 @@ def _root_span(turn):
 
 def test_a_worker_turns_span_names_its_team_and_lead():
     root = _root_span(_turn("W1", "sess_sam", 2000, 1000, woken_by=_by()))
-    assert root["attrs"]["openworker.team.id"] == "team-1"
-    assert root["attrs"]["openworker.lead.session.id"] == "sess_lead"
-    assert "openworker.team.id" not in _root_span(_turn("L1", "sess_lead", 1000, 5000))["attrs"]
+    assert root["attrs"]["starsea.team.id"] == "team-1"
+    assert root["attrs"]["starsea.lead.session.id"] == "sess_lead"
+    assert "starsea.team.id" not in _root_span(_turn("L1", "sess_lead", 1000, 5000))["attrs"]

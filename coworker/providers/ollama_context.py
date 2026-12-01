@@ -12,7 +12,7 @@ chat-completions calls onto that endpoint and asks for a window chosen for this 
 (local_machine.py: 16K to 128K by the memory models load into), never above the window
 the model was trained with, read once per model from `/api/show`
 (`model_info["<arch>.context_length"]`). A `num_ctx` the Modelfile pins is the user's
-choice and wins. `OPENWORKER_OLLAMA_NUM_CTX` caps either. `shift` is off: once the prompt
+choice and wins. `STARSEA_OLLAMA_NUM_CTX` caps either. `shift` is off: once the prompt
 no longer fits, Ollama must error instead of silently discarding the front of the prompt
 again; the engine treats that error as a compaction trigger.
 """
@@ -34,7 +34,7 @@ from . import local_machine
 DEFAULT_OLLAMA_NUM_CTX = 131_072
 # Below this the Cowork prompt cannot fit at all, so smaller caps are ignored.
 MIN_OLLAMA_NUM_CTX = 2048
-_NUM_CTX_ENV = "OPENWORKER_OLLAMA_NUM_CTX"
+_NUM_CTX_ENV = "STARSEA_OLLAMA_NUM_CTX"
 _MODELFILE_NUM_CTX = re.compile(r"^\s*num_ctx\s+(\d+)\s*$", re.MULTILINE)
 
 # Bare model name → the num_ctx the transport actually sent for it. The engine reads
@@ -43,7 +43,7 @@ _resolved: dict[str, int] = {}
 
 
 def num_ctx_cap() -> Optional[int]:
-    """`OPENWORKER_OLLAMA_NUM_CTX` as an upper bound, or None when unset or invalid."""
+    """`STARSEA_OLLAMA_NUM_CTX` as an upper bound, or None when unset or invalid."""
     raw = os.environ.get(_NUM_CTX_ENV, "").strip()
     if not raw:
         return None

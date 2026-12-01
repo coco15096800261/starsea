@@ -13,7 +13,7 @@ use zeroize::Zeroizing;
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase", deny_unknown_fields)]
 pub enum Protocol {
-    /// OpenWorker selected-context scan v1. Return {"action":"allow"|"block"}.
+    /// Starsea selected-context scan v1. Return {"action":"allow"|"block"}.
     SelectedContext,
     /// Mock-qualified against the synchronous Prisma AIRS scan contract.
     PrismaAirs { profile: String },

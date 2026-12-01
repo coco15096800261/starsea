@@ -1,4 +1,4 @@
-# OpenWorker Console
+# Starsea Console
 
 Optional read-only operations UI, using the reference harness HTTP API. No
 database access, agent loop, tool authority or telemetry dependency. Buildless

@@ -1,8 +1,8 @@
-# Build apps with the OpenWorker skill
+# Build apps with the Starsea skill
 
-One `openworker-harness-builder` skill helps Codex and Claude Code build Desktop, Web and Node.js
-applications with the OpenWorker Harness SDK. It includes version-matched SDK
-snippets, a scoped file-organizer example, a complete streaming approval loop and separate track references. No OpenWorker checkout is required
+One `starsea-harness-builder` skill helps Codex and Claude Code build Desktop, Web and Node.js
+applications with the Starsea Harness SDK. It includes version-matched SDK
+snippets, a scoped file-organizer example, a complete streaming approval loop and separate track references. No Starsea checkout is required
 for the packaged skill, and installing it does not install the SDK or a runtime.
 
 This skill release targets SDK `0.1.0-beta.5`, including provider caching,
@@ -13,17 +13,17 @@ attempt-aware streaming, per-turn session options, and auto-approver/compaction 
 From an existing app project, install the latest published skill:
 
 ```sh
-npx @openworkerai/openworker-harness-builder --agent codex --project .
+npx @openworkerai/starsea-harness-builder --agent codex --project .
 ```
 
 For Claude Code:
 
 ```sh
-npx @openworkerai/openworker-harness-builder --agent claude --project .
+npx @openworkerai/starsea-harness-builder --agent claude --project .
 ```
 
-These project commands create `.agents/skills/openworker-harness-builder/` for Codex or
-`.claude/skills/openworker-harness-builder/` for Claude Code. It supports quoted project paths
+These project commands create `.agents/skills/starsea-harness-builder/` for Codex or
+`.claude/skills/starsea-harness-builder/` for Claude Code. It supports quoted project paths
 on Windows and macOS and leaves global settings alone. If a skill already exists,
 an interactive terminal asks before replacing it and saves the old copy as a backup.
 `references/installation.json` records the matching SDK version, without local
@@ -35,15 +35,15 @@ differ; this skill release targets SDK `0.1.0-beta.5`.
 For user-wide installation, use `--global` instead of `--project`:
 
 ```sh
-npx @openworkerai/openworker-harness-builder --agent claude --global
+npx @openworkerai/starsea-harness-builder --agent claude --global
 ```
 
 ```sh
-npx @openworkerai/openworker-harness-builder --agent codex --global
+npx @openworkerai/starsea-harness-builder --agent codex --global
 ```
 
-This installs into `~/.claude/skills/openworker-harness-builder/` for Claude Code or
-`~/.agents/skills/openworker-harness-builder/` for Codex, making the skill available across
+This installs into `~/.claude/skills/starsea-harness-builder/` for Claude Code or
+`~/.agents/skills/starsea-harness-builder/` for Codex, making the skill available across
 projects for your user on this machine. It does not install into Claude web or
 Cowork, change account settings, or require `npm install -g` or administrator
 access. Choose either `--global` or `--project`, not both. Both modes require
@@ -61,11 +61,11 @@ Enter `y` or `yes` to replace it. Enter or `n` leaves it unchanged. For scripts,
 or to skip the prompt explicitly, use:
 
 ```sh
-npx @openworkerai/openworker-harness-builder --agent claude --global --replace-existing
+npx @openworkerai/starsea-harness-builder --agent claude --global --replace-existing
 ```
 
 ```sh
-npx @openworkerai/openworker-harness-builder --agent codex --project . --replace-existing
+npx @openworkerai/starsea-harness-builder --agent codex --project . --replace-existing
 ```
 
 Non-interactive installs never prompt and require `--replace-existing` to update.
@@ -91,16 +91,16 @@ reproducibility, append `@<version>` to the package name. The installer records
 the compatible SDK version separately; the skill and SDK versions may differ.
 
 The skill is discoverable in the selected scope. Restart the coding-agent session if it
-does not appear. Invoke `$openworker-harness-builder` in Codex or `/openworker-harness-builder` in Claude
+does not appear. Invoke `$starsea-harness-builder` in Codex or `/starsea-harness-builder` in Claude
 Code, or ask:
 
-> Use the openworker-harness-builder skill to build a desktop app that summarizes a selected code directory. Explain the SDK calls as you build, test the app, and prepare an unpacked desktop package.
+> Use the starsea-harness-builder skill to build a desktop app that summarizes a selected code directory. Explain the SDK calls as you build, test the app, and prepare an unpacked desktop package.
 
 For the Web track:
 
-> Use the openworker-harness-builder skill to build a web app where I can upload a PDF and ask questions with page references. Explain the agent and session code and test the application locally.
+> Use the starsea-harness-builder skill to build a web app where I can upload a PDF and ask questions with page references. Explain the agent and session code and test the application locally.
 
-The shared skill includes a [Railway deployment track](openworker-harness-builder/references/railway.md)
+The shared skill includes a [Railway deployment track](starsea-harness-builder/references/railway.md)
 and Docker assets. The default is one Node service serving the frontend and API,
 with the Rust harness running as a managed child process. The recipe has been tested locally and on Railway with the
 published SDK, including streamed Claude responses and conversation recovery
@@ -110,7 +110,7 @@ follow separately. This installer targets local Codex and Claude Code sessions.
 ## Claude workspace uploads
 
 Claude's **Customize → Skills → Upload** is a separate installation route.
-For that flow, zip the complete installed `openworker-harness-builder` directory, including
+For that flow, zip the complete installed `starsea-harness-builder` directory, including
 its references, Docker assets and `references/installation.json`; uploading only
 `SKILL.md` loses the supporting files. The npm `.tgz` package is not this upload
 format. Uploading a skill provides instructions, not an installed SDK, runtime,
@@ -119,7 +119,7 @@ by this package's local installer tests.
 
 ## Try the local candidate
 
-From an OpenWorker checkout, the existing source command remains available:
+From an Starsea checkout, the existing source command remains available:
 
 ```sh
 node skills/install.mjs --agent codex --project /path/to/your-app
@@ -134,12 +134,12 @@ node skills/prepare.mjs /absolute/new-skills-candidate
 Install the resulting archive into a temporary project or use it through npm exec:
 
 ```sh
-npm exec --package /absolute/new-skills-candidate/archives/openworkerai-openworker-harness-builder-0.1.0-beta.8.tgz -- openworker-harness-builder --agent codex --project /path/to/your-app
+npm exec --package /absolute/new-skills-candidate/archives/openworkerai-starsea-harness-builder-0.1.0-beta.8.tgz -- starsea-harness-builder --agent codex --project /path/to/your-app
 ```
 
 The preparer never publishes. Source package manifests remain private; staged
 candidates remove that marker for the separately reviewed publication step.
-The Skill's exact `openworkerSdkVersion` pin is independent of the native-release
+The Skill's exact `starseaSdkVersion` pin is independent of the native-release
 manifest in a checkout; preserve the SDK version qualified for that Skill release.
 
 Installation locations follow the official [Codex skill documentation](https://learn.chatgpt.com/docs/build-skills)
@@ -181,4 +181,4 @@ cancellation, graceful shutdown, unchanged session references after redeployment
 and real Anthropic recall of earlier conversation content. This qualifies the
 single-service recipe; it does not establish multi-replica or zero-downtime behavior.
 
-When upgrading from the earlier `openworker-apps` skill, review and remove that old skill from the same installation scope after installing the new name. Replacement applies only to `openworker-harness-builder`; the old-named skill is left untouched.
+When upgrading from the earlier `starsea-apps` skill, review and remove that old skill from the same installation scope after installing the new name. Replacement applies only to `starsea-harness-builder`; the old-named skill is left untouched.

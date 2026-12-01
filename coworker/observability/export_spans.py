@@ -12,7 +12,7 @@ OpenTelemetry SDK.
 Content (tracing-spec §11). Metadata is always sent. Each content attribute has its switch,
 and five rules apply on top:
 - R1. Tool parts inside exported messages follow the tool switches, wherever they appear.
-- R2. OpenWorker's per-turn `<system-context>` block is cut out of user text unless
+- R2. Starsea's per-turn `<system-context>` block is cut out of user text unless
   `capture.context` is on.
 - R3. The auto-approver's and the summary's calls need the tool switches as well.
 - R4. Secrets are masked, then each text part is cut at 8 KB (`Masker`).
@@ -33,15 +33,15 @@ from . import calculator
 from .capture import is_auxiliary, parse_events, rebuild_request, wire_of_url
 
 ATTRIBUTES_VERSION = "1.3"
-SCHEMA = f"openworker/{ATTRIBUTES_VERSION}"
-SERVICE_NAME = "openworker-desktop"
-SCOPE_NAME = "openworker.observability"
+SCHEMA = f"starsea/{ATTRIBUTES_VERSION}"
+SERVICE_NAME = "starsea-desktop"
+SCOPE_NAME = "starsea.observability"
 
 # Markers (tracing-spec §11).
 REASONING = "[reasoning text not exported]"
 TOOL_ARGS_OUT = "[tool arguments not exported]"
 TOOL_RESULT_OUT = "[tool result not exported]"
-CONTEXT_OUT = "[OpenWorker context not exported]"
+CONTEXT_OUT = "[Starsea context not exported]"
 SECRET = "[secret masked]"
 CUT_BYTES = 8192
 CUT_MARKER = "[cut: {n} more bytes]"
@@ -341,7 +341,7 @@ _CONTEXT_BLOCK = re.compile(r"<system-context>.*?(</system-context>|\Z)", re.S)
 
 
 def cut_context(text: str) -> str:
-    """R2: OpenWorker's per-turn block, replaced by its marker."""
+    """R2: Starsea's per-turn block, replaced by its marker."""
     return _CONTEXT_BLOCK.sub(CONTEXT_OUT, text)
 
 
@@ -487,7 +487,7 @@ def build_turn_spans(
     by_id = {s["step_id"]: s for s in steps}
     end_ms = turn_end_ms(turn, steps)
     common = {"session.id": turn["session_id"], "gen_ai.conversation.id": turn["session_id"],
-              "openworker.turn.id": tid}
+              "starsea.turn.id": tid}
     any_content = any(sw.get(k) for k in SWITCHES if k != "names")
 
     # Content for tool spans comes from the exchanges around them: the arguments from the
@@ -529,17 +529,17 @@ def build_turn_spans(
             continue
         a = s.get("attrs") or {}
         attrs: dict[str, Any] = dict(common, **{
-            "openworker.step.id": s["step_id"], "openworker.step.kind": s["kind"],
-            "openworker.step.status": s.get("status") or "unknown", "openworker.step.seq": s.get("seq") or 0})
+            "starsea.step.id": s["step_id"], "starsea.step.kind": s["kind"],
+            "starsea.step.status": s.get("status") or "unknown", "starsea.step.seq": s.get("seq") or 0})
         if s.get("after_turn"):
-            attrs["openworker.after_turn"] = True
+            attrs["starsea.after_turn"] = True
         if s.get("shadow"):
-            attrs["openworker.shadow"] = True
+            attrs["starsea.shadow"] = True
         call_id = s.get("call_id") or (a.get("for_call_id") if s["kind"] == "wait" else None)
         if call_id:
             # Only a tool's own span carries gen_ai.tool.call.id: viewers type any span with it
             # as a tool (V-22). Waits, checks and the reviewer's model call use our own name.
-            attrs["gen_ai.tool.call.id" if s["kind"] == "tool" else "openworker.tool.call_id"] = call_id
+            attrs["gen_ai.tool.call.id" if s["kind"] == "tool" else "starsea.tool.call_id"] = call_id
         kind = SPAN_INTERNAL
         events: list[dict[str, Any]] = []
         lf_type = "span"
@@ -553,23 +553,23 @@ def build_turn_spans(
             name = f"chat {short}"
             kind, lf_type = SPAN_CLIENT, "generation"
             attrs.update({"gen_ai.operation.name": "chat", "gen_ai.provider.name": PROVIDER_NAME.get(prov, prov),
-                          "gen_ai.request.model": short, "openworker.model": model,
-                          "openworker.llm.purpose": a.get("purpose") or "unattributed",
-                          "openworker.stream": bool(a.get("stream"))})
+                          "gen_ai.request.model": short, "starsea.model": model,
+                          "starsea.llm.purpose": a.get("purpose") or "unattributed",
+                          "starsea.stream": bool(a.get("stream"))})
             if facts.get("served_model"):
                 attrs["gen_ai.response.model"] = facts["served_model"]
             if facts.get("provider_response_id"):
                 attrs["gen_ai.response.id"] = facts["provider_response_id"]
             if facts.get("provider_request_id"):
-                attrs["openworker.provider.request_id"] = facts["provider_request_id"]
+                attrs["starsea.provider.request_id"] = facts["provider_request_id"]
             if facts.get("served_by") or a.get("served_by"):
-                attrs["openworker.provider.served_by"] = facts.get("served_by") or a.get("served_by")
+                attrs["starsea.provider.served_by"] = facts.get("served_by") or a.get("served_by")
             if a.get("finish_reason"):
                 attrs["gen_ai.response.finish_reasons"] = [a["finish_reason"]]
             if a.get("tools_offered") is not None:
-                attrs["openworker.tools_offered"] = a["tools_offered"]
+                attrs["starsea.tools_offered"] = a["tools_offered"]
             usage = _usage(s)
-            attrs["openworker.usage.reported"] = usage is not None
+            attrs["starsea.usage.reported"] = usage is not None
             if usage:
                 attrs.update(_semconv_usage(usage))
                 if lf:
@@ -611,14 +611,14 @@ def build_turn_spans(
                           "gen_ai.tool.type": "function"})
             dec = a.get("decision") or {}
             if dec.get("origin"):
-                attrs["openworker.decision.origin"] = dec["origin"]
+                attrs["starsea.decision.origin"] = dec["origin"]
             if dec.get("path"):
-                attrs["openworker.decision.path"] = [f"{p.get('stage')}:{p.get('outcome')}" for p in dec["path"]]
+                attrs["starsea.decision.path"] = [f"{p.get('stage')}:{p.get('outcome')}" for p in dec["path"]]
             if dec.get("helper"):
-                attrs["openworker.decision.helper"] = True
+                attrs["starsea.decision.helper"] = True
             for k in ("risk_class", "exit_code", "result_bytes"):
                 if a.get(k) is not None:
-                    attrs[f"openworker.tool.{k}"] = a[k]
+                    attrs[f"starsea.tool.{k}"] = a[k]
             cid = s.get("call_id")
             if sw.get("tool_args") and cid in tool_args:
                 attrs["gen_ai.tool.call.arguments"] = masker.clean(tool_args[cid])
@@ -626,60 +626,60 @@ def build_turn_spans(
                 attrs["gen_ai.tool.call.result"] = masker.clean(tool_results[cid])
         elif s["kind"] == "wait":
             wk = a.get("kind") or "approval"
-            name = f"openworker.{wk}.wait"
+            name = f"starsea.{wk}.wait"
             for k in ("kind", "where", "outcome", "attended"):
                 if a.get(k) is not None:
-                    attrs[f"openworker.wait.{k}"] = a[k]
+                    attrs[f"starsea.wait.{k}"] = a[k]
             resolved = (s.get("content") or {}).get("resolved_by")
             if sw.get("names") and resolved:
-                attrs["openworker.wait.resolved_by"] = masker.clean(resolved)
+                attrs["starsea.wait.resolved_by"] = masker.clean(resolved)
         elif s["kind"] == "auto_approver":
-            name = f"openworker.policy.review {s.get('name')}"
+            name = f"starsea.policy.review {s.get('name')}"
             lf_type = "guardrail"
             rv = a.get("reviewer") or {}
-            attrs.update({"openworker.reviewer.kind": rv.get("kind") or "",
-                          "openworker.reviewer.external": bool(rv.get("external")),
-                          "openworker.reviewer.mode": a.get("mode") or "",
-                          "openworker.reviewer.result": a.get("result") or ""})
+            attrs.update({"starsea.reviewer.kind": rv.get("kind") or "",
+                          "starsea.reviewer.external": bool(rv.get("external")),
+                          "starsea.reviewer.mode": a.get("mode") or "",
+                          "starsea.reviewer.result": a.get("result") or ""})
             if rv.get("model"):
-                attrs["openworker.reviewer.model"] = rv["model"]
+                attrs["starsea.reviewer.model"] = rv["model"]
             for k in ("score", "cutoff"):
                 if a.get(k) is not None:
-                    attrs[f"openworker.reviewer.{k}"] = a[k]
+                    attrs[f"starsea.reviewer.{k}"] = a[k]
             reason = (s.get("content") or {}).get("reason")
             if reason and sw.get("responses") and sw.get("tool_args"):  # R3: it quotes the action
-                attrs["openworker.reviewer.reason"] = masker.clean(reason)
+                attrs["starsea.reviewer.reason"] = masker.clean(reason)
         elif s["kind"] == "summary":
-            name = "openworker.compaction" if s.get("name") == "summary" else "openworker.compaction.trim"
+            name = "starsea.compaction" if s.get("name") == "summary" else "starsea.compaction.trim"
             for k in ("reason", "tokens_before", "tokens_after"):
                 if a.get(k) is not None:
-                    attrs[f"openworker.compaction.{k}"] = a[k]
+                    attrs[f"starsea.compaction.{k}"] = a[k]
         elif s["kind"] == "context":
-            name = "openworker.context.build"
+            name = "starsea.context.build"
             for k in ("size_chars", "session_prompt_hash", "block_hash"):
                 if a.get(k) is not None:
-                    attrs[f"openworker.context.{k}"] = a[k]
+                    attrs[f"starsea.context.{k}"] = a[k]
         elif s["kind"] == "notice":  # a gap with a duration (1.2, tracing-spec §9)
-            name = f"openworker.gap.{s.get('name')}"
+            name = f"starsea.gap.{s.get('name')}"
             for k in ("reason", "skipped_ms"):
                 if a.get(k) is not None:
-                    attrs[f"openworker.gap.{k}"] = a[k]
+                    attrs[f"starsea.gap.{k}"] = a[k]
         elif s["kind"] == "sandbox":
-            name = "openworker.sandbox.setup"
+            name = "starsea.sandbox.setup"
             for k in ("provider", "trigger", "failed_stage"):
                 if a.get(k) is not None:
-                    attrs[f"openworker.sandbox.{k}"] = a[k]
+                    attrs[f"starsea.sandbox.{k}"] = a[k]
             # One event per stage (tracing-spec §9); the error's text stays on this machine.
             for st in a.get("stages") or []:
-                ev_attrs = {"openworker.sandbox.stage.status": st.get("status") or "ok"}
+                ev_attrs = {"starsea.sandbox.stage.status": st.get("status") or "ok"}
                 if st.get("duration_ms") is not None:
-                    ev_attrs["openworker.sandbox.stage.duration_ms"] = st["duration_ms"]
+                    ev_attrs["starsea.sandbox.stage.duration_ms"] = st["duration_ms"]
                 if st.get("uncertain"):
-                    ev_attrs["openworker.sandbox.stage.uncertain"] = True
-                events.append({"name": f"openworker.sandbox.stage.{st.get('name')}",
+                    ev_attrs["starsea.sandbox.stage.uncertain"] = True
+                events.append({"name": f"starsea.sandbox.stage.{st.get('name')}",
                                "at": st.get("started_at") or s.get("started_at") or turn["started_at"], "attrs": ev_attrs})
         else:
-            name = f"openworker.{s['kind']}"
+            name = f"starsea.{s['kind']}"
 
         status = s.get("status") or "unknown"
         has_end = s.get("duration_ms") is not None
@@ -714,41 +714,41 @@ def build_turn_spans(
         usage = calculator.usage({"steps": steps}, turn_id=tid)
         root_attrs = dict(common, **{
             "gen_ai.operation.name": "invoke_agent", "gen_ai.agent.name": "coworker",
-            "openworker.turn.seq": turn.get("seq") or 0, "openworker.turn.kind": turn.get("kind") or "",
-            "openworker.turn.trigger": turn.get("trigger") or "", "openworker.turn.status": turn.get("status") or "",
-            "openworker.approval_mode": turn.get("approval_mode") or "",
-            "openworker.attended": bool(turn.get("attended")),
+            "starsea.turn.seq": turn.get("seq") or 0, "starsea.turn.kind": turn.get("kind") or "",
+            "starsea.turn.trigger": turn.get("trigger") or "", "starsea.turn.status": turn.get("status") or "",
+            "starsea.approval_mode": turn.get("approval_mode") or "",
+            "starsea.attended": bool(turn.get("attended")),
             # Never a gen_ai.usage.* name on a parent span: viewers would count it twice.
-            "openworker.usage.total_tokens": usage["pill"],
-            "openworker.usage.at_least": usage["at_least"],
-            "openworker.usage.unreported_calls": usage["unreported_calls"],
-            "openworker.usage.failed_calls": usage["failed_calls"],
-            "openworker.usage.context_limit_calls": usage["overflow_calls"]})
+            "starsea.usage.total_tokens": usage["pill"],
+            "starsea.usage.at_least": usage["at_least"],
+            "starsea.usage.unreported_calls": usage["unreported_calls"],
+            "starsea.usage.failed_calls": usage["failed_calls"],
+            "starsea.usage.context_limit_calls": usage["overflow_calls"]})
         # 1.3 (E25b, TD3-25): the coworker and its version, why the turn started, and the
         # automation run. gen_ai.agent.name keeps its 1.0 value (FO-149).
         stamp = turn.get("stamp") or {}
         wake = turn.get("wake") or {}
         auto = turn.get("automation") or {}
         team = stamp.get("team") or {}
-        for key, value in (("openworker.persona.id", stamp.get("persona_id")),
-                           ("openworker.persona.fp", stamp.get("persona_fp")),
-                           ("openworker.team.role", team.get("role")),
-                           ("openworker.wake.reason", wake.get("reason")),
-                           ("openworker.automation.task_id", auto.get("task_id")),
-                           ("openworker.automation.run_id", auto.get("run_id")),
-                           ("openworker.automation.trigger", auto.get("trigger"))):
+        for key, value in (("starsea.persona.id", stamp.get("persona_id")),
+                           ("starsea.persona.fp", stamp.get("persona_fp")),
+                           ("starsea.team.role", team.get("role")),
+                           ("starsea.wake.reason", wake.get("reason")),
+                           ("starsea.automation.task_id", auto.get("task_id")),
+                           ("starsea.automation.run_id", auto.get("run_id")),
+                           ("starsea.automation.trigger", auto.get("trigger"))):
             if value:
                 root_attrs[key] = value
         if team.get("team_id"):
-            root_attrs.setdefault("openworker.team.id", team["team_id"])
+            root_attrs.setdefault("starsea.team.id", team["team_id"])
         woken = turn.get("woken_by") or {}
         if isinstance(woken, dict):
             if woken.get("team_id"):
-                root_attrs["openworker.team.id"] = woken["team_id"]
+                root_attrs["starsea.team.id"] = woken["team_id"]
             if woken.get("lead_session_id"):
-                root_attrs["openworker.lead.session.id"] = woken["lead_session_id"]
+                root_attrs["starsea.lead.session.id"] = woken["lead_session_id"]
         if sw.get("names") and session_title:
-            root_attrs["openworker.session.title"] = masker.clean(session_title)
+            root_attrs["starsea.session.title"] = masker.clean(session_title)
         if lf:
             root_attrs.update({"langfuse.observation.type": "agent", "langfuse.trace.name": "invoke_agent coworker"})
             if usage["unreported_calls"] or usage["failed_calls"]:
@@ -758,8 +758,8 @@ def build_turn_spans(
                 root_attrs["langfuse.trace.input"] = root_attrs["langfuse.observation.input"] = masker.clean(text)
             if sw.get("responses") and last_reply_text:
                 root_attrs["langfuse.trace.output"] = root_attrs["langfuse.observation.output"] = masker.clean(last_reply_text)
-        events = [{"name": f"openworker.notice.{s.get('name')}", "at": s.get("started_at") or turn["started_at"],
-                   "attrs": {"openworker.step.id": s["step_id"]}}
+        events = [{"name": f"starsea.notice.{s.get('name')}", "at": s.get("started_at") or turn["started_at"],
+                   "attrs": {"starsea.step.id": s["step_id"]}}
                   for s in sorted(steps, key=lambda s: s.get("seq") or 0) if s.get("kind") == "notice" and not _is_gap(s)]
         spans.insert(0, {
             "_mark": tid, "_notices": [s["step_id"] for s in steps if s.get("kind") == "notice" and not _is_gap(s)],
@@ -781,19 +781,19 @@ def feedback_id(turn_id: str) -> str:
 
 
 def feedback_span(fb: dict[str, Any], *, sw: dict[str, bool], masker: Masker) -> dict[str, Any]:
-    """OTLP: one small span `openworker.feedback` in the turn's trace, under its root span,
+    """OTLP: one small span `starsea.feedback` in the turn's trace, under its root span,
     with the fixed id. The note only with "Your messages and the AI's answers" on (TD3-11),
     masked and cut (rule R4)."""
     at = fb.get("changed_at") or fb["rated_at"]
-    attrs: dict[str, Any] = {"openworker.feedback.rating": fb["rating"],
-                             "openworker.turn.id": fb["turn_id"], "openworker.session.id": fb["session_id"]}
+    attrs: dict[str, Any] = {"starsea.feedback.rating": fb["rating"],
+                             "starsea.turn.id": fb["turn_id"], "starsea.session.id": fb["session_id"]}
     if fb.get("reasons"):
-        attrs["openworker.feedback.reasons"] = list(fb["reasons"])
+        attrs["starsea.feedback.reasons"] = list(fb["reasons"])
     note = (fb.get("content") or {}).get("note")
     if note and sw.get("prompts"):
-        attrs["openworker.feedback.note"] = cut(masker.clean(note))
+        attrs["starsea.feedback.note"] = cut(masker.clean(note))
     return {"trace_id": trace_id(fb["turn_id"]), "span_id": feedback_id(fb["turn_id"])[:16],
-            "parent_span_id": root_span_id(fb["turn_id"]), "name": "openworker.feedback",
+            "parent_span_id": root_span_id(fb["turn_id"]), "name": "starsea.feedback",
             "kind": SPAN_INTERNAL, "start_ms": at, "end_ms": at, "attrs": attrs, "events": [], "error": None}
 
 
@@ -812,20 +812,20 @@ def langfuse_score(fb: dict[str, Any], *, sw: dict[str, bool], masker: Masker) -
 
 
 # -- the made-up test recording (E9c) ------------------------------------------------------------
-TEST_SESSION = "openworker-test"
+TEST_SESSION = "starsea-test"
 
 
 def sample_spans(now_ms: int, dialect: str) -> list[dict[str, Any]]:
     """One trace with one model span and one tool span, fixed made-up values, tagged
-    `openworker-test`. Nothing in it comes from a session."""
-    turn_id = f"openworker-test-{now_ms}"
+    `starsea-test`. Nothing in it comes from a session."""
+    turn_id = f"starsea-test-{now_ms}"
     turn = {"turn_id": turn_id, "session_id": TEST_SESSION, "seq": 1, "kind": "run", "trigger": "user",
             "status": "completed", "approval_mode": "ask", "attended": True,
             "started_at": now_ms - 1500, "duration_ms": 1500}
     steps = [
         {"step_id": f"{turn_id}-model", "turn_id": turn_id, "session_id": TEST_SESSION, "seq": 1,
          "kind": "model", "name": "model", "started_at": now_ms - 1400, "duration_ms": 900, "status": "ok",
-         "attrs": {"model": "openworker:test-model", "provider": "openworker", "purpose": "main",
+         "attrs": {"model": "starsea:test-model", "provider": "starsea", "purpose": "main",
                    "stream": False, "finish_reason": "tool_calls",
                    "usage": {"reported": True, "input_fresh": 100, "cache_read": None, "cache_write": None,
                              "output": 10, "reasoning": None}}},
@@ -863,7 +863,7 @@ def _ns(ms: int) -> str:
 
 def resource_attrs(*, app_version: str, machine_name: Optional[str] = None) -> dict[str, Any]:
     out = {"service.name": SERVICE_NAME, "service.version": app_version or "unknown",
-           "openworker.export.schema": SCHEMA}
+           "starsea.export.schema": SCHEMA}
     if machine_name:  # only with capture.names
         out["host.name"] = machine_name
     return out

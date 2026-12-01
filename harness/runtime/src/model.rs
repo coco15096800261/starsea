@@ -1218,7 +1218,7 @@ impl Model {
                 "Scripted test: choose the content for the example file.",
                 Some((
                     "ask_user",
-                    json!({"question":"What should the example file say?","options":["Hello ExampleApp","Hello OpenWorker"]}),
+                    json!({"question":"What should the example file say?","options":["Hello ExampleApp","Hello Starsea"]}),
                 )),
             )
         } else if !names.contains(&"example_echo") {

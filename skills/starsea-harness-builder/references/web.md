@@ -44,7 +44,7 @@ installed SDK's service API declarations before changing the application model.
 ## Reference source when useful
 
 The maintained PDF Notes example is in `harness/examples/quickstart` of
-https://github.com/andrewyng/openworker. Its `web/` files implement bounded PDF
+https://github.com/andrewyng/starsea. Its `web/` files implement bounded PDF
 extraction, HTTP routes and streaming. Reading the repository is optional; if
 copying the example, use a matching revision and replace checkout dependencies.
 

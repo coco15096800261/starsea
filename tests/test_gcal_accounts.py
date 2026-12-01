@@ -20,7 +20,7 @@ from coworker.secrets import SecretStore
 
 @pytest.fixture
 def secrets(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     return SecretStore()
 
 

@@ -12,9 +12,9 @@ import {
 import type { GroupedQuestion, QuestionOption, SessionInfo, WsEvent } from "./types";
 import type { DayBoundary, FeedbackWhere, RollupGroup, TurnFeedback, TurnFooter } from "./obs3";
 
-declare const __COWORKER_DEV_TOKEN__: string;
+declare const __STARSEA_DEV_TOKEN__: string;
 
-// Endpoint resolution order: runtime-injected globals (Tauri sets `window.__COWORKER_HTTP__`
+// Endpoint resolution order: runtime-injected globals (Tauri sets `window.__STARSEA_HTTP__`
 // for its dynamically-chosen sidecar port) → Vite env → same-origin when the page itself is
 // served over https (the hosted dashboard: the service serves both SPA and API) → the
 // 127.0.0.1:8765 dev default. This keeps a single codebase: browser `npm run dev` hits 8765;
@@ -22,17 +22,17 @@ declare const __COWORKER_DEV_TOKEN__: string;
 const servedOverHttps = (): boolean =>
   typeof location !== "undefined" && location.protocol === "https:";
 export const httpBase = (): string =>
-  (globalThis as any).__COWORKER_HTTP__ ||
-  (import.meta as any).env?.VITE_COWORKER_HTTP ||
+  (globalThis as any).__STARSEA_HTTP__ ||
+  (import.meta as any).env?.VITE_STARSEA_HTTP ||
   (servedOverHttps() ? location.origin : "http://127.0.0.1:8765");
 const wsBase = (): string =>
-  (globalThis as any).__COWORKER_WS__ ||
-  (import.meta as any).env?.VITE_COWORKER_WS ||
+  (globalThis as any).__STARSEA_WS__ ||
+  (import.meta as any).env?.VITE_STARSEA_WS ||
   (servedOverHttps() ? `wss://${location.host}` : "ws://127.0.0.1:8765");
 const apiToken = (): string =>
-  (globalThis as any).__COWORKER_API_TOKEN__ ||
-  (import.meta as any).env?.VITE_COWORKER_API_TOKEN ||
-  (typeof __COWORKER_DEV_TOKEN__ === "string" ? __COWORKER_DEV_TOKEN__ : "");
+  (globalThis as any).__STARSEA_API_TOKEN__ ||
+  (import.meta as any).env?.VITE_STARSEA_API_TOKEN ||
+  (typeof __STARSEA_DEV_TOKEN__ === "string" ? __STARSEA_DEV_TOKEN__ : "");
 
 // The org this browser acts in (hosted multi-tenant only; empty elsewhere). Set at cloud
 // boot from /v1/me and by the org switcher; rides every request so the backend's resolver
@@ -52,7 +52,7 @@ export function getActiveOrg(): string {
  * window carries no longer matches the running service — a sidecar restarted under a
  * dev GUI that baked the old token, or a stale tab. The App renders a plain signed-out
  * state instead of crashing on the error body (ledger 2026-09-01: `undefined.includes`). */
-export const API_UNAUTHORIZED = "openworker:api-unauthorized";
+export const API_UNAUTHORIZED = "starsea:api-unauthorized";
 let unauthorizedAnnounced = 0;
 const announceUnauthorized = () => {
   const now = Date.now();
@@ -67,7 +67,7 @@ const fetch = (
 ): Promise<Response> => {
   const headers = new Headers(init.headers);
   const token = apiToken();
-  if (token) headers.set("X-OpenWorker-Token", token);
+  if (token) headers.set("X-Starsea-Token", token);
   if (activeOrg) headers.set("X-OCW-Org", activeOrg);
   return globalThis.fetch(input, { ...init, headers }).then((res) => {
     // Only the local sidecar's own 401 means "this window is signed out". A machine or
@@ -98,7 +98,7 @@ const openWebSocket = (url: string): WebSocket => {
     ? `${url}${url.includes("?") ? "&" : "?"}org=${encodeURIComponent(activeOrg)}`
     : url;
   return token
-    ? new WebSocket(target, ["openworker", wsSafeToken(token)])
+    ? new WebSocket(target, ["starsea", wsSafeToken(token)])
     : new WebSocket(target);
 };
 
@@ -934,7 +934,7 @@ export interface Connector {
   installations?: GithubInstallation[]; // GitHub only: App installations (managed relay)
 }
 
-// --- OpenWorker Cloud (optional sign-in; manual token paste always works) ---
+// --- Starsea Cloud (optional sign-in; manual token paste always works) ---
 
 export interface CloudStatus {
   signed_in: boolean;
@@ -2504,7 +2504,7 @@ export async function getMachineSessions(machineId?: string | null): Promise<{ s
   return (await res.json()).sessions ?? [];
 }
 
-// OPE-207: the readiness checklist behind Settings ▸ Sandbox (the rows `openworker machine
+// OPE-207: the readiness checklist behind Settings ▸ Sandbox (the rows `starsea machine
 // sandbox status` prints, with a key and whether the app may fix each one itself), and
 // the guided setup job that walks it on the machine where sessions run.
 export interface SandboxReadinessStep {
@@ -2741,7 +2741,7 @@ export interface ProviderInfo {
   new_models?: number;
   // Local servers only: whether the server answers right now (cached probe).
   alive?: boolean;
-  // llama.cpp on a Mac (UX-057): OpenWorker can set it up and run it, and what it runs.
+  // llama.cpp on a Mac (UX-057): Starsea can set it up and run it, and what it runs.
   setup_here?: boolean;
   managed?: { phase: LlamaCppPhase; model: string | null };
   signed_in?: boolean;
@@ -2992,7 +2992,7 @@ export async function getLocalModels(
   return res.json();
 }
 
-// -- llama.cpp set up and run by OpenWorker (UX-057) ---------------------------------
+// -- llama.cpp set up and run by Starsea (UX-057) ---------------------------------
 export type LlamaCppPhase = "idle" | "installing" | "downloading" | "loading" | "checking" | "running" | "failed";
 export type ModelFit = "runs_well" | "tight" | "too_large" | "unknown";
 export type LlamaCppChoice =
@@ -3412,7 +3412,7 @@ export interface SlackMember {
 }
 
 // One channel from the workspace roster. Private channels appear only where the
-// bot is a member (Slack API constraint); is_member=false → "invite @OpenWorker" hint.
+// bot is a member (Slack API constraint); is_member=false → "invite @Starsea" hint.
 export interface SlackChannelEntry {
   id: string;
   name: string;
@@ -3900,7 +3900,7 @@ export interface Machine {
   last_seen: number | null;
   connected: boolean;
   // Public halves only (older backends omit them): what a browser seals key
-  // deploys to, and the fingerprint the user checks with `openworker machine status`.
+  // deploys to, and the fingerprint the user checks with `starsea machine status`.
   seal_pubkey?: string;
   seal_fingerprint?: string;
   // Union view: where this row lives. Absent = the local registry; "cloud"
@@ -4019,7 +4019,7 @@ export async function getCloudMachines(): Promise<CloudMachinesInfo> {
 
 /** Fired on `window` by whoever learns the fleet changed (a machine joined,
  * was removed, a sandbox came up) so pickers elsewhere reload their list. */
-export const MACHINES_CHANGED = "openworker:machines-changed";
+export const MACHINES_CHANGED = "starsea:machines-changed";
 
 export async function getMachines(): Promise<{ machines: Machine[]; armed: boolean }> {
   const r = await fetch(`${httpBase()}/v1/machines`);
@@ -4100,7 +4100,7 @@ export interface CloudAuthConfig {
   audience: string;
 }
 
-// The broker (OpenWorker Cloud API) a hosted deployment pairs with — set from
+// The broker (Starsea Cloud API) a hosted deployment pairs with — set from
 // /v1/capabilities so the dashboard can start a managed OAuth connect for a
 // machine from the browser (spec §Cloud-dashboard connect-direct).
 let cloudBase = "";
@@ -4151,7 +4151,7 @@ export async function getMe(): Promise<MeInfo> {
   return r.json();
 }
 
-// -- device-flow approval (`openworker join` — typed-code, GitHub-style) --
+// -- device-flow approval (`starsea join` — typed-code, GitHub-style) --
 
 export interface DeviceRequestDetail {
   user_code: string;
@@ -4997,4 +4997,51 @@ export async function findStepByCall(sessionId: string, callId: string): Promise
     if (step) return { step, turn };
   }
   return null;
+}
+
+// -- self-hosted sync (sessions + settings; secrets never leave the machine) -----
+export interface MySyncStatus {
+  configured: boolean;
+  server: string;
+  username: string;
+  last_sync: number;
+}
+
+export interface MySyncResult {
+  ok: boolean;
+  error?: string;
+  pushed_sessions?: number;
+  pushed_settings?: number;
+  pulled_sessions?: number;
+  pulled_settings?: number;
+  last_sync?: number;
+}
+
+export async function getMySyncStatus(): Promise<MySyncStatus> {
+  const res = await fetch(`${httpBase()}/v1/mysync/status`);
+  return res.json();
+}
+
+export async function mySyncLogin(
+  server: string,
+  username: string,
+  password: string,
+  register = false,
+): Promise<MySyncStatus & { ok: boolean; error?: string }> {
+  const res = await fetch(`${httpBase()}/v1/mysync/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ server, username, password, register }),
+  });
+  return res.json();
+}
+
+export async function mySyncLogout(): Promise<MySyncStatus> {
+  const res = await fetch(`${httpBase()}/v1/mysync/logout`, { method: "POST" });
+  return res.json();
+}
+
+export async function mySyncNow(): Promise<MySyncResult> {
+  const res = await fetch(`${httpBase()}/v1/mysync/sync`, { method: "POST" });
+  return res.json();
 }

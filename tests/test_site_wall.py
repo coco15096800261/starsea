@@ -2,7 +2,7 @@
 
 Reported on 0.3.0 (2026-10-02): with "Only the sites you allow" and only code hosts ticked,
 the agent still searched the web. The list was a wall for commands inside the sandbox; the
-web tools run in the OpenWorker process and never looked at it, and Bypass skipped their card.
+web tools run in the Starsea process and never looked at it, and Bypass skipped their card.
 """
 
 from __future__ import annotations
@@ -114,7 +114,7 @@ def test_always_site_is_offered_only_for_egress_tools(tmp_path):
 
 
 def test_add_site_joins_the_machines_list_once(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     from coworker import config as app_config
     from coworker.sandbox import settings
 
@@ -133,7 +133,7 @@ def test_session_sandbox_summary(tmp_path, monkeypatch):
 
     from coworker.sandbox import settings
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     grant = SimpleNamespace(name="gh", title="GitHub CLI")
     provider = SimpleNamespace(
         name="openshell", profile="allowlist", extra_hosts=["github.com:443"],

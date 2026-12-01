@@ -70,8 +70,8 @@ No AWS or model calls. This helper is deliberately limited to this development
 fixture; it is not a generic customer backup command.
 
 ```sh
-docker exec -w /work/harness ow-harness-controls-runner-20261011 env CARGO_BUILD_JOBS=1 CARGO_TARGET_DIR=/build cargo build --locked -p openworker-server-reference
-docker exec -w /work/harness ow-harness-controls-runner-20261011 env CARGO_BUILD_JOBS=1 CARGO_TARGET_DIR=/build cargo build --locked -p openworker-store-postgres --features test-support --bin pg-recovery-fixture
+docker exec -w /work/harness ow-harness-controls-runner-20261011 env CARGO_BUILD_JOBS=1 CARGO_TARGET_DIR=/build cargo build --locked -p starsea-server-reference
+docker exec -w /work/harness ow-harness-controls-runner-20261011 env CARGO_BUILD_JOBS=1 CARGO_TARGET_DIR=/build cargo build --locked -p starsea-store-postgres --features test-support --bin pg-recovery-fixture
 node --test deploy/recovery/backup.test.mjs deploy/helm/chart.test.mjs
 node deploy/recovery/local.mjs
 ```

@@ -138,7 +138,7 @@ def test_a_ledger_error_keeps_the_recorded_steps(tmp_path, monkeypatch):
 
 # -- P3B-5 ----------------------------------------------------------------------------------------
 def test_a_team_summary_reads_once_and_works_out_again_only_on_a_change(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path / "repo", data_dir=tmp_path / "data")
     manager.session_store.save(SessionRecord(session_id="lead-session", workspace=str(tmp_path / "repo"),
                                              model="sample", mode="interactive", agent="swe-lead"))
@@ -208,7 +208,7 @@ def _resume(manager, session_id):
 
 
 def test_a_resumed_automation_turn_is_tagged_with_its_run(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path / "repo", data_dir=tmp_path / "data")
     store = manager.recordings_store
     run = {"task_id": "task-1", "run_id": "run-1", "trigger": "schedule"}

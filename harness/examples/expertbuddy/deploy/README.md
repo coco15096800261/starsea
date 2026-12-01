@@ -1,12 +1,12 @@
 # Connect InspectionBuddy to an edge service
 
-Use the same app on a workstation while an OpenWorker service runs the agent at
+Use the same app on a workstation while an Starsea service runs the agent at
 your site. The [example README](../README.md) explains the use case and topology.
 To try the application with no Kubernetes at all, use its local development mode.
 
 ## 1. Prepare the service
 
-Bring up an OpenWorker service using the
+Bring up an Starsea service using the
 [private Kubernetes guide](../../../../docs/harness/guides/private-kubernetes.md)
 and [service chart](../../../../deploy/service/chart/README.md). For a Docker
 Compose service connected to an **existing** OpenShell gateway, use the
@@ -111,7 +111,7 @@ docker build -t inspectionbuddy:local .
 ```
 
 [application.example.yaml](application.example.yaml) is the app deployment,
-not an installer for the OpenWorker service. Replace its image with your published
+not an installer for the Starsea service. Replace its image with your published
 digest, choose your namespace/storage class and service URL, then create the
 `inspectionbuddy-application` Secret from the app token, operator token and CA:
 

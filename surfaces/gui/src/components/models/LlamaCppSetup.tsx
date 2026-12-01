@@ -1,4 +1,4 @@
-// llama.cpp set up and run by OpenWorker on a Mac (UX-057): get llama.cpp, pick a model
+// llama.cpp set up and run by Starsea on a Mac (UX-057): get llama.cpp, pick a model
 // sized to this Mac, start it. Then a card for the running server. Polls the state while
 // something runs, like the sandbox setup. "Connect to it instead" keeps the plain form.
 
@@ -39,7 +39,7 @@ function minutes(s: number | null | undefined): number | null {
   return s == null ? null : Math.max(1, Math.round(s / 60));
 }
 
-/** The llama.cpp page when OpenWorker can run it here: the provider head, the guided
+/** The llama.cpp page when Starsea can run it here: the provider head, the guided
  * card, then `after` (Your system, and the models table once a server runs), re-mounted
  * when what runs changes so it reads the new server. */
 export function LlamaCppPage({
@@ -58,7 +58,7 @@ export function LlamaCppPage({
   const { t } = useTranslation();
   const [setup, setSetup] = useState<LlamaCppSetup | null>(null);
   const [loadError, setLoadError] = useState(false);
-  // A server the user runs themselves answers and OpenWorker runs nothing: their form.
+  // A server the user runs themselves answers and Starsea runs nothing: their form.
   const [connect, setConnect] = useState<boolean | null>(null);
 
   const load = useCallback(async () => {

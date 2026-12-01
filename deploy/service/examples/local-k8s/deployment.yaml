@@ -14,14 +14,14 @@ models:
 advanced:
   kubernetes:
     kubeconfig: "/absolute/path/to/local.kubeconfig"
-    context: "kind-openworker"
+    context: "kind-starsea"
     namespace: "ow-service-m4-local"
     helm: "helm"
   service:
     chart: "../../chart"
-    image: "registry.example.com/openworker/service@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    runnerImage: "registry.example.com/openworker/runner@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
-    uiImage: "registry.example.com/openworker/ui@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    image: "registry.example.com/starsea/service@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    runnerImage: "registry.example.com/starsea/runner@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    uiImage: "registry.example.com/starsea/ui@sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
     model: "claude-sonnet-4-6"
   openshell:
     mode: "existing"

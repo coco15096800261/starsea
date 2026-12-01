@@ -28,7 +28,7 @@ class ScriptedProvider(ProviderClient):
 def _mgr(tmp_path, monkeypatch) -> SessionManager:
     # Isolate the SecretStore (which is otherwise the machine-global state dir) so a connector the
     # developer happens to have connected locally can't leak into "is it connected?" assertions.
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     return SessionManager(workspace=tmp_path, provider=ScriptedProvider([]))
 
 
@@ -125,7 +125,7 @@ def test_persona_set_default_connection(tmp_path, monkeypatch):
 
 
 def test_persona_enable_toggle(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENWORKER_UNSHIPPED", "1")  # ops is ships:false now
+    monkeypatch.setenv("STARSEA_UNSHIPPED", "1")  # ops is ships:false now
     mgr = _mgr(tmp_path, monkeypatch)
     client = TestClient(create_app(mgr))
 

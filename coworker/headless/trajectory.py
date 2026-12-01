@@ -1,4 +1,4 @@
-"""Build an ATIF (Agent Trajectory Interchange Format) trajectory from an OpenWorker
+"""Build an ATIF (Agent Trajectory Interchange Format) trajectory from an Starsea
 conversation, so a headless run's record can be read by tools that consume that format.
 
 Written against ATIF-v1.7:
@@ -9,7 +9,7 @@ Written against ATIF-v1.7:
 - an observation result's `source_call_id` must name a tool call in the SAME step;
 - an agent step with llm_call_count == 0 may not carry metrics.
 
-OpenWorker persists one message per model round-trip (role "assistant", with
+Starsea persists one message per model round-trip (role "assistant", with
 `tool_calls` in OpenAI form and a `usage` sidecar) followed by one "tool" message per
 tool call, so the mapping is: assistant message -> agent step, following tool messages ->
 that step's observation.

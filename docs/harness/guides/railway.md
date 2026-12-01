@@ -10,7 +10,7 @@ Browser → Railway HTTPS → Node server (pages + API)
 ```
 
 Start with one service and one replica. This is application hosting: no separate
-OpenWorker service cluster or OpenShell installation is required for a document
+Starsea service cluster or OpenShell installation is required for a document
 assistant that uses application-supplied inputs.
 
 ## Build with the skill
@@ -18,14 +18,14 @@ assistant that uses application-supplied inputs.
 Install the [builder skill](../../../skills/README.md), then ask:
 
 ```text
-Use openworker-harness-builder to deploy this web app on Railway. Serve the UI
+Use starsea-harness-builder to deploy this web app on Railway. Serve the UI
 and API from one Node service. Keep model keys in runtime secrets, persist
 sessions on a volume, require authentication for agent endpoints, and test
 streaming and recovery before deployment.
 ```
 
 The skill includes the detailed Railway recipe and Docker assets. It adapts to
-an existing app rather than requiring an OpenWorker repository checkout.
+an existing app rather than requiring an Starsea repository checkout.
 
 ## Prepare your server
 
@@ -66,7 +66,7 @@ included Dockerfile. Configure:
 
 Ensure the mounted `/state` is writable by the image's `node` user (UID 1000).
 Use your platform's approved volume-ownership setup and check startup logs; the
-[skill recipe](../../../skills/openworker-harness-builder/references/railway.md)
+[skill recipe](../../../skills/starsea-harness-builder/references/railway.md)
 discusses Railway-specific volume permissions.
 
 Generate a Railway domain and open the UI over HTTPS. Enter the application access
@@ -87,4 +87,4 @@ can be reopened from persistent storage.
 The single-service Railway recipe has been tested live with an earlier published
 SDK. Test the exact current package and your application before launch; that
 qualification does not establish multi-replica or zero-downtime behavior.
-See the [complete deployment recipe](../../../skills/openworker-harness-builder/references/railway.md).
+See the [complete deployment recipe](../../../skills/starsea-harness-builder/references/railway.md).

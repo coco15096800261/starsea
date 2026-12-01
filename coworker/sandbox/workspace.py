@@ -22,7 +22,7 @@ from typing import Any, Callable, Optional, Sequence
 from .runner.executor import Executor
 from .stages import StageLog
 
-PROVIDER_ENV = "OPENWORKER_SANDBOX_PROVIDER"
+PROVIDER_ENV = "STARSEA_SANDBOX_PROVIDER"
 DIRECT = "direct"
 RUNNER_LOCAL = "runner-local"
 OPENSHELL = "openshell"
@@ -60,7 +60,7 @@ class DirectWorkspace(Workspace):
         return self._executor
 
     def describe(self) -> dict[str, Any]:
-        return {"provider": DIRECT, "enforcement": "none", "reason": "commands run in the OpenWorker process, unconfined"}
+        return {"provider": DIRECT, "enforcement": "none", "reason": "commands run in the Starsea process, unconfined"}
 
 
 class RunnerWorkspace(Workspace):

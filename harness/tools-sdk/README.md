@@ -1,4 +1,4 @@
-# OpenWorker Tools SDK — development API
+# Starsea Tools SDK — development API
 
 A small Rust contract for partner-owned tools. The SDK does not contain an agent
 loop, permission system, coworker ACL, dynamic-library loader or UI framework.
@@ -18,7 +18,7 @@ forwarding must continue to independently recheck consent.
 
 1. The partner binary registers native tools and named MCP providers at startup.
 2. A trusted coworker bundle lists the fully qualified tools it needs.
-3. OpenWorker resolves those names, validates schemas, presents only those tools
+3. Starsea resolves those names, validates schemas, presents only those tools
    to the model, and routes calls through its existing approval/execution journal.
 
 The bundle's list is the selection. There is no second coworker allowlist in the
@@ -53,7 +53,7 @@ authorization/image handling. Consent is rechecked before model delivery.
 
 The complete compilable reference is [notification-tools](../examples/notification-tools/src/lib.rs).
 The [custom host](../examples/native-tools-runtime/src/main.rs) registers native
-tool crates, then invokes the shared SDK-capable OpenWorker CLI entry point.
+tool crates, then invokes the shared SDK-capable Starsea CLI entry point.
 That executable reuses the existing loop, protocol, storage and permissions.
 
 ```rust,ignore

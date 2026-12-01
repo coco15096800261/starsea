@@ -90,9 +90,9 @@ configured principal. No public links or presigned URLs. This is single-principa
 reference authorization, **not tenant isolation**; production hosts must enforce
 principal/session access before these trusted operations.
 
-Managed OpenWorker Service exposes these same operations under
+Managed Starsea Service exposes these same operations under
 `/v1/sessions/:sid/artifacts`. Send the service bearer credential and
-`X-OpenWorker-Namespace` header, as for other `/v1` requests. Registration,
+`X-Starsea-Namespace` header, as for other `/v1` requests. Registration,
 upload and reconciliation require `artifact.write`; listing, metadata and download
 require session-scoped read authority. Legacy unversioned routes remain disabled
 unless compatibility mode was explicitly enabled. `/v1/capabilities` advertises

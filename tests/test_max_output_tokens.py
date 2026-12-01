@@ -1,6 +1,6 @@
 """OPE-177: the per-reply output-token limit is configurable.
 
-`max_output_tokens` (config.toml, `COWORKER_MAX_OUTPUT_TOKENS`, or an explicit
+`max_output_tokens` (config.toml, `STARSEA_MAX_OUTPUT_TOKENS`, or an explicit
 `model_settings["max_tokens"]`) reaches every provider request as `max_tokens`; unset keeps
 each provider's own default byte-for-byte. The value the provider actually sent (after the
 Anthropic budget-thinking floor, or the OpenAI `max_completion_tokens` rename) comes back on
@@ -55,7 +55,7 @@ def test_config_global_then_workspace_override(tmp_path):
 def test_config_env_override_beats_files(tmp_path, monkeypatch):
     g = tmp_path / "global.toml"
     g.write_text("max_output_tokens = 64000\n")
-    monkeypatch.setenv("COWORKER_MAX_OUTPUT_TOKENS", "70000")
+    monkeypatch.setenv("STARSEA_MAX_OUTPUT_TOKENS", "70000")
     assert load_config(global_path=g).max_output_tokens == 70000
 
 
@@ -69,7 +69,7 @@ def test_config_rejects_non_positive_or_non_integer(tmp_path, monkeypatch, toml_
     with pytest.raises(ValueError, match="max_output_tokens"):
         load_config(global_path=g)
     g.write_text("")
-    monkeypatch.setenv("COWORKER_MAX_OUTPUT_TOKENS", env_value)
+    monkeypatch.setenv("STARSEA_MAX_OUTPUT_TOKENS", env_value)
     with pytest.raises(ValueError, match="max_output_tokens"):
         load_config(global_path=g)
 

@@ -268,7 +268,7 @@ def board_tools(
     def attach_image(item: int, path: str, caption: str = "") -> dict:
         """Attach a screenshot or image file (png/jpg/gif/webp, ≤10MB) to a work
         item so the lead/reviewer can SEE what you did — pair it with your review
-        hand-off. Copies the image into OpenWorker's machine-local board store;
+        hand-off. Copies the image into Starsea's machine-local board store;
         the original/worktree can be removed after success. Use a path within
         your granted directories. `caption` says what the image proves."""
         from .attachments import read_image_file

@@ -30,7 +30,7 @@ DEFAULT_PERSONA_ID = "cowork"
 def include_unshipped() -> bool:
     """Internal builds opt ships:false coworkers in (owner, 2026-08-21). A release
     build never sets this, so unshipped personas simply do not exist there."""
-    return os.environ.get("OPENWORKER_UNSHIPPED", "").strip().lower() not in (
+    return os.environ.get("STARSEA_UNSHIPPED", "").strip().lower() not in (
         "",
         "0",
         "false",
@@ -150,7 +150,7 @@ class PersonaRegistry:
         # Code only): it ships surfaced and enabled.
         self._register_builder(
             "cowork",
-            "OpenWorker",
+            "Starsea",
             "cowork",
             "Produce a deliverable — research, analysis, scripts",
             cowork_agent,

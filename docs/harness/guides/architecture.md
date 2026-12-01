@@ -1,9 +1,9 @@
-# How OpenWorker fits into your app
+# How Starsea fits into your app
 
 Your application owns the product experience; the harness runs the agents.
 
 The app chooses models, registers tools, identifies users and decides which
-sessions they can access. OpenWorker coordinates model calls, tools, approvals,
+sessions they can access. Starsea coordinates model calls, tools, approvals,
 conversation state and delegated work.
 
 ![Application, SDK, harness, model and execution boundaries.](../assets/architecture.svg)
@@ -43,7 +43,7 @@ Follow the [Desktop](desktop.md) or [Web](server.md) guide for this setup.
 Browser or desktop UI
         │ your application's authenticated API
 Application server
-        │ OpenWorker service API
+        │ Starsea service API
 API nodes ───────── PostgreSQL execution state
         │
 Agent workers ───── model providers
@@ -65,7 +65,7 @@ Git worktrees and server ports. See [deployment options](deployment.md).
 ## An edge application in practice
 
 [InspectionBuddy](edge-inspection.md) places a lightweight inspection UI on a
-workstation and connects it to a site-local OpenWorker service. The sample keeps
+workstation and connects it to a site-local Starsea service. The sample keeps
 photos and decisions in the application store, while the service keeps durable
 agent sessions and optional traces. It also runs locally without a cluster,
 using a managed harness process.

@@ -156,7 +156,7 @@ class AllowListProxy:
             entry = _blocked_entry(target)
             if entry:
                 self.blocked.append((time.time(), entry))
-        body = f"Blocked by the OpenWorker sandbox: {why}.\n".encode()
+        body = f"Blocked by the Starsea sandbox: {why}.\n".encode()
         reason = {400: "Bad Request", 403: "Forbidden", 502: "Bad Gateway"}[status]
         head = f"HTTP/1.1 {status} {reason}\r\nContent-Type: text/plain\r\nContent-Length: {len(body)}\r\nConnection: close\r\n\r\n"
         client.sendall(head.encode() + body)

@@ -329,7 +329,7 @@ impl Harness {
         })
     }
     /// `state_dir` holds durable state and generated agent bundles. `runner`
-    /// is the OpenWorker executable used for out-of-process tool helpers.
+    /// is the Starsea executable used for out-of-process tool helpers.
     pub async fn start() -> Result<Self> {
         Self::builder().start().await
     }

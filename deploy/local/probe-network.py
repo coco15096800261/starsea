@@ -33,7 +33,7 @@ def observe(label, expected):
     matched = 0
     while time.monotonic() < deadline:
         r = kubectl('-n', NAMESPACE, 'exec', 'client', '--', 'wget', '-q', '-T', '2', '-O', '-', f'http://{server_ip}:8080', check=False)
-        allowed = r.returncode == 0 and r.stdout.strip() == 'openworker-network-proof'
+        allowed = r.returncode == 0 and r.stdout.strip() == 'starsea-network-proof'
         denied = r.returncode == 1 and ('timed out' in r.stderr or "can't connect" in r.stderr)
         matched = matched + 1 if (allowed if expected else denied) else 0
         if matched == 3:
@@ -44,7 +44,7 @@ def observe(label, expected):
 
 if not os.environ.get('KUBECONFIG'):
     raise SystemExit('Set a dedicated KUBECONFIG; default context is not permitted')
-expected_context = os.environ.get('OW_PROBE_CONTEXT', 'kind-openworker-poc')
+expected_context = os.environ.get('OW_PROBE_CONTEXT', 'kind-starsea-poc')
 if not expected_context.startswith('kind-') or kubectl('config', 'current-context').stdout.strip() != expected_context:
     raise SystemExit('Refusing to modify a cluster other than the explicitly named kind test context')
 if kubectl('get', 'namespace', NAMESPACE, check=False).returncode == 0:
@@ -52,7 +52,7 @@ if kubectl('get', 'namespace', NAMESPACE, check=False).returncode == 0:
 apply({'apiVersion': 'v1', 'kind': 'Namespace', 'metadata': {'name': NAMESPACE}})
 try:
     for role in ['server', 'client']:
-        command = ['sh', '-c', 'mkdir -p /tmp/www; echo openworker-network-proof >/tmp/www/index.html; exec httpd -f -p 8080 -h /tmp/www'] if role == 'server' else ['sleep', '3600']
+        command = ['sh', '-c', 'mkdir -p /tmp/www; echo starsea-network-proof >/tmp/www/index.html; exec httpd -f -p 8080 -h /tmp/www'] if role == 'server' else ['sleep', '3600']
         apply({'apiVersion': 'v1', 'kind': 'Pod', 'metadata': {'name': role, 'namespace': NAMESPACE, 'labels': {'role': role}},
                'spec': {'automountServiceAccountToken': False, 'containers': [{'name': role, 'image': IMAGE, 'command': command,
                          'resources': {'requests': {'cpu': '10m', 'memory': '8Mi'}, 'limits': {'cpu': '100m', 'memory': '32Mi'}}}]}})

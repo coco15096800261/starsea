@@ -1,13 +1,13 @@
-# Running OpenWorker with nobody at the keyboard
+# Running Starsea with nobody at the keyboard
 
-OpenWorker has two headless modes. They answer different questions.
+Starsea has two headless modes. They answer different questions.
 
 | Command | What it does | Who drives it |
 |---|---|---|
-| `openworker up` (after `openworker join`) | Keeps this computer serving as a machine the desktop app controls, forever | The desktop app: tasks and chat arrive over its channel |
-| `openworker run` | Runs one task to the end and exits, leaving a record behind | You at a terminal, a script, a CI job, an evaluation harness |
+| `starsea up` (after `starsea join`) | Keeps this computer serving as a machine the desktop app controls, forever | The desktop app: tasks and chat arrive over its channel |
+| `starsea run` | Runs one task to the end and exits, leaving a record behind | You at a terminal, a script, a CI job, an evaluation harness |
 
-This page is about `openworker run` and the two switches that decide what happens when
+This page is about `starsea run` and the two switches that decide what happens when
 the agent would normally stop and ask.
 
 ## Two switches: approving and answering
@@ -32,7 +32,7 @@ in the Inbox, or supplied by the engine. That is the *attendance* setting.
 basic checks. `dangerously-bypass-approvals` grants every approval and switches the
 checks off. Use it only on a disposable machine or container. It is never offered in the
 desktop app; the server accepts it only when started with `--allow-dangerous-mode`, and
-`openworker run` prints a warning line when it is on.
+`starsea run` prints a warning line when it is on.
 
 ### Attendance (answering)
 
@@ -57,11 +57,11 @@ The desktop app offers `auto` as the third position of the Unattended toggle ("A
 me while I'm away"); there it can only combine with modes that keep the checks, so the
 worst case is a refused card.
 
-## `openworker run`
+## `starsea run`
 
 ```
 cd ~/src/project
-openworker run --prompt "Fix the failing test in tests/test_parser.py"
+starsea run --prompt "Fix the failing test in tests/test_parser.py"
 ```
 
 The task comes from `--prompt`, from `--prompt-file`, or from standard input when it is
@@ -70,7 +70,7 @@ closing summary line go to standard error.
 
 ### What a run reads from this computer
 
-A run uses this computer's OpenWorker settings: the default model, the stored provider
+A run uses this computer's Starsea settings: the default model, the stored provider
 keys, the connectors you have connected, the sandbox and its allowed sites. It reads them
 and changes none of them. The one thing it may write is a renewed sign-in, as the app does
 when a sign-in expires.
@@ -117,7 +117,7 @@ terminal and installed by rule otherwise.
 
 | Flag | Meaning |
 |---|---|
-| `--prompt TEXT` / `--prompt-file PATH` | the task. With neither flag, the task is read from standard input when it is piped in (`cat task.md \| openworker run`); `--prompt-file -` does the same |
+| `--prompt TEXT` / `--prompt-file PATH` | the task. With neither flag, the task is read from standard input when it is piped in (`cat task.md \| starsea run`); `--prompt-file -` does the same |
 | `--workspace DIR` | the folder the agent works in; the current folder when left out |
 | `--add-dir DIR` | an extra folder the agent may read and write, beside the workspace (repeatable), for a harness whose output contract lives outside the workspace — e.g. `--add-dir /output`. The file tools only write inside the session's folders, in every mode; the shell is not scoped, so without this a delivery would depend on which tool the model happened to pick. Recorded under `args.extra_dirs` in `summary.json`. |
 | `--coworker ID` | the coworker that does the task, by its id: `cowork` (default) or `code`. An unknown id stops the run with exit code 2 |
@@ -126,7 +126,7 @@ terminal and installed by rule otherwise.
 | `--auto-answer` | nobody will answer questions; see above |
 | `--allow-site HOST[:PORT]` | a site this run's commands and web tools may reach, beside this computer's allowed sites (repeatable). For this run only; the computer's list is not changed. Exact host names, no wildcards |
 | `--allow-sites-file FILE` | the same, from a file: one `HOST[:PORT]` per line, `#` starts a comment |
-| `--out DIR` | where the record goes. Default: `sessions/<workspace path>/<session id>/` in OpenWorker's state folder, the workspace path written with dashes |
+| `--out DIR` | where the record goes. Default: `sessions/<workspace path>/<session id>/` in Starsea's state folder, the workspace path written with dashes |
 | `--isolated` | read nothing from this computer; see below |
 | `--reasoning-effort` | `low` … `max`, sent to the provider; unset = provider default, recorded |
 | `--max-output-tokens`, `--max-iterations`, `--timeout-seconds` | ceilings; `--timeout-seconds 0` when an outer runner enforces its own |
@@ -138,13 +138,13 @@ terminal and installed by rule otherwise.
 ### Isolated runs, for benchmarks
 
 ```
-openworker run --isolated --prompt-file task.md --workspace /work \
+starsea run --isolated --prompt-file task.md --workspace /work \
     --model anthropic/claude-sonnet-5 --approval-mode bypass-approvals --out ./run-record
 ```
 
 `--isolated` reads nothing from the computer: no settings, no stored keys, no sandbox. The
 model key comes from the environment (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`,
-`TOGETHER_API_KEY`, `OPENROUTER_API_KEY`, …), and OpenWorker's state and scratch folders
+`TOGETHER_API_KEY`, `OPENROUTER_API_KEY`, …), and Starsea's state and scratch folders
 are placed under `--out`. Two runs of the same task on two computers then start from the
 same place. It needs `--out` and `--model`, and a harness should pass `--approval-mode` too, so the
 record states it.
@@ -167,10 +167,10 @@ record states it.
 | `summary.json` | outcome, iterations, tool calls, tokens, cost, the arguments, the context window and compaction trigger used, the hosts that served the run |
 | `answers.json` | every answer the engine gave on the absent user's behalf: refused cards, cleared checks, answered questions, declined folder requests, installs |
 | `events.jsonl` | every engine event, in order, written as it happens |
-| `messages.json` | the final conversation in OpenWorker's own shape |
+| `messages.json` | the final conversation in Starsea's own shape |
 | `model_calls.jsonl` | one line per model call: stop reason, usage, ceiling, effort, host |
 | `provider_errors.log` | full cause chains of failed model calls, credentials redacted |
-| `audit.db` | OpenWorker's audit log for the session |
+| `audit.db` | Starsea's audit log for the session |
 
 A turn in which auto-approve let actions run with no approval card (a safe-change tier or a
 reviewer "allow") ends with a `turn_summary` event in `events.jsonl`, just before the event

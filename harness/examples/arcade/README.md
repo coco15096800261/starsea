@@ -1,6 +1,6 @@
 # Arcade Studio
 
-A desktop game builder on the OpenWorker Harness SDK. Describe a game, watch it
+A desktop game builder on the Starsea Harness SDK. Describe a game, watch it
 take shape, approve a saved version, and play it. Return to your library to edit,
 clone, restore a previous version, or export a complete game project.
 
@@ -386,7 +386,7 @@ fresh multi-file agent; new games use the multi-file builder automatically.
 
 ## Data and security boundaries
 
-Arcade uses its own OS application-data directory, independent of OpenWorker and
+Arcade uses its own OS application-data directory, independent of Starsea and
 the starter apps. `ARCADE_DATA_DIR` can override it for testing.
 
 ```text

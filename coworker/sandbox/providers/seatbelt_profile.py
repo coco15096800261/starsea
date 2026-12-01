@@ -10,7 +10,7 @@ The profile starts from "deny everything" and allows:
   Without a port there is no network at all.
 
 Everything else under the home folder (`~/.ssh`, `~/.aws`, documents, other projects,
-OpenWorker's own state with its keys) cannot be read, listed or written.
+Starsea's own state with its keys) cannot be read, listed or written.
 
 Seatbelt matches real paths, so every path is resolved first (`/tmp` is `/private/tmp`).
 """

@@ -258,7 +258,7 @@ export function SessionSetupRow(props: Props) {
                 <div key={m.id}>
                   {m.origin === "cloud" && machines[i - 1]?.origin !== "cloud" && (
                     <div className="px-2.5 pt-2 pb-1 text-[10.5px] text-faint font-medium">
-                      {t("onmachine.openworker_cloud")}
+                      {t("onmachine.starsea_cloud")}
                     </div>
                   )}
                   <button

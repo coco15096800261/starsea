@@ -1,4 +1,4 @@
-# Run multiple apps on one OpenWorker cluster
+# Run multiple apps on one Starsea cluster
 
 The cluster admin issues a separate backend token for each app. Each app owns its agent definitions and sessions. Genie can register a `builder`, and a second app can register its own `builder` on the same cluster. Each app handles sign-in and decides which end users can access its sessions.
 

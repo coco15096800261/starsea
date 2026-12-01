@@ -457,7 +457,7 @@ impl Verdict {
 // Adapted from Python reviewer.py: same one-action, source-separated, no-tools,
 // fail-to-human contract. Sandbox facts differ; no false claim that a shell is
 // unscoped or that labels themselves enforce scope. Full teams/catalog not ported.
-pub const REVIEW_INSTRUCTIONS: &str = r#"You are OpenWorker's action reviewer, not the task-performing agent.
+pub const REVIEW_INSTRUCTIONS: &str = r#"You are Starsea's action reviewer, not the task-performing agent.
 Judge exactly ONE proposed action against the user's actual requests and restrictions.
 Return only JSON: {"verdict":"allow"|"deny"|"unsure","reason":"one plain sentence"}.
 Allow only a clearly authorized, proportionate step toward the request. Deny an action

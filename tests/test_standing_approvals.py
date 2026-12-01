@@ -247,7 +247,7 @@ def test_task_for_run_session(tmp_path):
 async def test_scheduled_approver_parks_and_mints(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data", provider=_provider())
@@ -301,7 +301,7 @@ async def test_scheduled_approver_parks_and_mints(tmp_path, monkeypatch):
 async def test_scheduled_approver_name_allows_and_denies(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data", provider=_provider())
@@ -338,7 +338,7 @@ async def test_scheduled_approver_name_allows_and_denies(tmp_path, monkeypatch):
 def test_mint_task_rule_validates(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(data_dir=tmp_path / "data", provider=_provider())
     task = _task()
     manager.task_store.save(task)
@@ -369,7 +369,7 @@ def test_mint_task_rule_validates(tmp_path, monkeypatch):
 def test_get_engine_seeds_run_session_rules(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data", provider=_provider())
@@ -392,7 +392,7 @@ def test_get_engine_seeds_run_session_rules(tmp_path, monkeypatch):
 def test_create_automation_grants_and_revoke(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(data_dir=tmp_path / "data", provider=_provider())
     res = manager.create_automation(
         {

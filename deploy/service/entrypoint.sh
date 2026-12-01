@@ -13,7 +13,7 @@ if [ "${1:-}" = service-worker ]; then
   if [ -f /models/anthropic ]; then export ANTHROPIC_API_KEY="$(cat /models/anthropic)"; fi
 fi
 if [ "${1:-}" = bootstrap ]; then
-  /opt/openworker/openworker-server-reference --config /run/service/config.json migrate
-  exec /opt/openworker/openworker-server-reference --config /run/service/config.json auth-bootstrap
+  /opt/starsea/starsea-server-reference --config /run/service/config.json migrate
+  exec /opt/starsea/starsea-server-reference --config /run/service/config.json auth-bootstrap
 fi
-exec /opt/openworker/openworker-server-reference --config /run/service/config.json "$@"
+exec /opt/starsea/starsea-server-reference --config /run/service/config.json "$@"

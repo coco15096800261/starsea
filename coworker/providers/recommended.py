@@ -6,7 +6,7 @@ lightning:30b-mlx` and vLLM's `nvidia/NVIDIA-Nemotron-3.5-Lightning-30B-A3B-NVFP
 the same entry), the window the model was trained for, the window its maker suggests for
 agent work, the longest reply, whether it can think and whether that is on by default,
 and the sampling values. Where a card gives separate values for reasoning and tool
-calling, the table carries the tool-calling ones: that is OpenWorker's work.
+calling, the table carries the tool-calling ones: that is Starsea's work.
 
 The table is advice. The per-model settings a user saves (coworker/model_config.py) win,
 and the machine's memory still caps the context (providers/local_machine.py).

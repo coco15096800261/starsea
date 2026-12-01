@@ -1,4 +1,4 @@
-"""OpenWorker running inside an OpenShell sandbox (`OPENSHELL_SANDBOX=1`): the agent is
+"""Starsea running inside an OpenShell sandbox (`OPENSHELL_SANDBOX=1`): the agent is
 told what a blocked request looks like, OpenShell's own skills are readable, and the web
 tools leave the name lookup to OpenShell's proxy. Outside OpenShell nothing changes."""
 

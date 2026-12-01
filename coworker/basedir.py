@@ -1,4 +1,4 @@
-"""OPENWORKER_BASE_DIR — one directory the box never looks beyond.
+"""STARSEA_BASE_DIR — one directory the box never looks beyond.
 
 Owner ruling 2026-09-02 (spec §Fly sandboxes, "Base directory"): when the
 variable is set, the state dir, every scratch workspace, and every folder a
@@ -20,11 +20,11 @@ from typing import Optional
 
 
 class OutsideBaseDir(ValueError):
-    """A path outside OPENWORKER_BASE_DIR on a box that has one."""
+    """A path outside STARSEA_BASE_DIR on a box that has one."""
 
 
 def base_dir() -> Optional[Path]:
-    raw = os.environ.get("OPENWORKER_BASE_DIR", "").strip()
+    raw = os.environ.get("STARSEA_BASE_DIR", "").strip()
     return Path(raw).expanduser() if raw else None
 
 

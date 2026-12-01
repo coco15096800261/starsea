@@ -1,5 +1,5 @@
-"""The stored sign-ins are shared by every OpenWorker process on a computer: the app's
-server and each `openworker run`. A change must not be lost when two of them write, and a
+"""The stored sign-ins are shared by every Starsea process on a computer: the app's
+server and each `starsea run`. A change must not be lost when two of them write, and a
 sign-in must be renewed once: the first process renews, the others read its result."""
 
 from __future__ import annotations

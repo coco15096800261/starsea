@@ -7,7 +7,7 @@ hands: where the worktree goes, how the branch is named, whether to fetch first,
 per-repo setup command, and when a worktree may be removed (never while dirty).
 
 Locations:
-- in_repo (default): `<repo>/.openworker/worktrees/<slug>` — near the editor, travels with
+- in_repo (default): `<repo>/.starsea/worktrees/<slug>` — near the editor, travels with
   the repo, cleans up with it.
 - sibling: `<repo parent>/<repo name>-worktrees/<slug>`.
 - custom: `<custom dir>/<repo name>/<slug>`.
@@ -27,8 +27,8 @@ from pathlib import Path
 from typing import Any, Optional
 
 LOCATIONS = ("in_repo", "sibling", "custom")
-IN_REPO_DIR = Path(".openworker") / "worktrees"
-EXCLUDE_LINE = ".openworker/"
+IN_REPO_DIR = Path(".starsea") / "worktrees"
+EXCLUDE_LINE = ".starsea/"
 _SETUP_TIMEOUT_S = 900
 _FETCH_TIMEOUT_S = 120
 
@@ -194,7 +194,7 @@ def _unique(root: Path, branch: str, path: Path) -> tuple[str, Path]:
 
 
 def ensure_excluded(root: Path) -> bool:
-    """Keep `.openworker/` out of git status via `.git/info/exclude` — never the user's
+    """Keep `.starsea/` out of git status via `.git/info/exclude` — never the user's
     `.gitignore`. Returns whether a line was added."""
     exclude = common_dir(root) / "info" / "exclude"
     try:

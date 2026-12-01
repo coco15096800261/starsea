@@ -15,7 +15,7 @@ from .relay import run as run_relay
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="openworker tool-runner", description="OpenWorker tool runner")
+    parser = argparse.ArgumentParser(prog="starsea tool-runner", description="Starsea tool runner")
     parser.add_argument("--version", action="version", version=RUNNER_VERSION)
     sub = parser.add_subparsers(dest="command", required=True)
     serve = sub.add_parser("serve", help="run the daemon (the sandbox's main process)")
@@ -52,7 +52,7 @@ def main(argv: list[str] | None = None) -> int:
                 os.environ[name] = value
         # A provider may put a folder of its own first on PATH (the ssh wrapper that points
         # at a copied credential, section 11b) without knowing the sandbox's own PATH.
-        prepend = os.environ.pop("OPENWORKER_PATH_PREPEND", "")
+        prepend = os.environ.pop("STARSEA_PATH_PREPEND", "")
         if prepend:
             os.environ["PATH"] = prepend + os.pathsep + os.environ.get("PATH", "")
         Daemon(args.socket, args.cwd, args.exit_with_parent, runtime_dir=args.dir, allow_sids=args.allow_sid).serve_forever()

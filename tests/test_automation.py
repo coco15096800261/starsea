@@ -267,7 +267,7 @@ async def test_scheduled_run_persists_continuable_session(tmp_path, monkeypatch)
         def capabilities(self, model):
             return ModelCapabilities()
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir()
     # two turns: the scheduled run, then a follow-up question
@@ -317,7 +317,7 @@ def test_task_engine_has_no_scheduling_tools(tmp_path, monkeypatch):
         def capabilities(self, model):
             return ModelCapabilities()
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data", provider=_Provider())
@@ -345,7 +345,7 @@ async def test_manual_run_prepare_and_finalize(tmp_path, monkeypatch):
         def capabilities(self, model):
             return ModelCapabilities()
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir()
     manager = SessionManager(
@@ -386,7 +386,7 @@ def test_automations_rest(tmp_path, monkeypatch):
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(data_dir=tmp_path / "data")
     # seed a task directly via the store
     t = _task(workspace=str(tmp_path / "ws"))
@@ -413,7 +413,7 @@ def test_unseen_runs_counted_and_cleared_by_mark_seen(tmp_path, monkeypatch):
     """list_automations surfaces unseen counts (runs after the seen mark), with
     unseen_failed keyed to the NEWEST unseen run; mark_automation_seen clears them
     and later runs count fresh."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.server.manager import SessionManager
 
     manager = SessionManager(data_dir=tmp_path / "data")
@@ -451,7 +451,7 @@ async def test_scheduled_run_broadcasts_run_started_event(tmp_path, monkeypatch)
         def capabilities(self, model):
             return ModelCapabilities()
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data", provider=ScriptedProvider())
@@ -482,7 +482,7 @@ async def test_scheduled_run_broadcasts_run_started_event(tmp_path, monkeypatch)
 async def test_cancelled_scheduled_run_is_not_left_running(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     workspace = tmp_path / "ws"
     workspace.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data")
@@ -531,7 +531,7 @@ async def test_cancelled_scheduled_run_is_not_left_running(tmp_path, monkeypatch
 async def test_cancelled_start_broadcast_is_not_left_running(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     workspace = tmp_path / "ws"
     workspace.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data")
@@ -563,7 +563,7 @@ async def test_cancelled_completion_notification_preserves_success(
 ):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     workspace = tmp_path / "ws"
     workspace.mkdir()
     manager = SessionManager(data_dir=tmp_path / "data")

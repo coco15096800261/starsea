@@ -45,14 +45,14 @@ describe("environment block", () => {
       <RightRail
         {...baseProps}
         machineName="ro4d"
-        workspace="/Users/x/code/openworker"
+        workspace="/Users/x/code/starsea"
         branch="rp/right-panel"
         sandbox={{ state: "sandboxed", provider: "openshell", network: "", sites: [], session_sites: [], folders: [], logins: [], started: true } as any}
       />,
     );
     const env = screen.getByTestId("rail-env");
     expect(env.textContent).toContain("ro4d");
-    expect(env.textContent).toContain("openworker");
+    expect(env.textContent).toContain("starsea");
     expect(env.textContent).toContain("rp/right-panel");
     expect(screen.getByTestId("rail-env-sandbox").textContent).toContain("openshell");
   });

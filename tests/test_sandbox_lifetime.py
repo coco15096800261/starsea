@@ -23,7 +23,7 @@ class _Engine:
 
 
 def _manager(tmp_path, monkeypatch) -> SessionManager:
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     return SessionManager(data_dir=tmp_path / "data")
 
 

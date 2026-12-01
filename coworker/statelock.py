@@ -3,7 +3,7 @@
 Two engines writing one state dir corrupt each other quietly: SQLite rows
 vanish behind a cached handle, boards get two writers, sessions double-wake.
 The failure we actually shipped was two systemd user units on one VM, both
-running `openworker up` (a stale `openworker.service` from the first machine
+running `starsea up` (a stale `starsea.service` from the first machine
 test beside the hand-written unit) — every "kill the stray" was undone by
 `Restart=always` five seconds later. This lock makes the second engine say so
 and stop, instead of running.
@@ -34,7 +34,7 @@ class EngineBusy(RuntimeError):
         super().__init__(
             f"another engine ({who}) already holds the state dir {self.state} — "
             "two engines on one state dir corrupt it. Stop the other one first "
-            "(on a systemd box: `systemctl --user list-units 'openworker*'`)."
+            "(on a systemd box: `systemctl --user list-units 'starsea*'`)."
         )
 
 

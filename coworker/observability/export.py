@@ -376,7 +376,7 @@ class Exporter:
 
     def _flush_feedback(self, sw: dict[str, bool], masker: Masker) -> int:
         """Send the ratings given or changed since the destination was chosen and not sent
-        yet: a Langfuse score, or an `openworker.feedback` span (TD3-10). Older ratings are
+        yet: a Langfuse score, or an `starsea.feedback` span (TD3-10). Older ratings are
         not sent (as for turns, TD2-12)."""
         cfg = self.config
         dest = cfg.destination.key
@@ -559,7 +559,7 @@ class ObservabilityExport:
             return None
         inc = self.managed.include
         what = [w for k, w in (("messages", "messages"), ("tool_io", "tool inputs and results"),
-                               ("context", "the context OpenWorker adds"), ("names", "names")) if inc.get(k)]
+                               ("context", "the context Starsea adds"), ("names", "names")) if inc.get(k)]
         if not what:
             return None
         listed = what[0] if len(what) == 1 else ", ".join(what[:-1]) + " and " + what[-1]

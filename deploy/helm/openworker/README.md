@@ -1,4 +1,4 @@
-# OpenWorker chart
+# Starsea chart
 
 Deploys independently scaled API and worker pods with an internal TLS Service.
 Requires an immutable harness image, reviewed reference configuration and

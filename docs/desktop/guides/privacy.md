@@ -2,7 +2,7 @@
 
 Understand where your work lives and which services receive it.
 
-OpenWorker is local-first, but a workflow can still use cloud models, connected accounts, remote machines or third-party tool servers. The choices you make determine those data paths.
+Starsea is local-first, but a workflow can still use cloud models, connected accounts, remote machines or third-party tool servers. The choices you make determine those data paths.
 
 ## Where information goes
 
@@ -20,7 +20,7 @@ Using a local model does not turn off connectors or shell networking. Using loca
 
 ## Credentials and account connections
 
-Provider and connector credentials are managed through the app's local configuration and secret storage. Keep them out of prompts, screenshots and reports. Supported browser sign-ins may use OpenWorker's cloud service to broker an authorization flow; manual credential setup is available for supported integrations.
+Provider and connector credentials are managed through the app's local configuration and secret storage. Keep them out of prompts, screenshots and reports. Supported browser sign-ins may use Starsea's cloud service to broker an authorization flow; manual credential setup is available for supported integrations.
 
 Deploying a key to a remote machine gives that machine its own copy. Encryption in transit to the machine does not mean the machine cannot use the credential after receiving it. Rotate or revoke it at the provider if the machine is no longer trusted.
 

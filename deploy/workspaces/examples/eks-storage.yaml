@@ -18,6 +18,6 @@ parameters:
   provisioningMode: efs-ap
   fileSystemId: REPLACE_WITH_EFS_FILE_SYSTEM_ID
   directoryPerms: "700"
-  basePath: /openworker-workspaces
+  basePath: /starsea-workspaces
 mountOptions: [tls]
 reclaimPolicy: Delete

@@ -20,8 +20,8 @@ services:
   postgres:
     image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
     environment:
-      POSTGRES_USER: openworker
-      POSTGRES_DB: openworker
+      POSTGRES_USER: starsea
+      POSTGRES_DB: starsea
       POSTGRES_PASSWORD_FILE: /tls/password
     command:
       [
@@ -37,7 +37,7 @@ services:
     networks: [database]
     depends_on: { install: { condition: service_completed_successfully } }
     healthcheck:
-      test: [CMD-SHELL, pg_isready -U openworker -d openworker]
+      test: [CMD-SHELL, pg_isready -U starsea -d starsea]
       interval: 2s
       timeout: 2s
       retries: 40

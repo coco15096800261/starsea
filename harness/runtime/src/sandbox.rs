@@ -701,7 +701,7 @@ pub async fn setup(apply: bool) -> Result<Value> {
     let current = doctor().await;
     if !apply {
         return Ok(
-            json!({"status":current,"changes_require":"sandbox setup --apply","docker":"Must already be running; never installed by OpenWorker","install":"Pinned NVIDIA OpenShell installer; may require administrator interaction","configure":"Enable bind mounts and restart gateway only when there are no existing sandboxes","image":IMAGE}),
+            json!({"status":current,"changes_require":"sandbox setup --apply","docker":"Must already be running; never installed by Starsea","install":"Pinned NVIDIA OpenShell installer; may require administrator interaction","configure":"Enable bind mounts and restart gateway only when there are no existing sandboxes","image":IMAGE}),
         );
     }
     if !cfg!(target_os = "linux") {
@@ -783,11 +783,11 @@ async fn install_if_missing() -> Result<()> {
             .await
             .is_err()
         {
-            bail!("Administrator action required before installation: sudo loginctl enable-linger {user}. Then rerun sandbox setup --apply. OpenWorker never requests or stores your password.");
+            bail!("Administrator action required before installation: sudo loginctl enable-linger {user}. Then rerun sandbox setup --apply. Starsea never requests or stores your password.");
         }
     }
     if unsafe { libc::geteuid() } != 0 && command("sudo", &["-n", "true"], 10).await.is_err() {
-        bail!("OpenShell package installation needs administrator access. In your own terminal, authorize sudo, then rerun sandbox setup --apply. No password is handled by OpenWorker.");
+        bail!("OpenShell package installation needs administrator access. In your own terminal, authorize sudo, then rerun sandbox setup --apply. No password is handled by Starsea.");
     }
     eprintln!("setup: downloading and verifying the pinned OpenShell installer (native Linux package, no Python)");
     let response = reqwest::Client::builder()

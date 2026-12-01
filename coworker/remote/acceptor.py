@@ -41,7 +41,7 @@ from .stores import Ephemera, InMemoryEphemera, Registry
 TOKEN_TTL_SECONDS = 600.0
 _CHALLENGE_BYTES = 32
 
-# Device-authorization flow (`openworker join`): the box asks, the user
+# Device-authorization flow (`starsea join`): the box asks, the user
 # approves in the controller UI, approval mints the one join token.
 DEVICE_TTL_SECONDS = 900.0
 DEVICE_POLL_SECONDS = 5
@@ -137,7 +137,7 @@ class RemoteAcceptor:
                     "connected": live is not None,
                     # Public halves only. The sealing key lets a BROWSER seal
                     # deploys to this machine (OPE-149); its fingerprint is
-                    # what the user checks against `openworker machine status`.
+                    # what the user checks against `starsea machine status`.
                     "seal_pubkey": row.get("seal_pubkey") or "",
                     "seal_fingerprint": (
                         _fingerprint(row["seal_pubkey"])
@@ -288,8 +288,8 @@ def mount_acceptor(
         # Informational only, and deliberately constant: it must not confirm
         # whether a token is valid to an unauthenticated caller.
         return PlainTextResponse(
-            "This is an OpenWorker join URL. On the machine you want to add, run:\n"
-            "  openworker join <this URL> [--name=my-box]\n"
+            "This is an Starsea join URL. On the machine you want to add, run:\n"
+            "  starsea join <this URL> [--name=my-box]\n"
         )
 
     @app.post("/v1/remote/arm")
@@ -314,7 +314,7 @@ def mount_acceptor(
         acceptor.disarm()
         return {"armed": False}
 
-    # -- device-authorization flow (`openworker join`) --------------------
+    # -- device-authorization flow (`starsea join`) --------------------
     # start/poll are machine-facing and tokenless (like /j/ and /ws/machine);
     # listing and approve/deny ride the GUI's sidecar-token middleware. The
     # approval MINTS the one join token, bound to the requesting identity —
@@ -355,7 +355,7 @@ def mount_acceptor(
             "verification_url": (
                 approval_url.format(code=user_code) if approval_url else ""
             ),
-            "verification_hint": "Approve in the OpenWorker app: Settings → Machines",
+            "verification_hint": "Approve in the Starsea app: Settings → Machines",
         }
 
     @app.post("/v1/remote/device/poll")
@@ -1242,7 +1242,7 @@ def mount_acceptor(
         if live is None:
             await ws.close(code=1013)  # machine offline: try again later
             return
-        # Select "openworker" whenever the client OFFERED subprotocols: a
+        # Select "starsea" whenever the client OFFERED subprotocols: a
         # browser treats an unanswered offer as a failed handshake and closes
         # 1006 the moment the socket opens (python clients are lenient, which
         # hid this until the first real browser hit the hosted tier — the
@@ -1252,7 +1252,7 @@ def mount_acceptor(
             for part in ws.headers.get("sec-websocket-protocol", "").split(",")
             if part.strip()
         }
-        await ws.accept(subprotocol="openworker" if "openworker" in offered else None)
+        await ws.accept(subprotocol="starsea" if "starsea" in offered else None)
         live.stream_counter += 1
         stream_id = f"s{live.stream_counter}"
         live.streams[stream_id] = ws

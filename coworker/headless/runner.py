@@ -1,13 +1,13 @@
-"""`openworker run`: run ONE task to the end, and record it.
+"""`starsea run`: run ONE task to the end, and record it.
 
-    openworker run --prompt "..."                      # here, with this computer's settings
-    openworker run --isolated --prompt "..." --workspace /path/to/project \
+    starsea run --prompt "..."                      # here, with this computer's settings
+    starsea run --isolated --prompt "..." --workspace /path/to/project \
         --model anthropic/claude-sonnet-5 --approval-mode bypass-approvals --out ./run-record
 
 Each run is its own process with its own engine. It reads this computer's settings (the
 default model, stored keys, connectors, the sandbox and its allowed sites) and changes none
 of them, beyond renewing a sign-in; `--isolated` reads nothing at all, for benchmark runs. The model id is accepted in
-OpenWorker's `provider:model` form or the `provider/model` form other tools use.
+Starsea's `provider:model` form or the `provider/model` form other tools use.
 
 Approvals and questions are separate. An approval follows `--approval-mode`: asked in the terminal
 (headless/terminal.py), refused and recorded when there is none. A question is asked in the
@@ -16,10 +16,10 @@ Nothing hangs.
 
 Writes into --out (default: sessions/<workspace path>/<session id> in the state folder):
     events.jsonl        every engine event, with a timestamp
-    messages.json       the final conversation (OpenWorker's own persisted shape)
+    messages.json       the final conversation (Starsea's own persisted shape)
     summary.json        outcome, counts, tokens, cost, wall-clock, arguments
     answers.json        every answer the engine gave on the absent user's behalf
-    audit.db            OpenWorker's own audit log for the session
+    audit.db            Starsea's own audit log for the session
     model_calls.jsonl   one line per model call: stop reason, usage, host, effort
     provider_errors.log full cause chains of failed model calls (credentials redacted)
     trajectory.json     the ATIF trajectory (also copied to --trajectory-atif when given)
@@ -29,7 +29,7 @@ and may change. Exit code 0 when the task finished, 3 when the run stopped early
 record written (timeout, model error, iteration cap), 1 when it crashed before producing
 one, 2 for a command line that cannot be run.
 
-With --isolated, OpenWorker's state and scratch folders are pointed under --out before
+With --isolated, Starsea's state and scratch folders are pointed under --out before
 the engine is built, so the run never touches the machine's real conversations, keys or
 settings. Without it the state folder is read, and the run writes only its own record.
 """
@@ -51,12 +51,12 @@ from typing import Any, Optional
 # How tool calls are approved (--approval-mode). `ask` is the app's "Ask for approval";
 # the engine stores it as "interactive".
 APPROVAL_MODES = ["ask", "auto-approve", "bypass-approvals", "dangerously-bypass-approvals"]
-RETRY_DELAYS_ENV = "OPENWORKER_RUN_RETRY_DELAYS"
+RETRY_DELAYS_ENV = "STARSEA_RUN_RETRY_DELAYS"
 
 
 def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
-        prog="openworker run",
+        prog="starsea run",
         description="Run one task to the end, and record it.",
         # No shortened flags: `--mode` would otherwise be read as `--model`.
         allow_abbrev=False,
@@ -84,7 +84,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     )
     p.add_argument(
         "--model", default=None,
-        help="provider:model (OpenWorker) or provider/model (default: this computer's "
+        help="provider:model (Starsea) or provider/model (default: this computer's "
         "setting; required with --isolated)",
     )
     p.add_argument(
@@ -117,7 +117,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
         "keep everything under --out. For benchmark and evaluation runs. Needs --out and --model.",
     )
     p.add_argument(
-        "--max-iterations", type=int, default=None, help="default: OpenWorker config (150)"
+        "--max-iterations", type=int, default=None, help="default: Starsea config (150)"
     )
     p.add_argument(
         "--no-web-tools", action="store_true",
@@ -135,27 +135,27 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
         "--compaction-cap-tokens",
         type=int,
         default=None,
-        help="compact once the context reaches this many tokens (default: OpenWorker's own "
+        help="compact once the context reaches this many tokens (default: Starsea's own "
         "trigger, min(0.8 x window, 250000))",
     )
     p.add_argument(
         "--compaction-summary-max-tokens",
         type=int,
         default=None,
-        help="output ceiling for the summariser call (default: OpenWorker's own 16,000)",
+        help="output ceiling for the summariser call (default: Starsea's own 16,000)",
     )
     p.add_argument(
         "--tool-result-max-bytes",
         type=int,
         default=None,
         help="bound every tool result to this many bytes (head + marker + tail; full text "
-        "spilled under <out>/tool-output). Default: OpenWorker's config, then 10000. 0 = off.",
+        "spilled under <out>/tool-output). Default: Starsea's config, then 10000. 0 = off.",
     )
     p.add_argument(
         "--max-output-tokens",
         type=int,
         default=None,
-        help="per-reply output-token cap sent as max_tokens (default: OpenWorker config, "
+        help="per-reply output-token cap sent as max_tokens (default: Starsea config, "
         "else the provider's own default)",
     )
     p.add_argument(
@@ -167,7 +167,7 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p.add_argument(
         "--out", default=None,
         help="folder for the run record (default: sessions/<workspace path>/<session id> "
-        "in OpenWorker's state folder)",
+        "in Starsea's state folder)",
     )
     p.add_argument("--trajectory-atif", default=None, help="also write the ATIF trajectory here")
     p.add_argument("--agent-version", default=None, help="label for the trajectory's agent.version")
@@ -207,23 +207,23 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
 
 
 def isolate_environment(out: Path) -> dict[str, str]:
-    """Point OpenWorker's state and scratch folders under --out BEFORE the engine is
+    """Point Starsea's state and scratch folders under --out BEFORE the engine is
     built, exactly as the test suite does (tests/conftest.py)."""
     state = out / "state"
     scratch = out / "scratch"
     state.mkdir(parents=True, exist_ok=True)
     scratch.mkdir(parents=True, exist_ok=True)
-    os.environ["COWORKER_STATE_DIR"] = str(state)
-    os.environ["COWORKER_SCRATCH_BASE"] = str(scratch)
-    os.environ.pop("COWORKER_API_TOKEN", None)
-    return {"COWORKER_STATE_DIR": str(state), "COWORKER_SCRATCH_BASE": str(scratch)}
+    os.environ["STARSEA_STATE_DIR"] = str(state)
+    os.environ["STARSEA_SCRATCH_BASE"] = str(scratch)
+    os.environ.pop("STARSEA_API_TOKEN", None)
+    return {"STARSEA_STATE_DIR": str(state), "STARSEA_SCRATCH_BASE": str(scratch)}
 
 
 # -- model name ---------------------------------------------------------------------------
 
 
 def normalize_model(model: str) -> str:
-    """Accept `provider:model` or `provider/model`; return OpenWorker's form. Splits on
+    """Accept `provider:model` or `provider/model`; return Starsea's form. Splits on
     the FIRST slash only, so `together/moonshotai/Kimi-K3` becomes
     `together:moonshotai/Kimi-K3`."""
     from ..providers.registry import get_descriptor
@@ -343,7 +343,7 @@ def is_transient_provider_error(payload: dict[str, Any]) -> bool:
 
 
 def provider_retry_delays() -> tuple[int, ...]:
-    """OPENWORKER_RUN_RETRY_DELAYS="30,60,120" overrides the schedule (tests use "0")."""
+    """STARSEA_RUN_RETRY_DELAYS="30,60,120" overrides the schedule (tests use "0")."""
     raw = os.environ.get(RETRY_DELAYS_ENV)
     if raw is None:
         return PROVIDER_RETRY_DELAYS
@@ -431,7 +431,7 @@ def scripted_provider(path: Path):
 
 
 def describe_reasoning_effort(model: str) -> dict[str, Any]:
-    """What OpenWorker actually sends for reasoning/thinking with this model when no
+    """What Starsea actually sends for reasoning/thinking with this model when no
     level was requested, read from its provider code. Run records state an effort per
     run, so this reports the effective behaviour instead of a label.
 
@@ -441,7 +441,7 @@ def describe_reasoning_effort(model: str) -> dict[str, Any]:
     detail: dict[str, Any] = {
         "provider": provider,
         "model": bare,
-        "source": "OpenWorker defaults, no user setting",
+        "source": "Starsea defaults, no user setting",
     }
     if provider in ("anthropic", "bedrock", "vertex"):
         try:
@@ -454,7 +454,7 @@ def describe_reasoning_effort(model: str) -> dict[str, Any]:
             detail["max_tokens"] = DEFAULT_MAX_TOKENS
             if _uses_budget_thinking(bare):
                 detail["thinking"] = {"type": "enabled", "budget_tokens": DEFAULT_THINKING_BUDGET}
-                label = f"extended thinking, budget {DEFAULT_THINKING_BUDGET} tokens (OpenWorker default)"
+                label = f"extended thinking, budget {DEFAULT_THINKING_BUDGET} tokens (Starsea default)"
             else:
                 detail["thinking"] = {"type": "adaptive", "display": "summarized"}
                 # No output_config.effort is sent; Anthropic documents that as identical
@@ -462,7 +462,7 @@ def describe_reasoning_effort(model: str) -> dict[str, Any]:
                 detail["effort"] = "high (API default; no output_config sent)"
                 label = "high (Anthropic adaptive thinking, effort not set = API default high)"
         except Exception:  # noqa: BLE001 - never fail a run over a metadata lookup
-            label = "extended thinking on (OpenWorker default; details unavailable)"
+            label = "extended thinking on (Starsea default; details unavailable)"
         return {"label": label, "detail": detail}
     if provider == "openai":
         detail["reasoning_effort"] = "not sent; OpenAI server default applies (Responses API)"
@@ -680,7 +680,7 @@ def _read_prompt(args: argparse.Namespace) -> str:
         return args.prompt
     if args.prompt_file not in (None, "-"):
         return Path(args.prompt_file).read_text(encoding="utf-8")
-    # Piped in: `cat task.md | openworker run`. A terminal is not read: the command would
+    # Piped in: `cat task.md | starsea run`. A terminal is not read: the command would
     # sit waiting for typing with nothing on screen saying so.
     if args.prompt_file is None and sys.stdin.isatty():
         raise NoPrompt("give the task with --prompt, --prompt-file, or pipe it in on standard input")
@@ -695,14 +695,14 @@ def _agent_version(explicit: Optional[str]) -> str:
         return explicit
     from importlib.metadata import PackageNotFoundError, version
 
-    for dist in ("openworker", "coworker"):
+    for dist in ("starsea", "coworker"):
         try:
-            return f"openworker {version(dist)}"
+            return f"starsea {version(dist)}"
         except PackageNotFoundError:
             continue
         except Exception:  # noqa: BLE001
             break
-    return "openworker unknown"
+    return "starsea unknown"
 
 
 def _extra_dirs(args: argparse.Namespace, workspace: Path) -> list:
@@ -836,7 +836,7 @@ def run(args: argparse.Namespace) -> int:
     try:
         return _run(args)
     except UsageError as exc:
-        print(f"openworker run: {exc}", file=sys.stderr)
+        print(f"starsea run: {exc}", file=sys.stderr)
         return EXIT_USAGE
 
 
@@ -853,7 +853,7 @@ def _run(args: argparse.Namespace) -> int:
     workspace = Path(args.workspace).resolve()
     run_id = uuid.uuid4().hex[:12]
 
-    # Where OpenWorker's state is read from, set BEFORE the engine is built. Isolated: a
+    # Where Starsea's state is read from, set BEFORE the engine is built. Isolated: a
     # fresh folder under --out, so nothing of this computer is read or written. Otherwise
     # this computer's own state folder, read for its settings, keys, sandbox and allowed
     # sites; what the run writes goes to its own record folder.
@@ -863,11 +863,11 @@ def _run(args: argparse.Namespace) -> int:
         isolation = isolate_environment(out)
     else:
         out = Path(args.out).resolve() if args.out else session_folder(workspace, run_id)
-        os.environ["COWORKER_SCRATCH_BASE"] = str(out / "scratch")
-        isolation = {"COWORKER_SCRATCH_BASE": str(out / "scratch")}
+        os.environ["STARSEA_SCRATCH_BASE"] = str(out / "scratch")
+        isolation = {"STARSEA_SCRATCH_BASE": str(out / "scratch")}
     cleaned_keys = sanitize_key_env()
     if cleaned_keys:
-        print(f"openworker run: stripped stray whitespace from {', '.join(cleaned_keys)}", file=sys.stderr)
+        print(f"starsea run: stripped stray whitespace from {', '.join(cleaned_keys)}", file=sys.stderr)
 
     # Build the engine only now, after the isolation variables are set.
     from ..agent import build_engine
@@ -916,7 +916,7 @@ def _run(args: argparse.Namespace) -> int:
     args.attendance = "auto" if auto_answer else "attended"
     if terminal is None and mode is Mode.INTERACTIVE:
         print(
-            "openworker run: no terminal is attached, so every approval is refused in mode "
+            "starsea run: no terminal is attached, so every approval is refused in mode "
             "ask. For a run with nobody present use --approval-mode auto-approve or bypass-approvals.",
             file=sys.stderr,
             flush=True,
@@ -928,7 +928,7 @@ def _run(args: argparse.Namespace) -> int:
     mcp_servers = _mcp_server_defs(args, workspace, secrets)
     if (args.mcp or args.mcp_config) and not mcp_servers:
         print(
-            "openworker run: --mcp was given but no MCP servers were found in "
+            "starsea run: --mcp was given but no MCP servers were found in "
             + (args.mcp_config or "this computer's mcp.json")
             + "; the run continues with no MCP tools.",
             file=sys.stderr,
@@ -1001,7 +1001,7 @@ def _run(args: argparse.Namespace) -> int:
     if sites:
         if engine.permissions.sandbox_sites is None:
             print(
-                "openworker run: --allow-site has no effect here: this run's commands are "
+                "starsea run: --allow-site has no effect here: this run's commands are "
                 "not held to a list of allowed sites.",
                 file=sys.stderr,
                 flush=True,
@@ -1009,7 +1009,7 @@ def _run(args: argparse.Namespace) -> int:
         else:
             engine.permissions.allow_network_hosts(sites, always=False)
     if mode is Mode.DANGEROUSLY_BYPASS_APPROVALS:
-        print(f"openworker run: {DANGEROUS_MODE_WARNING}", file=sys.stderr, flush=True)
+        print(f"starsea run: {DANGEROUS_MODE_WARNING}", file=sys.stderr, flush=True)
 
     if args.compaction_cap_tokens or args.compaction_summary_max_tokens:
         # Compact early so a cheap task exercises the summariser and the persisted
@@ -1044,14 +1044,14 @@ def _run(args: argparse.Namespace) -> int:
         events_fh.flush()
         if kind == "mcp_server_failed":
             print(
-                f"openworker run: MCP server {data.get('server')!r} failed to connect: "
+                f"starsea run: MCP server {data.get('server')!r} failed to connect: "
                 f"{data.get('error')}",
                 file=sys.stderr,
                 flush=True,
             )
         else:
             print(
-                f"openworker run: MCP {data.get('server')}: "
+                f"starsea run: MCP {data.get('server')}: "
                 f"{len(data.get('tools') or [])} tools attached",
                 file=sys.stderr,
                 flush=True,
@@ -1163,7 +1163,7 @@ def _run(args: argparse.Namespace) -> int:
                 events_fh.write(json.dumps(rec, default=str) + "\n")
                 events_fh.flush()
                 print(
-                    f"openworker run: provider error ({error_with_cause(last_data)}); "
+                    f"starsea run: provider error ({error_with_cause(last_data)}); "
                     f"retry {retries}/{len(delays)} in {delay}s",
                     file=sys.stderr,
                     flush=True,
@@ -1197,7 +1197,7 @@ def _run(args: argparse.Namespace) -> int:
                 events_fh.write(json.dumps(rec, default=str) + "\n")
                 events_fh.flush()
                 print(
-                    f"openworker run: empty reply; retry {retries}/{len(delays)} in {delay}s",
+                    f"starsea run: empty reply; retry {retries}/{len(delays)} in {delay}s",
                     file=sys.stderr,
                     flush=True,
                 )
@@ -1308,7 +1308,7 @@ def _run(args: argparse.Namespace) -> int:
         sys.stdout.write(answer if answer.endswith("\n") else answer + "\n")
         sys.stdout.flush()
     print(
-        f"openworker run: outcome={outcome} iterations={summary['iterations']} "
+        f"starsea run: outcome={outcome} iterations={summary['iterations']} "
         f"tool_calls={summary['tool_calls']} refused={summary['answers']['cards_refused']} "
         f"tokens_in={tokens['input']} tokens_out={tokens['output']} "
         f"cost={summary['cost_usd']} wall={wall:.0f}s out={out}",
@@ -1329,7 +1329,7 @@ def _run(args: argparse.Namespace) -> int:
             # The engine's friendly rewrite replaced the provider's message; keep the
             # original provider wording on stderr so it stays findable and greppable.
             why = f"{why} (provider said: {redact(raw_error.strip().splitlines()[-1])[:200]})"
-        print(f"openworker run: {why}", file=sys.stderr, flush=True)
+        print(f"starsea run: {why}", file=sys.stderr, flush=True)
     return EXIT_FINISHED if outcome == "completed" else EXIT_STOPPED
 
 
@@ -1379,7 +1379,7 @@ def _model_settings(args: argparse.Namespace) -> Optional[dict[str, Any]]:
         settings["reasoning_effort"] = args.reasoning_effort
     if args.provider_order:
         # OpenRouter's routing field rides the OpenAI SDK's `extra_body`, which
-        # OpenWorker's OpenAI-compatible client passes through untouched.
+        # Starsea's OpenAI-compatible client passes through untouched.
         order = [x.strip() for x in args.provider_order.split(",") if x.strip()]
         settings["extra_body"] = {"provider": {"order": order, "allow_fallbacks": False}}
     return settings or None
@@ -1388,7 +1388,7 @@ def _model_settings(args: argparse.Namespace) -> Optional[dict[str, Any]]:
 def _effort_summary(args: argparse.Namespace, model: str, events: list[dict[str, Any]]) -> dict[str, Any]:
     """What the run record says about effort. Set: the level requested plus what the
     provider reported sending on each reply. Unset: the provider default described from
-    OpenWorker's code."""
+    Starsea's code."""
     if not args.reasoning_effort:
         described = describe_reasoning_effort(model)
         return {"label": described["label"], "detail": described["detail"]}
@@ -1571,7 +1571,7 @@ def _write_records(
 
     trajectory = build_trajectory(
         engine.messages,
-        agent_name="openworker",
+        agent_name="starsea",
         agent_version=_agent_version(args.agent_version),
         model_name=model,
         session_id=run_id,

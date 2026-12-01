@@ -1,8 +1,8 @@
 """The Windows sandbox provider (design doc `sandbox-windows-design.md`, section 7).
 
-Live tests, Windows only. They need setup to have run on the machine (`openworker machine
+Live tests, Windows only. They need setup to have run on the machine (`starsea machine
 sandbox setup`) and skip otherwise; there is no weaker mode. Setup itself is only exercised
-with OPENWORKER_TEST_WINDOWS_SETUP=1, because it changes the machine (two accounts, a
+with STARSEA_TEST_WINDOWS_SETUP=1, because it changes the machine (two accounts, a
 firewall rule, loopback filters, a folder under ProgramData).
 """
 
@@ -43,7 +43,7 @@ def _open(tmp_path, *, extra_roots=(), network=False, profile="allowlist"):
     return ws, provider, project
 
 
-full = pytest.mark.skipif(not _has_setup(), reason="needs `openworker machine sandbox setup` on this machine")
+full = pytest.mark.skipif(not _has_setup(), reason="needs `starsea machine sandbox setup` on this machine")
 
 
 @full
@@ -88,7 +88,7 @@ def test_a_session_workspace_goes_through_the_registry(tmp_path, monkeypatch):
     from coworker.sandbox.registry import SandboxRegistry
     from coworker.sandbox.workspace import open_workspace
 
-    monkeypatch.setenv("OPENWORKER_SANDBOX_PROVIDER", "windows")
+    monkeypatch.setenv("STARSEA_SANDBOX_PROVIDER", "windows")
     ws = open_workspace(cwd=tmp_path, session_id="s-win", agent="cowork")
     try:
         assert ws.describe()["provider"] == "windows" and ws.describe()["enforcement"] == "full"
@@ -105,9 +105,9 @@ def test_a_session_workspace_goes_through_the_registry(tmp_path, monkeypatch):
 def test_the_provider_is_known_to_selection_and_settings(monkeypatch, tmp_path):
     from coworker.sandbox import selection, settings
 
-    monkeypatch.setenv("OPENWORKER_SANDBOX_PROVIDER", "windows")
+    monkeypatch.setenv("STARSEA_SANDBOX_PROVIDER", "windows")
     assert selection.select().provider == "windows"
-    monkeypatch.delenv("OPENWORKER_SANDBOX_PROVIDER")
+    monkeypatch.delenv("STARSEA_SANDBOX_PROVIDER")
     names = {p["name"]: p for p in settings.snapshot()["providers"]}
     assert names["windows"]["usable"] and "seatbelt" not in names
 
@@ -200,15 +200,15 @@ def test_without_setup_the_provider_refuses_and_settings_say_why(monkeypatch, tm
     monkeypatch.setattr(windows_setup, "state", lambda: None)
     with pytest.raises(windows.WindowsUnavailable, match="setup has not run"):
         windows.WindowsProvider(roots=[{"path": str(tmp_path), "writable": True}], cwd=tmp_path, runner_path=tmp_path / "r.pyz")
-    monkeypatch.setenv("OPENWORKER_SANDBOX_PROVIDER", "windows")
+    monkeypatch.setenv("STARSEA_SANDBOX_PROVIDER", "windows")
     with pytest.raises(windows.WindowsUnavailable, match="no session will start"):
         selection.select()
-    monkeypatch.delenv("OPENWORKER_SANDBOX_PROVIDER")
+    monkeypatch.delenv("STARSEA_SANDBOX_PROVIDER")
     row = next(p for p in settings.snapshot()["providers"] if p["name"] == "windows")
     assert not row["usable"] and "setup has not run" in row["why"]
 
 
-@pytest.mark.skipif(os.environ.get("OPENWORKER_TEST_WINDOWS_SETUP") != "1", reason="changes the machine; OPENWORKER_TEST_WINDOWS_SETUP=1 to run")
+@pytest.mark.skipif(os.environ.get("STARSEA_TEST_WINDOWS_SETUP") != "1", reason="changes the machine; STARSEA_TEST_WINDOWS_SETUP=1 to run")
 def test_setup_creates_the_two_hidden_accounts_and_status_reports_it():
     import subprocess
 

@@ -50,8 +50,8 @@ RPC_TIMEOUT_SECONDS = 60.0
 def app_version() -> str:
     from importlib.metadata import PackageNotFoundError, version
 
-    # "coworker" = the distribution's name before it was published as "openworker".
-    for dist in ("openworker", "coworker"):
+    # "coworker" = the distribution's name before it was published as "starsea".
+    for dist in ("starsea", "coworker"):
         try:
             return version(dist)
         except PackageNotFoundError:
@@ -69,7 +69,7 @@ def decode_body(body_b64: str | None) -> bytes:
     return base64.b64decode((body_b64 or "").encode("ascii"))
 
 
-ACTOR_HEADER = "x-openworker-actor"
+ACTOR_HEADER = "x-starsea-actor"
 
 
 class RpcClient:

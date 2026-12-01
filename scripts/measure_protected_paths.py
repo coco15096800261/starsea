@@ -3,12 +3,12 @@
 
 Reads the runs only. Two formats are understood:
 
-* OpenWorker transcripts: `messages.json` files (OpenAI-style tool calls), given as a glob;
+* Starsea transcripts: `messages.json` files (OpenAI-style tool calls), given as a glob;
 * SWE-smith rows: a JSON file with `{"rows": [{"row": {"messages": ...}}]}`, whose tools
   are `str_replace_editor` and `bash`.
 
     python scripts/measure_protected_paths.py --before origin/main \
-        --openworker "runs/**/messages.json" --swe-smith rows.json
+        --starsea "runs/**/messages.json" --swe-smith rows.json
 
 Shell commands are read as bash (both sources ran on Linux). A file-tool write counts when
 the earlier revision did not protect its path and this one does; a shell command counts
@@ -157,7 +157,7 @@ class Tally:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--before", default="origin/main", help="revision to compare with")
-    ap.add_argument("--openworker", help="glob of OpenWorker messages.json files")
+    ap.add_argument("--starsea", help="glob of Starsea messages.json files")
     ap.add_argument("--swe-smith", help="SWE-smith rows JSON file")
     a = ap.parse_args()
     before = load_before(a.before)
@@ -173,9 +173,9 @@ def main() -> None:
             msgs = json.loads(r["messages"]) if isinstance(r["messages"], str) else r["messages"]
             t.replay(f"swe-{i}", msgs)
         t.report()
-    if a.openworker:
-        t = Tally("OpenWorker", before, engine)
-        for p in sorted(glob.glob(a.openworker, recursive=True)):
+    if a.starsea:
+        t = Tally("Starsea", before, engine)
+        for p in sorted(glob.glob(a.starsea, recursive=True)):
             try:
                 msgs = json.load(open(p, encoding="utf-8"))
             except ValueError:

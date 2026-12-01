@@ -1,6 +1,6 @@
 # OpenShell — run an agent's commands inside a sandbox
 
-OpenWorker can run a session's shell commands and file tools inside an
+Starsea can run a session's shell commands and file tools inside an
 [NVIDIA OpenShell](https://github.com/NVIDIA/OpenShell) sandbox: one Linux container per
 agent that holds the session's folders and nothing else of your machine. The agent loop,
 your model keys and every connector stay outside it. This works on Linux and on a Mac
@@ -11,7 +11,7 @@ A few things are true by design, before any setup:
 
 - **Files: only the session's folders.** A sandbox sees the folders the session was given,
   at the same paths, read-write or read-only as the session has them. The rest of your
-  home folder — `.ssh`, `.aws`, browser profiles, documents, OpenWorker's own state and
+  home folder — `.ssh`, `.aws`, browser profiles, documents, Starsea's own state and
   its API token — is not there.
 - **Network: only an allow list.** Package registries and code hosts by default; every
   other host is refused.
@@ -30,7 +30,7 @@ A few things are true by design, before any setup:
 ```text
  your machine
  ┌─────────────────────────────────────────┐      ┌──────────────────────────────────────────┐
- │ OpenWorker (desktop app or local server)│      │ OpenShell sandbox — one per agent        │
+ │ Starsea (desktop app or local server)│      │ OpenShell sandbox — one per agent        │
  │                                         │      │ (Linux container from a pinned image)    │
  │  agent loop · approvals · audit         │      │                                          │
  │  model keys · connectors · policy       │ exec │  tool runner  ── shell, file tools       │
@@ -47,19 +47,19 @@ A few things are true by design, before any setup:
  └─────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-OpenWorker uses OpenShell as it is. For each agent it creates a sandbox from a pinned base
-image with a policy OpenWorker renders from the session: the folders, the user that owns
-them, the network profile. Inside the sandbox runs OpenWorker's **tool runner**, a small
+Starsea uses OpenShell as it is. For each agent it creates a sandbox from a pinned base
+image with a policy Starsea renders from the session: the folders, the user that owns
+them, the network profile. Inside the sandbox runs Starsea's **tool runner**, a small
 standard-library program that hosts the agent's shell and file tools. The desktop app or
 the local server talks to it over OpenShell's own exec stream; no port is opened and
-nothing is forwarded. Tool *definitions* stay in OpenWorker; only their *execution*
+nothing is forwarded. Tool *definitions* stay in Starsea; only their *execution*
 crosses into the sandbox, and everything that comes back is treated as data.
 
 ## What you need
 
 - A Linux machine, or a Mac with Docker Desktop.
 - Docker or Podman.
-- OpenShell 0.1.2, the release OpenWorker is tested against.
+- OpenShell 0.1.2, the release Starsea is tested against.
 - On a Mac: host networking turned on in Docker Desktop (**Settings ▸ Resources ▸
   Network ▸ Enable host networking**, then Apply & restart). OpenShell's sandboxes reach
   its gateway that way; with it off, no sandbox starts. The status check tells you when it
@@ -76,8 +76,8 @@ not valid for 0.1; delete `~/.config/openshell/gateway.toml` so setup can write 
 ## Set it up
 
 ```bash
-openworker machine sandbox status
-openworker machine sandbox setup
+starsea machine sandbox status
+starsea machine sandbox setup
 ```
 
 `status` lists what is missing. `setup` shows each change before it makes it and asks
@@ -96,7 +96,7 @@ named in the refusal.
 In the app, Settings ▸ Sandbox shows OpenShell with a **Set up** button until it is ready.
 The setup has three rows: **Docker Desktop is running** and **OpenShell is installed**,
 which you fix yourself (each says what to do, with a link; the app installs neither), and
-**Set up OpenShell for OpenWorker**, which the app does: it allows bind mounts, downloads
+**Set up OpenShell for Starsea**, which the app does: it allows bind mounts, downloads
 the base image with its progress, and sets the machine to use OpenShell. Each row gets a
 tick as it finishes. The network choice and the shared credentials appear once a sandbox
 type is chosen. OpenShell is not available on Windows yet.
@@ -104,14 +104,14 @@ type is chosen. OpenShell is not available on Windows yet.
 The setting is per machine, in Settings ▸ Sandbox or in `config.toml`:
 
 ```toml
-sandbox_provider = "openshell"      # or "direct": commands run in the OpenWorker process
+sandbox_provider = "openshell"      # or "direct": commands run in the Starsea process
 sandbox_network_profile = "allowlist"  # or "open" (any site; files still confined)
 sandbox_network_hosts = ["github.com:443", "pypi.org:443"]  # the sites you ticked; none by default
 ```
 
 A project's own config cannot change it. When a machine is set to OpenShell and OpenShell
 cannot be used (not installed, not running, bind mounts off), sessions are **refused**
-with the reason, so a lost wall is never silent. A headless machine (`openworker up`, see
+with the reason, so a lost wall is never silent. A headless machine (`starsea up`, see
 [Remote machines](remote-machines.md)) uses OpenShell on its own when it is installed and
 running, and warns loudly when it has to run unprotected.
 
@@ -143,7 +143,7 @@ a session set to it does not start and says so.
 
 A credential entry (below) also lets through the sites its tool needs.
 
-The coworker's **web search** and **web fetch** tools run in the OpenWorker app, not in the
+The coworker's **web search** and **web fetch** tools run in the Starsea app, not in the
 sandbox, and follow the same list. A site that is not on it asks you first; the card offers
 once, this session, or **Always allow**, which adds the site to the list. With full access
 (no approvals) the fetch is refused instead. "This session" and "Always allow" also open the
@@ -195,7 +195,7 @@ it starts, owner-only, and deleted with the sandbox; the real files are never op
 writing. The copy lives under `~/.config/coworker/sandbox-runtime/`, never under `/tmp`:
 the gateway NVIDIA's installer sets up runs with a private `/tmp` and could not mount a
 folder there. For `ssh`, the copy is wired so that `ssh` and `git` inside use the copied keys
-and known hosts, with no agent. Connectors always run in OpenWorker itself, outside every
+and known hosts, with no agent. Connectors always run in Starsea itself, outside every
 sandbox, with their own tokens.
 
 ```toml
@@ -211,14 +211,14 @@ enabled = true
 2. The sandbox holds the session's folders and nothing else of the machine; secrets are
    absent, not denied.
 3. The network is an allow list, enforced by OpenShell.
-4. The audit record comes from outside the wall: OpenWorker's tool-call events (with the
+4. The audit record comes from outside the wall: Starsea's tool-call events (with the
    enforcement level) plus OpenShell's own OCSF log.
 5. When OpenShell cannot be used, the session is refused, never run open.
 
 ## Troubleshooting
 
 - **"Sessions on this machine are refused"** — the machine is set to OpenShell and it
-  cannot be used right now. Run `openworker machine sandbox status` for the reason; the
+  cannot be used right now. Run `starsea machine sandbox status` for the reason; the
   usual ones are the gateway not running, bind mounts not allowed, or the base image not
   downloaded yet.
 - **"Update Docker Desktop: this version's Linux kernel has no Landlock"** (a Mac) — OpenShell
@@ -226,7 +226,7 @@ enabled = true
   kernel 6.10 had none; engine 29.8, kernel 7.0 has it). Update Docker Desktop, then check
   again. Setup asks Docker's kernel directly once the base image is downloaded.
 - **"The sandbox base image is not downloaded yet"** — the one-time 5 GB download has
-  not happened. Run `openworker machine sandbox setup` and accept the download, or run the
+  not happened. Run `starsea machine sandbox setup` and accept the download, or run the
   `docker pull` command from the message; then start the session again.
 - **A site is refused** — it is not ticked; tick or add it under **Choose sites…**, or add the
   credential entry whose hosts include it.

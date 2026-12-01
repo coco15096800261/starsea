@@ -91,7 +91,7 @@ class OpenRouterAuth:
         params = {"code_challenge": challenge, "code_challenge_method": "S256"}
         try:
             if manual:
-                params["key_label"] = "OpenWorker"
+                params["key_label"] = "Starsea"
             else:
                 path = f"/callback/{attempt}"
                 server = await asyncio.start_server(
@@ -133,13 +133,13 @@ class OpenRouterAuth:
                 if code:
                     result = await self.complete(code, attempt)
                     status = "200 OK" if not result["error"] else "400 Bad Request"
-                    message = "Return to OpenWorker to see your connection status."
+                    message = "Return to Starsea to see your connection status."
                 elif query.get("error"):
                     self.cancel()
                     self.error = (
                         "OpenRouter authorization was declined. Please try again."
                     )
-                    message = "Authorization declined. Return to OpenWorker."
+                    message = "Authorization declined. Return to Starsea."
         except (ValueError, UnicodeError, asyncio.TimeoutError):
             pass
         finally:

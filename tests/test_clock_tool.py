@@ -31,8 +31,8 @@ def test_current_time_is_registered_for_every_persona(tmp_path, monkeypatch):
     from coworker.agents.registry import get_agent
     from coworker.permissions import Mode
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("COWORKER_SCRATCH_BASE", str(tmp_path / "scratch"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_SCRATCH_BASE", str(tmp_path / "scratch"))
     ws = tmp_path / "ws"
     ws.mkdir()
     for persona in ("cowork", "code"):
@@ -45,8 +45,8 @@ def test_context_block_carries_no_clock_and_is_byte_stable(tmp_path, monkeypatch
     from coworker.agents.registry import get_agent
     from coworker.permissions import Mode
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("COWORKER_SCRATCH_BASE", str(tmp_path / "scratch"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_SCRATCH_BASE", str(tmp_path / "scratch"))
     ws = tmp_path / "ws"
     ws.mkdir()
     engine = build_engine(agent=get_agent("cowork"), workspace=ws, model="gpt-5.5", mode=Mode("bypass-approvals"))

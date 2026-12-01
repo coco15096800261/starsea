@@ -99,7 +99,7 @@ class YouProvider(WebSearchProvider):
     _KEYLESS_URL = "https://api.you.com/v1/agents/search"
     _KEYED_URL = "https://ydc-index.io/v1/search"
     # The free tier has no key, so the User-Agent is how You.com attributes this traffic.
-    _USER_AGENT = "youdotcom-integration/andrewyng-openworker"
+    _USER_AGENT = "youdotcom-integration/andrewyng-starsea"
 
     def __init__(self, api_key: Optional[str] = None) -> None:
         self.api_key = api_key or None
@@ -274,7 +274,7 @@ class ExaProvider(WebSearchProvider):
             headers={
                 "x-api-key": self.api_key,
                 "Content-Type": "application/json",
-                "x-exa-integration": "andrewyng/openworker-integration",
+                "x-exa-integration": "andrewyng/starsea-integration",
             },
             json={
                 "query": query,
@@ -305,7 +305,7 @@ class ExaProvider(WebSearchProvider):
             headers={
                 "x-api-key": self.api_key,
                 "Content-Type": "application/json",
-                "x-exa-integration": "andrewyng/openworker-integration",
+                "x-exa-integration": "andrewyng/starsea-integration",
             },
             json={"urls": [url], "text": True},
             timeout=self.timeout,
@@ -418,7 +418,7 @@ def verify_key(name: str, api_key: str) -> Optional[str]:
     try:
         provider = build_provider(name, api_key)
         provider.timeout = _VERIFY_TIMEOUT
-        provider.search("openworker", max_results=1)
+        provider.search("starsea", max_results=1)
     except Exception as exc:  # noqa: BLE001 - the text goes to the person as-is
         text = str(exc) or exc.__class__.__name__
         return text.replace(api_key, "•••") if api_key else text

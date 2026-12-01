@@ -1,6 +1,6 @@
 # Schedule recurring work
 
-Turn a task you understand into work OpenWorker repeats on a schedule.
+Turn a task you understand into work Starsea repeats on a schedule.
 
 Open **Automations** in the sidebar. Start with a template or **New automation**, or ask a coworker to propose a recurring task in a conversation. Review the instructions, connections, destination and schedule before saving it.
 
@@ -24,7 +24,7 @@ Where a template offers a standing permission for a specific recurring action, r
 
 ## Keep the host available
 
-Scheduled work requires the OpenWorker process on the machine hosting it to be running. A sleeping laptop is not an always-on worker. The app offers a **Keep this system awake** preference, and a [joined remote machine](machines.md) can provide a more persistent host when the task is created there.
+Scheduled work requires the Starsea process on the machine hosting it to be running. A sleeping laptop is not an always-on worker. The app offers a **Keep this system awake** preference, and a [joined remote machine](machines.md) can provide a more persistent host when the task is created there.
 
 Check the schedule displayed by the app, especially around travel or time-zone changes. A missed schedule does not imply every missed occurrence will be replayed; inspect the next run and history.
 

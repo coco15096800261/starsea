@@ -20,7 +20,7 @@ _machine: Optional[dict[str, Any]] = None
 
 
 def machine_kind(controller: Optional[str], cloud_base: str = CLOUD_CONTROLLER) -> str:
-    """`this_machine` when not joined to a controller; `cloud` for OpenWorker's cloud
+    """`this_machine` when not joined to a controller; `cloud` for Starsea's cloud
     machines; `own_machine` for a remote machine you added (§9.1)."""
     if not controller:
         return "this_machine"
@@ -28,7 +28,7 @@ def machine_kind(controller: Optional[str], cloud_base: str = CLOUD_CONTROLLER) 
 
 
 def app_version_or_unknown() -> str:
-    """The OpenWorker version; `unknown`, never `0.0.0` (C6)."""
+    """The Starsea version; `unknown`, never `0.0.0` (C6)."""
     try:
         from ..remote.channel import app_version
 

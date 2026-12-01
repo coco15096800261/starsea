@@ -166,7 +166,7 @@ def test_a_secret_named_at_a_git_revision_is_not_printed_without_review(tmp_path
 
 
 def test_commands_that_print_the_environment_or_git_settings_are_not_eligible(tmp_path):
-    # The environment holds the keys OpenWorker was started with; git settings can hold
+    # The environment holds the keys Starsea was started with; git settings can hold
     # credentials. The session grant is the user's own click and keeps its own view.
     root = _project(tmp_path)
     for command in ("env", "printenv", "git config --list", "git config --get user.email", "git -C src config --list", "env | sort"):

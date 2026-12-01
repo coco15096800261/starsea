@@ -6,7 +6,7 @@ launch something that will dial in with it (remote-home-design.md §Provenances)
 Enrollment itself never varies: the box runs the existing join handshake.
 
 Desktop ships `LocalProvisioner`: minting IS arming, and there is nothing to
-launch — the user runs `openworker join` on their own hardware. Cloud adds
+launch — the user runs `starsea join` on their own hardware. Cloud adds
 Fly/operator implementations behind the same interface.
 """
 
@@ -48,5 +48,5 @@ class LocalProvisioner:
 
     async def launch(self, spec: dict[str, Any]) -> dict[str, Any]:
         raise NotImplementedError(
-            "no managed sandboxes on desktop — run `openworker join` on the machine"
+            "no managed sandboxes on desktop — run `starsea join` on the machine"
         )

@@ -20,7 +20,7 @@ from coworker.providers.recommended import recommendation_for
 
 @pytest.fixture(autouse=True)
 def _state(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
 
 
 # -- the table ----------------------------------------------------------------------------

@@ -14,7 +14,7 @@ the open account (`OWSandboxOpenNet`) has no filters at all. The filters are per
 and carry fixed keys, so `remove` deletes exactly them.
 
 This file runs ELEVATED, started by the setup script, and imports nothing from the
-package on purpose: `python windows_wfp.py add|remove ...`, or `openworker-server
+package on purpose: `python windows_wfp.py add|remove ...`, or `starsea-server
 sandbox-wfp add|remove ...` from the frozen binary. Standard library only.
 """
 
@@ -217,7 +217,7 @@ class Engine:
         keep: list = []
         provider = FWPM_PROVIDER0()
         provider.providerKey = GUID.of(PROVIDER_KEY)
-        provider.displayData = self._display("OpenWorker sandbox", "Loopback filters for the OpenWorker sandbox account", keep)
+        provider.displayData = self._display("Starsea sandbox", "Loopback filters for the Starsea sandbox account", keep)
         provider.flags = FLAG_PERSISTENT
         _check(self._lib.FwpmProviderAdd0(self.handle, ctypes.byref(provider), None), "FwpmProviderAdd0")
 
@@ -225,7 +225,7 @@ class Engine:
         keep: list = []
         sub = FWPM_SUBLAYER0()
         sub.subLayerKey = GUID.of(SUBLAYER_KEY)
-        sub.displayData = self._display("OpenWorker sandbox", "Loopback: the allow-list proxy only", keep)
+        sub.displayData = self._display("Starsea sandbox", "Loopback: the allow-list proxy only", keep)
         sub.flags = FLAG_PERSISTENT
         provider_key = GUID.of(PROVIDER_KEY)
         keep.append(provider_key)
@@ -242,7 +242,7 @@ class Engine:
             array[i].conditionValue = value(keep)
         flt = FWPM_FILTER0()
         flt.filterKey = GUID.of(key)
-        flt.displayData = self._display(f"OpenWorker sandbox: {name}", "Written by `openworker machine sandbox setup`", keep)
+        flt.displayData = self._display(f"Starsea sandbox: {name}", "Written by `starsea machine sandbox setup`", keep)
         flt.flags = FLAG_PERSISTENT
         provider_key = GUID.of(PROVIDER_KEY)
         keep.append(provider_key)

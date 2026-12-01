@@ -363,7 +363,7 @@ def test_the_pipe_admits_only_the_listed_accounts(tmp_path):
 
 
 def test_direct_is_the_default_and_reports_no_enforcement(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENWORKER_SANDBOX_PROVIDER", raising=False)
+    monkeypatch.delenv("STARSEA_SANDBOX_PROVIDER", raising=False)
     ws = open_workspace(cwd=tmp_path)
     try:
         assert isinstance(ws, DirectWorkspace)
@@ -373,7 +373,7 @@ def test_direct_is_the_default_and_reports_no_enforcement(tmp_path, monkeypatch)
 
 
 def test_the_provider_setting_selects_the_runner(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENWORKER_SANDBOX_PROVIDER", "runner-local")
+    monkeypatch.setenv("STARSEA_SANDBOX_PROVIDER", "runner-local")
     ws = open_workspace(cwd=tmp_path)
     try:
         assert isinstance(ws, RunnerWorkspace) and ws.describe()["provider"] == "runner-local"
@@ -385,7 +385,7 @@ def test_the_provider_setting_selects_the_runner(tmp_path, monkeypatch):
 
 
 def test_the_server_binary_can_run_as_the_runner(tmp_path):
-    """`openworker-server sandbox-runner ...` is how the packaged app starts the runner
+    """`starsea-server sandbox-runner ...` is how the packaged app starts the runner
     (coworker/sandbox/launch.py): the same daemon, without loading the server."""
     import subprocess
     import sys

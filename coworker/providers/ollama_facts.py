@@ -2,7 +2,7 @@
 
 `/api/tags` lists the pulled models with their file size; `/api/show` says what each can
 do (`capabilities`: `tools`, `thinking`, `vision`, ...) and the window it was trained for.
-OpenWorker used to guess both. Each row also carries how the model sits on this machine
+Starsea used to guess both. Each row also carries how the model sits on this machine
 (local_machine.fit_for), the window it would be loaded with (ollama_context.resolve_num_ctx,
 or the size the user saved), and the recommended-settings entry if there is one.
 

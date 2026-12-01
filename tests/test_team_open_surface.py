@@ -158,8 +158,8 @@ def test_local_dialect_full_worker_loop(tmp_path):
 @pytest.fixture
 def api(tmp_path, monkeypatch):
     """The real FastAPI app over a real manager state dir, driven in-process."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
-    monkeypatch.setenv("COWORKER_API_TOKEN", "sidecar-secret")
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_API_TOKEN", "sidecar-secret")
     from coworker.permissions import Mode
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager

@@ -147,7 +147,7 @@ pub fn job_name(token: &str) -> Result<Vec<u16>> {
     if !token.starts_with("supervisor_") || !crate::bundle::safe_name(token) {
         bail!("Invalid job token");
     }
-    Ok(wide(format!("Local\\OpenWorker-{token}")))
+    Ok(wide(format!("Local\\Starsea-{token}")))
 }
 pub struct Job(pub Handle);
 impl Job {

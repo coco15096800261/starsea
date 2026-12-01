@@ -44,28 +44,28 @@ class Config:
     # visible text and tool-call arguments all count against it). Unset = each
     # provider's own default (32,000 for Anthropic and OpenAI-compatible endpoints;
     # Bedrock 4,096). Anthropic recommends ~64,000 at high effort. Environment override:
-    # COWORKER_MAX_OUTPUT_TOKENS. Explicit `build_engine(model_settings=...)` wins.
+    # STARSEA_MAX_OUTPUT_TOKENS. Explicit `build_engine(model_settings=...)` wins.
     max_output_tokens: Optional[int] = None
     # How hard the model should think per reply: one of EFFORT_LEVELS. Unset = send no
     # effort parameter at all (Anthropic's API default is high; Together's default for
     # Kimi K3 is max), so existing requests are unchanged. Held constant for a whole
     # session — changing it mid-conversation restarts the prompt cache. Environment
-    # override: COWORKER_REASONING_EFFORT.
+    # override: STARSEA_REASONING_EFFORT.
     reasoning_effort: Optional[str] = None
     # OPE-186: bound every tool result before it enters the conversation. A result whose
     # serialised form exceeds this many bytes is stored as head + marker + tail, with the
     # full text in a spill file the model can read. Unset = 10,000;
-    # 0 = off. Environment override: COWORKER_TOOL_RESULT_MAX_BYTES.
+    # 0 = off. Environment override: STARSEA_TOOL_RESULT_MAX_BYTES.
     tool_result_max_bytes: Optional[int] = None
     # OPE-186 change 3: cap on the auto-compaction trigger, in tokens. The engine compacts
     # at min(80% of the model's window, this cap); the built-in cap is 250,000, which on a
     # 1M-window model fired once in 445 long sessions. Lower it (e.g. 60000) to
-    # summarise long sessions earlier. Environment override: COWORKER_COMPACTION_CAP_TOKENS.
+    # summarise long sessions earlier. Environment override: STARSEA_COMPACTION_CAP_TOKENS.
     compaction_cap_tokens: Optional[int] = None
     # OPE-189: output ceiling for the summariser call, in tokens. Unset = 16,000. On a
     # reasoning model the budget is shared with the model's thinking, so a low value means
     # the summary itself never gets written. Environment override:
-    # COWORKER_COMPACTION_SUMMARY_MAX_TOKENS.
+    # STARSEA_COMPACTION_SUMMARY_MAX_TOKENS.
     compaction_summary_max_tokens: Optional[int] = None
     allowed_commands: list[str] = field(
         default_factory=lambda: list(DEFAULT_ALLOWED_COMMANDS)
@@ -110,7 +110,7 @@ class Config:
     # Settings ▸ Customization writes the choice (and the keys) to the secret store's
     # `web_search:default` profile, which wins over this value.
     web_search_provider: str = "duckduckgo"
-    # OpenWorker Cloud (sign-in + managed connectors). Config, never constants:
+    # Starsea Cloud (sign-in + managed connectors). Config, never constants:
     # dev/staging/BYO-VPC deployments point these at their own instances.
     cloud_base_url: str = "https://api.openworker.com"
     # Auth0 tenant + API audience are registered identifiers, not branding: the
@@ -136,7 +136,7 @@ class Config:
     # OpenShell sandbox per agent). Sessions are refused when the chosen sandbox is not
     # usable. Unset = the default rule in coworker/sandbox/selection.py. Machine-level
     # only: a repository's own config must never be able to switch the sandbox off.
-    # Environment override: OPENWORKER_SANDBOX_PROVIDER.
+    # Environment override: STARSEA_SANDBOX_PROVIDER.
     sandbox_provider: Optional[str] = None
     # Credential files the user chose to share with sandboxes (design doc, section 11b):
     # `[[sandbox_credentials]]` tables with name, path, hosts, enabled. Machine-level only,
@@ -311,11 +311,11 @@ def workspace_allowed_commands(workspace: str | Path) -> list[str]:
     return list(dict.fromkeys(v.strip() for v in value if isinstance(v, str) and v.strip()))
 
 
-MAX_OUTPUT_TOKENS_ENV = "COWORKER_MAX_OUTPUT_TOKENS"
-REASONING_EFFORT_ENV = "COWORKER_REASONING_EFFORT"
-TOOL_RESULT_MAX_BYTES_ENV = "COWORKER_TOOL_RESULT_MAX_BYTES"
-COMPACTION_CAP_TOKENS_ENV = "COWORKER_COMPACTION_CAP_TOKENS"
-COMPACTION_SUMMARY_MAX_TOKENS_ENV = "COWORKER_COMPACTION_SUMMARY_MAX_TOKENS"
+MAX_OUTPUT_TOKENS_ENV = "STARSEA_MAX_OUTPUT_TOKENS"
+REASONING_EFFORT_ENV = "STARSEA_REASONING_EFFORT"
+TOOL_RESULT_MAX_BYTES_ENV = "STARSEA_TOOL_RESULT_MAX_BYTES"
+COMPACTION_CAP_TOKENS_ENV = "STARSEA_COMPACTION_CAP_TOKENS"
+COMPACTION_SUMMARY_MAX_TOKENS_ENV = "STARSEA_COMPACTION_SUMMARY_MAX_TOKENS"
 
 
 def _nonnegative_int(value: Any, source: str) -> Optional[int]:

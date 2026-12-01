@@ -5,7 +5,7 @@ import signal
 import subprocess
 import sys
 
-runner = "/opt/openworker/openworker.real"
+runner = "/opt/starsea/starsea.real"
 if sys.argv[1:] != ["sandbox-loop"]:
     os.execv(runner, [runner, *sys.argv[1:]])
 

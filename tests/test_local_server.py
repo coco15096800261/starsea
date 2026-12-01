@@ -17,7 +17,7 @@ from coworker.providers.registry import get_descriptor, provider_descriptors
 
 @pytest.fixture(autouse=True)
 def _state(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     local_server.forget_all()
 
 

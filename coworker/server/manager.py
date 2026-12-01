@@ -378,11 +378,11 @@ class SessionManager:
         self.mode = mode
         self.provider = provider
         # The dangerous mode is never offered by the desktop app: a session may run in it
-        # only when this server was started with it enabled (`openworker-server
+        # only when this server was started with it enabled (`starsea-server
         # --allow-dangerous-mode`, or the environment switch the CLI's one-shot `run`
         # sets). Stored sessions in that mode fall back to plain bypass otherwise.
         self.allow_dangerous_mode = (
-            os.environ.get("COWORKER_ALLOW_DANGEROUS_MODE", "").strip() == "1"
+            os.environ.get("STARSEA_ALLOW_DANGEROUS_MODE", "").strip() == "1"
         )
 
         if data_dir is not None:
@@ -732,7 +732,7 @@ class SessionManager:
             out.append({"path": path, "name": p.name, "exists": folder_present(path)})
         return out
 
-    DEFAULT_SCRATCH_BASE = "~/OpenWorker"
+    DEFAULT_SCRATCH_BASE = "~/Starsea"
 
     def scratch_base(self) -> Path:
         """Common area for per-conversation scratch directories. Configurable via prefs;
@@ -741,7 +741,7 @@ class SessionManager:
         confined = base_dir()
         base = (
             self._prefs.get("scratch_base")
-            or os.environ.get("COWORKER_SCRATCH_BASE")
+            or os.environ.get("STARSEA_SCRATCH_BASE")
             or (confined / "workspaces" if confined is not None else self.DEFAULT_SCRATCH_BASE)
         )
         # A confined box never scratches outside its base, whatever prefs say.
@@ -3053,10 +3053,10 @@ class SessionManager:
     ) -> list[Any]:
         """Board/journal verbs, gated by the persona `team:` trait. Leads get the
         coordination set (+ steer); workers get the worker set bound to their roster
-        actor id. OPENWORKER_TEAM_BOARD=1 keeps the phase-1 any-session-as-lead dev
+        actor id. STARSEA_TEAM_BOARD=1 keeps the phase-1 any-session-as-lead dev
         mode."""
         role = getattr(agent, "team", None)
-        if role is None and ws and os.environ.get("OPENWORKER_TEAM_BOARD") == "1":
+        if role is None and ws and os.environ.get("STARSEA_TEAM_BOARD") == "1":
             role = "lead"
         if role is None or not ws:
             return []
@@ -4268,7 +4268,7 @@ class SessionManager:
         }
         # os.walk with in-place pruning, NOT rglob: rglob descends first and filters after,
         # so a home-directory workspace walked into ~/Library and tripped the macOS App Data
-        # TCC prompt ("OpenWorker would like to access data from other apps") on every turn.
+        # TCC prompt ("Starsea would like to access data from other apps") on every turn.
         # Pruning here means those directories are never entered at all.
         from ..tools.search import OS_DATA_DIRS
 
@@ -4647,7 +4647,7 @@ class SessionManager:
             if d.kind == "local":
                 row["alive"] = alive
             if d.name == "llamacpp":
-                # UX-057: OpenWorker can set it up and run it here (Mac for now).
+                # UX-057: Starsea can set it up and run it here (Mac for now).
                 from ..providers import llamacpp_setup
 
                 if llamacpp_setup.supported():
@@ -5337,7 +5337,7 @@ class SessionManager:
         return local_machine.system_facts()
 
     def llamacpp_runner(self):
-        """The llama-server OpenWorker runs (UX-057), wired to point the `llamacpp`
+        """The llama-server Starsea runs (UX-057), wired to point the `llamacpp`
         provider at it and tick its model once it answers."""
         from ..providers import llamacpp_setup
 
@@ -6119,6 +6119,13 @@ class SessionManager:
                 labels[mid] = str(facts.get("label") or facts["name"])
             if facts.get("context"):
                 windows[mid] = int(facts["context"])  # the provider's own figure beats the catalog's (OPE-252 §11.2)
+            # The user's own figure beats everything (OPE-252 §11.2), including the catalog
+            # and the provider's list — and it is the only source for a custom provider's
+            # model, which has no catalog row and reports no window: without this the
+            # composer's context meter has no denominator even after the user set one.
+            user_window = _model_config.get(mid).get("context_size")
+            if isinstance(user_window, int) and user_window > 0:
+                windows[mid] = user_window
             provider = self._model_provider(mid)
             if provider == "ollama" or provider in LOCAL_SERVERS:
                 verification[mid] = "local"
@@ -6277,14 +6284,14 @@ class SessionManager:
         cfg = load_config()
         if cfg.auto_approve:
             return True
-        # Owner ruling 2026-09-05: every joined box (headless, `openworker up`) has the
+        # Owner ruling 2026-09-05: every joined box (headless, `starsea up`) has the
         # Auto-Approve reviewer ON by default — nobody attends a box, so auto-approve
         # sessions there must have their reviewer. The desktop keeps the flag's default.
         # An explicit preference (Settings, or prefs.json) still wins either way.
         return self.is_joined_box()
 
     def is_joined_box(self) -> bool:
-        """A machine joined to a controller (`openworker join` wrote remote.json)."""
+        """A machine joined to a controller (`starsea join` wrote remote.json)."""
         try:
             return (self._data_base / "remote.json").is_file()
         except OSError:
@@ -6649,7 +6656,7 @@ class SessionManager:
         root = wt.repo_root(cwd)
         if root is None:
             return {"ok": False, "error": "this folder is not a git repository — work in place and say so"}
-        if any(p.name == "worktrees" and p.parent.name == ".openworker" for p in Path(cwd).resolve().parents):
+        if any(p.name == "worktrees" and p.parent.name == ".starsea" for p in Path(cwd).resolve().parents):
             return {"ok": False, "error": "this session is already inside a feature worktree"}
         settings = self.worktree_settings(str(root))
         try:
@@ -6781,7 +6788,7 @@ class SessionManager:
 
     def set_scratch_base(self, path: str) -> dict[str, Any]:
         """Set + persist the common area where each Cowork conversation's scratch directory is
-        created (default ~/OpenWorker). The raw value is stored so the UI shows it as entered;
+        created (default ~/Starsea). The raw value is stored so the UI shows it as entered;
         new conversations use it immediately (existing ones keep their provisioned dir).
         """
         path = (path or "").strip()
@@ -7969,7 +7976,7 @@ class SessionManager:
             return None
         try:
             # T3-15 (d): from the built agent, as the session does (agent.py). A coworker built
-            # in code (the default, OpenWorker) has no manifest, so reading the manifest's
+            # in code (the default, Starsea) has no manifest, so reading the manifest's
             # prompt gave it no current version at all.
             agent = entry.agent()
             skill_dir = self.persona_skill_scope(persona_id)[0]
@@ -8084,7 +8091,7 @@ class SessionManager:
                 rec, s["step_id"], get_piece=self.recordings_store.get_piece, messages=messages,
                 audit_rows=lambda call_id: self.audit_store.list(session_id=session_id, call_id=call_id))}
         return {
-            "format": "openworker-recording", "version": "1.3", "session_id": session_id,
+            "format": "starsea-recording", "version": "1.3", "session_id": session_id,
             "exported_at": int(time.time() * 1000),
             "turns": recording_api.turns(rec),
             "steps": {t["turn_id"]: recording_api.turn_steps(rec, t["turn_id"]) for t in rec.get("turns") or []},
@@ -9356,7 +9363,7 @@ class SessionManager:
 
     # -- mention router (§31) ----------------------------------------------------
     async def _route_mention(self, event, ms: MessageSource, subs) -> None:
-        """@OpenWorker tagged in a channel. A subscribed (user-connected) coworker owns the channel
+        """@Starsea tagged in a channel. A subscribed (user-connected) coworker owns the channel
         and must answer; otherwise the per-thread coworker session handles it — spawned on the
         first tag, steered by follow-ups (deduped on the thread target)."""
         from ..connectors.base import format_target
@@ -9454,7 +9461,7 @@ class SessionManager:
         return bool(manifest is not None and getattr(manifest, "team", None) == "lead")
 
     async def _reply_only(self, event) -> None:
-        """An unknown `@openworker[name]`: one line on the thread, no session."""
+        """An unknown `@starsea[name]`: one line on the thread, no session."""
         from ..connectors.base import format_target
 
         src = event.source

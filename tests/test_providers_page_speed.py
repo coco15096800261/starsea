@@ -28,7 +28,7 @@ def test_a_loopback_server_gets_a_short_connect_wait_and_others_the_whole_budget
 
 
 def test_the_local_servers_are_asked_at_once_and_every_answer_is_kept(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path)
     names = list(local_server.LOCAL_SERVERS)
     running = {"now": 0, "most": 0}
@@ -74,7 +74,7 @@ def test_every_probe_goes_through_the_one_shared_client(tmp_path, monkeypatch):
     store). The liveness and model probes of Ollama and the OpenAI-compatible servers all
     use probe_http's shared client, so a fake there answers every one of them and a probe
     that built its own client would fail this test."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     asked: list[str] = []
 
     def handler(request: httpx.Request) -> httpx.Response:
@@ -109,7 +109,7 @@ def test_every_probe_goes_through_the_one_shared_client(tmp_path, monkeypatch):
 def test_a_server_that_does_not_answer_is_not_asked_for_its_models(tmp_path, monkeypatch):
     """Only a server that is up is asked what it serves; the others get an empty list
     without a second probe. Both the parallel warm-up and the get_providers rows obey it."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path)
     listed: list[str] = []
 
@@ -140,7 +140,7 @@ def test_an_ollama_profile_saved_as_the_old_default_becomes_127_0_0_1(tmp_path, 
     typed, as OPE-229 decided."""
     from coworker.secrets import SecretStore
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     store = SecretStore()
 
     def after(saved: str) -> str:

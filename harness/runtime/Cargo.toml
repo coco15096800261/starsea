@@ -1,7 +1,7 @@
 [package]
 readme = "README.md"
 repository = "https://github.com/andrewyng/openworker"
-description = "OpenWorker runtime for durable agent applications"
+description = "Starsea runtime for durable agent applications"
 publish = ["crates-io"]
 name = "openworker-runtime"
 version.workspace = true

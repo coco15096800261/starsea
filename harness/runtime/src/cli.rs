@@ -8,7 +8,7 @@ use std::path::PathBuf;
 #[command(
     name = "openworker",
     version,
-    about = "Native OpenWorker runtime — explicit host execution on Windows; OpenShell on Linux"
+    about = "Native Starsea runtime — explicit host execution on Windows; OpenShell on Linux"
 )]
 struct Args {
     #[command(subcommand)]

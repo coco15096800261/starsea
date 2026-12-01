@@ -43,7 +43,7 @@ def _skill(base, name, description="a skill"):
 
 
 def _mgr(tmp_path, monkeypatch) -> SessionManager:
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     return SessionManager(workspace=tmp_path, provider=ScriptedProvider())
 
 

@@ -68,7 +68,7 @@ test("enrollment: arming shows the one-liner, a joining box flips the card", asy
 
   await page.getByText("Add a machine…").click();
   await expect(page.getByTestId("join-command")).toContainText(
-    "openworker join http://127.0.0.1:9787/j/e2e-token",
+    "starsea join http://127.0.0.1:9787/j/e2e-token",
   );
   await expect(page.getByText(/Waiting for the machine/)).toBeVisible();
   await expect(page.getByTestId("token-countdown")).toContainText("token expires in");
@@ -674,7 +674,7 @@ test("cloud mode: Connect in browser on a machine's connector seals the broker's
   // a session token (the broker call is authorised with it); the test supplies its own
   // rather than leaning on a dev token file that only exists on a developer's machine.
   await page.addInitScript(() => {
-    (globalThis as any).__COWORKER_API_TOKEN__ = "e2e-session-token";
+    (globalThis as any).__STARSEA_API_TOKEN__ = "e2e-session-token";
     (window as any).__popup = { location: { href: "" }, close() {} };
     window.open = () => (window as any).__popup as any;
   });
@@ -695,7 +695,7 @@ test("cloud mode: Connect in browser on a machine's connector seals the broker's
 
   // A message from the WRONG origin is ignored…
   await page.evaluate(() => {
-    window.dispatchEvent(new MessageEvent("message", { origin: "https://evil.test", data: { type: "openworker-managed-grant", connector: "notion", access_token: "x" } }));
+    window.dispatchEvent(new MessageEvent("message", { origin: "https://evil.test", data: { type: "starsea-managed-grant", connector: "notion", access_token: "x" } }));
   });
   await page.waitForTimeout(300);
   expect(relays.length).toBe(0);
@@ -703,7 +703,7 @@ test("cloud mode: Connect in browser on a machine's connector seals the broker's
   await page.evaluate(() => {
     window.dispatchEvent(new MessageEvent("message", {
       origin: "https://broker.test",
-      data: { type: "openworker-managed-grant", provider: "notion", connector: "notion", connection_id: "conn_1", access_token: "SECRET-TOKEN", account: "Acme", account_id: "ws_1", machine_credential: "mc_1", broker_user_id: "usr_1", machine_id: "m1" },
+      data: { type: "starsea-managed-grant", provider: "notion", connector: "notion", connection_id: "conn_1", access_token: "SECRET-TOKEN", account: "Acme", account_id: "ws_1", machine_credential: "mc_1", broker_user_id: "usr_1", machine_id: "m1" },
     }));
   });
   await expect.poll(() => relays.length).toBe(1);

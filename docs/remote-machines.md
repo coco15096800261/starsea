@@ -1,6 +1,6 @@
-# Remote machines — run OpenWorker on another computer
+# Remote machines — run Starsea on another computer
 
-Run the OpenWorker agent on a VM, home server, or spare machine, and control it
+Run the Starsea agent on a VM, home server, or spare machine, and control it
 from the desktop app. Sessions live on the machine and **keep running while your
 laptop is closed** — you reconnect and pick up where things stand.
 
@@ -18,7 +18,7 @@ A few things are true by design, before any setup:
 
 ## What you need
 
-- The OpenWorker **desktop app** on your Mac or PC (this is the controller).
+- The Starsea **desktop app** on your Mac or PC (this is the controller).
 - A **Linux machine** (Ubuntu 22.04+ or similar, x64 or ARM) with Python 3.10+.
 - A network path from the machine **to** your desktop — see
   [Reachability](#reachability-how-the-machine-finds-your-desktop) below.
@@ -33,14 +33,14 @@ On the remote machine (Linux or a Mac):
 curl -fsSL https://openworker.com/install.sh | sh
 ```
 
-This downloads the `openworker` program for the machine into `~/.local/share/openworker`
+This downloads the `starsea` program for the machine into `~/.local/share/starsea`
 and links it into `~/.local/bin`. No Python is needed. The script tells you if
 `~/.local/bin` is not on your PATH yet.
 
 Check it:
 
 ```bash
-openworker machine status
+starsea machine status
 ```
 
 You should see `controller: not joined` — a fresh, unenrolled machine.
@@ -78,11 +78,11 @@ supervisor to keep it up unattended.
 3. Copy the one-line command from the card and run it on the machine:
 
 ```bash
-openworker join http://127.0.0.1:8765/j/<token> --name=my-box
+starsea join http://127.0.0.1:8765/j/<token> --name=my-box
 ```
 
 The card flips to **“✓ my-box joined”** and shows the machine's key
-fingerprint. Verify it matches `openworker machine status` on the machine — that
+fingerprint. Verify it matches `starsea machine status` on the machine — that
 fingerprint is the machine's permanent identity. The token is single-use and
 already dead; reconnects authenticate with the machine's own keypair, so you
 never enroll twice.
@@ -100,7 +100,7 @@ your desktop is not in the loop at runtime). Three ways:
 - **On the machine itself**, if you'd rather keys never transit anywhere:
 
 ```bash
-openworker machine keys set provider:openai api_key=sk-...
+starsea machine keys set provider:openai api_key=sk-...
 ```
 
   (Or inject via environment/secret-manager — the machine's store resolves
@@ -133,17 +133,17 @@ Slack, …) are *not* copied between machines — each machine connects its own.
 To keep the machine serving across logouts and reboots, on the machine:
 
 ```bash
-openworker machine service install
+starsea machine service install
 ```
 
-This writes and enables a systemd user unit running `openworker up`
+This writes and enables a systemd user unit running `starsea up`
 (auto-restart, 5s backoff). To also run without anyone logged in:
 
 ```bash
 sudo loginctl enable-linger $USER
 ```
 
-`openworker machine service uninstall` reverses it. (If you used the SSH-tunnel
+`starsea machine service uninstall` reverses it. (If you used the SSH-tunnel
 option, remember the tunnel on your desktop needs the same treatment —
 `autossh` or a LaunchAgent — or the machine will wait patiently for a tunnel
 that isn't there.)
@@ -160,7 +160,7 @@ that isn't there.)
 - Conversation content lives on the machine; your desktop caches only what
   you've viewed, and only for offline reading.
 
-One more thing worth knowing: signing in to OpenWorker Cloud never changes
+One more thing worth knowing: signing in to Starsea Cloud never changes
 what's on this computer. Your conversations, keys, and enrolled machines
 belong to this computer's user account; sign-in only adds cloud machines
 and cloud features on top, and signing out hides only those.
@@ -176,6 +176,6 @@ and cloud features on top, and signing out hides only those.
 | Turn fails with a key error | The machine resolves models with **its** keys — deploy one (§3) or check the machine's model settings via the session's model picker. |
 
 State on the machine lives in `~/.config/coworker` (identity keys, secrets,
-conversations). `openworker machine leave` forgets the enrollment *and* the identity —
+conversations). `starsea machine leave` forgets the enrollment *and* the identity —
 re-joining afterwards needs a fresh join URL, and the old entry can be removed
 from the desktop's Machines page.

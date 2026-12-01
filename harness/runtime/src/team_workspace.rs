@@ -291,7 +291,7 @@ fn checked_absolute(path: &Path) -> Result<()> {
 pub(crate) fn exclude_bookkeeping(common: &Path) -> Result<()> {
     use std::io::Write;
     const RULE: &[u8] =
-        b"\n# OpenWorker private workspace bookkeeping\n/.openworker/\n/.openworker-received/\n/.openworker-processes/\n";
+        b"\n# Starsea private workspace bookkeeping\n/.openworker/\n/.openworker-received/\n/.openworker-processes/\n";
     let info = common.join("info");
     checked_absolute(&info)?;
     fs::create_dir_all(&info)?;

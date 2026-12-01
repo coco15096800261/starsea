@@ -162,7 +162,7 @@ def test_generic_account_routes(acme, secrets, tmp_path, monkeypatch):
         def capabilities(self, model):
             return ModelCapabilities()
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path, provider=_Provider())
     accounts.add_account(manager.secrets, "acmeapp", "p1", {"api_key": "k1"})
     accounts.add_account(manager.secrets, "acmeapp", "p2", {"api_key": "k2"})

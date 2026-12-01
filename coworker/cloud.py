@@ -1,4 +1,4 @@
-"""OpenWorker Cloud client: sign-in and managed one-click connectors.
+"""Starsea Cloud client: sign-in and managed one-click connectors.
 
 Everything here is OPTIONAL. The app is fully functional signed out — manual
 token paste stays available for every connector (and remains available after
@@ -86,7 +86,7 @@ def begin_login(config: Config) -> dict[str, Any]:
     """
     verifier = _b64url(_secrets.token_bytes(48))
     challenge = _b64url(hashlib.sha256(verifier.encode()).digest())
-    port = os.environ.get("COWORKER_PORT") or config.port
+    port = os.environ.get("STARSEA_PORT") or config.port
     state = f"{_secrets.token_urlsafe(16)}.{port}"
 
     for key, pending in list(_pending_logins.items()):  # expire stale attempts
@@ -257,7 +257,7 @@ def fresh_access_token(secrets: SecretStore, config: Config) -> Optional[str]:
         return profile["access_token"]
     if _renewal_refused_recently(str(profile.get("refresh_token") or "")):
         return None
-    # One renewal at a time, across processes (the app and each `openworker run` share
+    # One renewal at a time, across processes (the app and each `starsea run` share
     # this store). Read again inside the lock: whoever got here first has renewed it, and
     # a second renewal with the refresh token it replaced could cancel the session.
     with secrets.exclusive():
@@ -413,7 +413,7 @@ def begin_managed_connect(
     # The broker form-POSTs the tokens back to THIS process's loopback. Use the
     # actually-bound port (published by run.py), falling back to config.port —
     # the packaged app runs the sidecar on a random port, not 8765.
-    port = os.environ.get("COWORKER_PORT") or config.port
+    port = os.environ.get("STARSEA_PORT") or config.port
     try:
         resp = httpx.post(
             config.cloud_base_url.rstrip("/") + f"/v1/oauth/{provider}/start",

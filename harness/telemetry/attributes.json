@@ -6,7 +6,7 @@
     "https://langfuse.com/integrations/native/opentelemetry"
   ],
   "notes": [
-    "OpenWorker operation names remain stable; only the listed GenAI attribute subset is pinned, not full GenAI instrumentation conformance.",
+    "Starsea operation names remain stable; only the listed GenAI attribute subset is pinned, not full GenAI instrumentation conformance.",
     "Model/tool names require metadata capture; legacy prompt/completion keys require full capture.",
     "Metric dimensions are only the explicitly marked finite enums; identity/name/content keys never become metric dimensions.",
     "Typed and identity attributes are derived from validated records, never arbitrary metadata overrides."

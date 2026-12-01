@@ -178,7 +178,7 @@ def listing_request(name: str, profile: dict[str, Any], descriptor: Any) -> Opti
         account = str(profile.get("account_id") or "").strip()
         if account:
             headers["chatgpt-account-id"] = account
-        headers["originator"] = "openworker"
+        headers["originator"] = "starsea"
         return {"url": CODEX_MODELS_URL, "headers": headers, "params": {"client_version": "99.0.0"}}
     if name == "azure":
         from .registry import normalize_azure_endpoint

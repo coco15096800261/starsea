@@ -10,7 +10,7 @@ from coworker.headless.trajectory import build_trajectory
 def _traj(messages, model="anthropic:claude-sonnet-5"):
     return build_trajectory(
         messages,
-        agent_name="openworker",
+        agent_name="starsea",
         agent_version="test",
         model_name=model,
         session_id="s",
@@ -110,7 +110,7 @@ def test_mixed_priced_and_unpriced_calls_keep_a_partial_total_marked_incomplete(
             {"role": "assistant", "usage": {"input": 100, "model": "priced"}},
             {"role": "assistant", "usage": {"input": 200, "model": "unpriced"}},
         ],
-        agent_name="openworker",
+        agent_name="starsea",
         agent_version="test",
         model_name="priced",
         session_id="s",
@@ -131,7 +131,7 @@ def test_call_without_usage_keeps_a_partial_total_marked_incomplete():
             {"role": "assistant", "usage": {"input": 100, "model": "priced"}},
             {"role": "assistant", "content": "done"},
         ],
-        agent_name="openworker",
+        agent_name="starsea",
         agent_version="test",
         model_name="priced",
         session_id="s",

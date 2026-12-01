@@ -75,7 +75,7 @@ export function shouldGate(): boolean {
 /** Resolve once the app may render. Never resolves when a login redirect is
  * underway — the navigation replaces the page. */
 export async function initCloudAuth(): Promise<void> {
-  if ((globalThis as any).__COWORKER_API_TOKEN__) {
+  if ((globalThis as any).__STARSEA_API_TOKEN__) {
     return; // shell-injected token (desktop) wins; nothing to do
   }
   let caps: { mode?: string; auth?: { kind: string; domain: string; client_id: string; audience: string } };
@@ -109,7 +109,7 @@ export async function initCloudAuth(): Promise<void> {
 
   try {
     const token = await auth0.getTokenSilently();
-    (globalThis as any).__COWORKER_API_TOKEN__ = token;
+    (globalThis as any).__STARSEA_API_TOKEN__ = token;
   } catch {
     await auth0.loginWithRedirect();
     await new Promise<never>(() => {}); // navigating away — never render

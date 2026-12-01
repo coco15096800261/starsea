@@ -33,7 +33,7 @@ from image tags or automatically delete old releases.
 ## Inspect the remaining work
 
 ```sh
-openworker-server-reference --config /private/reference.json worker-pools --limit 50
+starsea-server-reference --config /private/reference.json worker-pools --limit 50
 # If `next` is non-null, pass it as --after on the next read.
 ```
 

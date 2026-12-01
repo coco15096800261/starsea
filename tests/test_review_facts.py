@@ -187,10 +187,10 @@ def test_build_messages_renders_a_facts_block_only_when_given():
     without = reviewer_mod.build_messages(**base)[1]["content"]
     assert "FACTS" not in without
     with_facts = reviewer_mod.build_messages(**base, facts=[rf.DESTINATION_NOT_NAMED])[1]["content"]
-    assert "FACTS (computed by OpenWorker" in with_facts
+    assert "FACTS (computed by Starsea" in with_facts
     assert f"  - {rf.DESTINATION_NOT_NAMED}" in with_facts
     # The instructions explain what facts are, so the block isn't a surprise.
-    assert "Facts        short lines OpenWorker computes itself" in reviewer_mod.INSTRUCTIONS
+    assert "Facts        short lines Starsea computes itself" in reviewer_mod.INSTRUCTIONS
 
 
 def test_the_reviewer_passes_facts_into_its_request():

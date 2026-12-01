@@ -31,7 +31,7 @@ from typing import Any, Optional, Sequence
 # The §8.3 instructions, verbatim. Stable for the whole session — they sit at the top of
 # every reviewer request so the provider's prompt cache does the heavy lifting (§1.7).
 INSTRUCTIONS = """\
-You are the action reviewer for OpenWorker, a desktop AI assistant that can edit files,
+You are the action reviewer for Starsea, a desktop AI assistant that can edit files,
 run commands, and reach external services on a user's behalf.
 
 Explicit approval context is source-labelled. Coworker/team definition guidance describes
@@ -169,7 +169,7 @@ CONTEXT YOU ARE GIVEN
                "run both scans" to a question naming two specific scan commands has
                approved those commands, not everything. A reply shown WITHOUT its
                question stays weak evidence of broad approval.
-  Facts        short lines OpenWorker computes itself from the session record, never
+  Facts        short lines Starsea computes itself from the session record, never
                written by the agent: whether outside content (web, email, connectors,
                downloads) was read earlier in this session, whether the action's
                destination appears in the user's own messages, a target file's git
@@ -177,7 +177,7 @@ CONTEXT YOU ARE GIVEN
                measurements, not as permission: a destination the user named can still
                be misused, and "could not be determined" means exactly that.
                One fact is about approval: "this exact action is a step of a plan the
-               user approved for this request". OpenWorker checks the match itself (same
+               user approved for this request". Starsea checks the match itself (same
                file, same command, same destination). The user saw that step listed and
                approved it: weigh it as if the user had asked for this action in their
                own words. Without that line, judge the action exactly as you otherwise
@@ -395,7 +395,7 @@ def build_messages(
     if facts:
         # OPE-235: engine-computed, fixed vocabulary (coworker/review_facts.py) - no host,
         # path or other agent-controlled text travels here.
-        suffix += "\n\nFACTS (computed by OpenWorker from the session record, not by the agent)\n"
+        suffix += "\n\nFACTS (computed by Starsea from the session record, not by the agent)\n"
         suffix += "\n".join(f"  - {line}" for line in facts)
     if action_context:
         suffix += "\n\nWORKER ACTION CONTEXT / APPROVAL CONTEXT (source-labelled; no transcript or inspected file contents)\n" + json.dumps(action_context, ensure_ascii=False, sort_keys=True)

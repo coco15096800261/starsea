@@ -1,4 +1,4 @@
-# Install OpenWorker
+# Install Starsea
 
 Install the SDK in your application project.
 

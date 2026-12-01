@@ -214,7 +214,7 @@ enabled=$(g services list --enabled --limit=1001 --format='value(config.name)')
     script.push_str("# Explicitly initialize the Google-managed identity; enabling the API alone may not create it.\nmutate beta services identity create --service=config.googleapis.com --format=json > \"$journal/service-agent.json\"\n");
     for (role, email) in &a {
         let id = email.split('@').next().unwrap();
-        script.push_str(&format!("mutate iam service-accounts create '{id}' --display-name='OpenWorker {} {role}' --description='Identity-only bootstrap; deployment {}' --format=json > \"$journal/{role}.json\"\n",p.deployment_id,p.deployment_id));
+        script.push_str(&format!("mutate iam service-accounts create '{id}' --display-name='Starsea {} {role}' --description='Identity-only bootstrap; deployment {}' --format=json > \"$journal/{role}.json\"\n",p.deployment_id,p.deployment_id));
     }
     for (n, b) in bindings.as_array().unwrap().iter().enumerate() {
         let role = b["role"].as_str().unwrap();

@@ -1,4 +1,4 @@
-# How OpenWorker works
+# How Starsea works
 
 Choose a coworker, give it context and work together in a conversation.
 
@@ -6,7 +6,7 @@ Four concepts help explain the choices you see in the app. You don't need a remo
 
 ## Coworkers have different jobs
 
-A **coworker** is an agent configured for a role, with instructions, tools and skills suited to that work. The default OpenWorker coworker handles everyday tasks. Code focuses on a repository. Security coworkers focus on particular kinds of investigation.
+A **coworker** is an agent configured for a role, with instructions, tools and skills suited to that work. The default Starsea coworker handles everyday tasks. Code focuses on a repository. Security coworkers focus on particular kinds of investigation.
 
 Choose the coworker when starting a conversation. Enabling a coworker makes it available in the picker; it does not give it every connected account or folder automatically. See [Choose a coworker](coworkers.md).
 
@@ -40,7 +40,7 @@ The remote machine runs the agent and owns its files, conversation data and cred
 
 A **sandbox** restricts supported commands and file tools using an operating-system or container boundary. It is separate from the machine choice: a remote VM is a machine, and that machine can also run sandboxed tools.
 
-The agent loop, approvals and connectors run outside the tool sandbox. An action through a connected account is governed by that account's permissions and OpenWorker's approval rules, not by the sandbox's filesystem boundary.
+The agent loop, approvals and connectors run outside the tool sandbox. An action through a connected account is governed by that account's permissions and Starsea's approval rules, not by the sandbox's filesystem boundary.
 
 Read [Sandboxing](sandbox.md) before enabling it, especially if the task needs network access or command-line logins.
 

@@ -1,4 +1,4 @@
-# OpenWorker documentation site
+# Starsea documentation site
 
 Plain Markdown in `docs/harness/` is authoritative and readable on GitHub.
 `pages.json` chooses the public navigation; `scripts/prepare.mjs` adds site-only

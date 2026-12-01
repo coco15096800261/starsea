@@ -1,4 +1,4 @@
-# OpenWorker observability: the Issues checks (signals)
+# Starsea observability: the Issues checks (signals)
 #
 # What this file is. Every check on the Issues tab (OB-3), in one place: what it looks at,
 # when it fires, its numbers, and the words it shows. Both engines (the desktop's Python

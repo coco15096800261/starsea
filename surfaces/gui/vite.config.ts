@@ -13,7 +13,7 @@ export default defineConfig(({ command }) => {
   let devToken = "";
   if (command === "serve") {
     const state =
-      process.env.COWORKER_STATE_DIR ||
+      process.env.STARSEA_STATE_DIR ||
       (process.platform === "win32"
         ? path.join(process.env.APPDATA || os.homedir(), "coworker")
         : path.join(os.homedir(), ".config", "coworker"));
@@ -24,12 +24,12 @@ export default defineConfig(({ command }) => {
       // shows the normal startup retry until the standalone server/token file exists.
     }
   }
-  // COWORKER_DEV_PROXY=http://127.0.0.1:8790 points the dev GUI at a hosted-
+  // STARSEA_DEV_PROXY=http://127.0.0.1:8790 points the dev GUI at a hosted-
   // shaped backend (the machines service) through vite's own origin, so the
   // browser sees no cross-origin calls — the hosted service serves its bundle
   // same-origin and deliberately has no CORS. Pair it with
-  // VITE_COWORKER_HTTP/WS set to the vite origin. Off unless set.
-  const devProxy = process.env.COWORKER_DEV_PROXY || "";
+  // VITE_STARSEA_HTTP/WS set to the vite origin. Off unless set.
+  const devProxy = process.env.STARSEA_DEV_PROXY || "";
   const proxy = devProxy
     ? {
         "/v1": { target: devProxy, changeOrigin: true },
@@ -41,7 +41,7 @@ export default defineConfig(({ command }) => {
     base: "./",
     plugins: [react()],
     server: { port: 1420, strictPort: true, ...(proxy ? { proxy } : {}) },
-    define: { __COWORKER_DEV_TOKEN__: JSON.stringify(devToken) },
+    define: { __STARSEA_DEV_TOKEN__: JSON.stringify(devToken) },
     // Tauri CLI looks for these; harmless for the browser build.
     clearScreen: false,
     envPrefix: ["VITE_", "TAURI_"],

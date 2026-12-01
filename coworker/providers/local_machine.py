@@ -5,10 +5,10 @@ A local model's context window is a trade: every token of context costs memory w
 model is loaded, and a window the machine cannot hold either fails to load or crawls. The
 model's trained maximum (131K to 1M on current models) is the wrong default; the machine
 decides. Ollama does the same on its side (4K under 24 GiB of GPU memory, 32K to 48 GiB,
-256K above) but its lowest tier is smaller than OpenWorker's first request, so OpenWorker
+256K above) but its lowest tier is smaller than Starsea's first request, so Starsea
 sets the window itself (ollama_context.py) and uses the tiers here.
 
-Memory is read once per process: it does not change while OpenWorker runs. An NVIDIA card
+Memory is read once per process: it does not change while Starsea runs. An NVIDIA card
 reports its own memory through `nvidia-smi`; everything else (Apple silicon, CPU-only
 machines, DGX Spark with its shared memory, where nvidia-smi reports none) uses system
 memory, which is what those models load into.
@@ -36,7 +36,7 @@ CONTEXT_TIERS: tuple[tuple[int, int], ...] = (
 )
 CONTEXT_ABOVE_TIERS = 131_072
 
-# Below this, OpenWorker's own first request (system prompt plus tools, ~6K tokens) does
+# Below this, Starsea's own first request (system prompt plus tools, ~6K tokens) does
 # not fit with room to work.
 MIN_AGENT_CONTEXT = 16_384
 
@@ -117,7 +117,7 @@ def recommended_context(
 
 # -- what this machine is -----------------------------------------------------------------
 # For the "Your system" section and the fit advice next to each model. Read on request
-# and cached: none of it changes while OpenWorker runs except free storage, which is
+# and cached: none of it changes while Starsea runs except free storage, which is
 # re-read each time.
 
 # A model "runs well" when its file leaves this much of the memory for context and the

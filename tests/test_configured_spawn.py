@@ -47,7 +47,7 @@ class FakeGateway:
 
 
 def _mgr(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     mgr = SessionManager(workspace=tmp_path, provider=ScriptedProvider([]))
     _connect_github(mgr)
     return mgr
@@ -156,7 +156,7 @@ def _local_origin(tmp_path) -> Path:
 
 
 def test_spawn_provisions_only_a_directory_and_preserves_it(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENWORKER_BASE_DIR", raising=False)
+    monkeypatch.delenv("STARSEA_BASE_DIR", raising=False)
     mgr = _mgr(tmp_path, monkeypatch)
     delivered = []
 
@@ -185,7 +185,7 @@ def test_spawn_provisions_only_a_directory_and_preserves_it(tmp_path, monkeypatc
 
 
 def test_session_directory_outside_the_base_dir_is_refused(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENWORKER_BASE_DIR", str(tmp_path / "allowed"))
+    monkeypatch.setenv("STARSEA_BASE_DIR", str(tmp_path / "allowed"))
     (tmp_path / "allowed").mkdir()
     mgr = _mgr(tmp_path, monkeypatch)
     recorded = []
@@ -240,7 +240,7 @@ def test_configured_opening_reads_plainly():
 def test_named_mention_on_a_pr_describes_the_ref_without_cloning(tmp_path, monkeypatch):
     origin = _local_origin(tmp_path)
     monkeypatch.setenv("GITHUB_GIT_URL", f"file://{origin}")
-    monkeypatch.delenv("OPENWORKER_BASE_DIR", raising=False)
+    monkeypatch.delenv("STARSEA_BASE_DIR", raising=False)
     mgr = _mgr(tmp_path, monkeypatch)
 
     async def fake_deliver(session_id, message, *, source=None):
@@ -302,7 +302,7 @@ def test_missing_target_is_parked_without_a_replacement_lead(tmp_path, monkeypat
 
 
 def test_worker_scratch_is_shared_with_lead_and_survives_rebuild(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_SCRATCH_BASE", str(tmp_path / "scratch"))
+    monkeypatch.setenv("STARSEA_SCRATCH_BASE", str(tmp_path / "scratch"))
     mgr = _mgr(tmp_path, monkeypatch)
     mgr.save("lead", mgr.get_engine("lead", agent="swe-lead"))
     out = mgr.create_team("lead", [{"persona": "swe-worker", "name": "sam"}])

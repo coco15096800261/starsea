@@ -1,6 +1,6 @@
-"""OpenWorker running INSIDE an OpenShell sandbox (`openshell sandbox create -- openworker run …`).
+"""Starsea running INSIDE an OpenShell sandbox (`openshell sandbox create -- starsea run …`).
 
-Not a mode: OpenShell is the wall, and OpenWorker's own sandbox is off, as it is on any
+Not a mode: OpenShell is the wall, and Starsea's own sandbox is off, as it is on any
 computer that has not turned one on. OpenShell says it is there with `OPENSHELL_SANDBOX=1`,
 and three things follow from that, all here:
 
@@ -10,7 +10,7 @@ and three things follow from that, all here:
 - the web tools leave names to OpenShell's network layer (web/guard.py): what a name
   resolves to inside the sandbox is not its real address.
 
-Sites are added from outside the sandbox with OpenShell's own commands. OpenWorker does not
+Sites are added from outside the sandbox with OpenShell's own commands. Starsea does not
 grant them, so `request_network_access` and the allowed-sites card are not part of this.
 """
 

@@ -105,7 +105,7 @@ def _browser_page(
     return (
         "<!doctype html><html><head><meta charset='utf-8'>"
         "<meta name='viewport' content='width=device-width, initial-scale=1'>"
-        f"<title>{_html.escape(title)} — OpenWorker</title><style>"
+        f"<title>{_html.escape(title)} — Starsea</title><style>"
         ":root{--paper:#f6f5f2;--panel:#fff;--line:#e4e2dc;--ink:#2c2c2a;--muted:#6f6e68;"
         "--faint:#a3a19a;--accent:#3670b2;--ok:#2e7d4f;--ok-soft:#e3f2e9;--bad:#b3423a;"
         "--bad-soft:#f8e7e5}"
@@ -137,9 +137,9 @@ def _browser_page(
         "padding:7px 10px;margin-top:12px;text-align:left;word-break:break-word}"
         ".foot{font-size:10.5px;color:var(--faint)}"
         "</style></head><body>"
-        '<div class="card"><div class="mark"><i></i>OpenWorker</div>'
+        '<div class="card"><div class="mark"><i></i>Starsea</div>'
         f"{icon}<h1>{_html.escape(title)}</h1><p>{_html.escape(detail)}</p>{err}</div>"
-        '<div class="foot">Served locally by OpenWorker on your Mac</div>'
+        '<div class="foot">Served locally by Starsea on your Mac</div>'
         "</body></html>"
     )
 
@@ -154,7 +154,7 @@ def _connector_title(name: str) -> str:
 
 _CONNECT_FAILED_DETAIL = (
     "Something went wrong finishing this connection. "
-    "Close this tab and try again from OpenWorker."
+    "Close this tab and try again from Starsea."
 )
 
 from ..attachments import (
@@ -172,6 +172,7 @@ from ..inbox import VIS_INBOX, VIS_INLINE, args_preview
 from ..permissions import Mode
 from ..providers import AssistantTurn
 from .. import toolchain
+from .. import mysync as _mysync
 
 
 def _session_sandbox(engine: Any) -> dict[str, Any]:
@@ -220,7 +221,7 @@ def create_app(manager: SessionManager) -> FastAPI:
 
             traceback.print_exc()
         try:
-            # A llama-server left by an earlier run is stopped; "Start with OpenWorker"
+            # A llama-server left by an earlier run is stopped; "Start with Starsea"
             # starts the last model again (providers/llamacpp_setup.py).
             from ..providers import llamacpp_setup
 
@@ -235,20 +236,20 @@ def create_app(manager: SessionManager) -> FastAPI:
         await manager.aclose()  # stop gateway + close MCP connections on shutdown
 
     app = FastAPI(title="coworker", version="0.0.0", lifespan=lifespan)
-    api_token = os.environ.get("COWORKER_API_TOKEN", "")
+    api_token = os.environ.get("STARSEA_API_TOKEN", "")
     tokenless_paths = {
         "/v1/health",
         "/auth/callback",
         "/mcp/oauth/callback",
         "/oauth/callback",
-        # Machine-facing halves of the device-authorization flow (`openworker
+        # Machine-facing halves of the device-authorization flow (`starsea
         # auth join`): the box holds no sidecar token. Approval stays gated.
         "/v1/remote/device/start",
         "/v1/remote/device/poll",
     }
 
     def _request_authenticated(request: Request) -> bool:
-        provided = request.headers.get("x-openworker-token", "")
+        provided = request.headers.get("x-starsea-token", "")
         return bool(
             api_token
             and provided
@@ -288,7 +289,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         ):
             return await call_next(request)
         return JSONResponse(
-            {"error": "missing or invalid OpenWorker sidecar token"},
+            {"error": "missing or invalid Starsea sidecar token"},
             status_code=401,
         )
 
@@ -390,7 +391,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         ok = await manager.resolve_inbox(
             item_id,
             str(body.get("resolution", "deny")),
-            by=request.headers.get("x-openworker-actor", ""),
+            by=request.headers.get("x-starsea-actor", ""),
         )
         return {"ok": ok}
 
@@ -1554,7 +1555,7 @@ def create_app(manager: SessionManager) -> FastAPI:
             return HTMLResponse(
                 _browser_page(
                     "Sign-in failed",
-                    "The service reported an error. Return to OpenWorker and try again.",
+                    "The service reported an error. Return to Starsea and try again.",
                     ok=False,
                     error=error,
                 ),
@@ -1564,7 +1565,7 @@ def create_app(manager: SessionManager) -> FastAPI:
             return HTMLResponse(
                 _browser_page(
                     "Nothing waiting for this sign-in",
-                    "The sign-in may have timed out. Return to OpenWorker and start it again.",
+                    "The sign-in may have timed out. Return to Starsea and start it again.",
                     ok=False,
                 ),
                 status_code=400,
@@ -1572,7 +1573,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         return HTMLResponse(
             _browser_page(
                 "Connected",
-                "Sign-in complete. You can close this tab and return to OpenWorker.",
+                "Sign-in complete. You can close this tab and return to Starsea.",
                 ok=True,
             )
         )
@@ -1997,7 +1998,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         action = str((body or {}).get("action", "")).strip()
         return await manager.resolve_unauthorized(name, item_id, action)
 
-    # -- OpenWorker Cloud: sign-in + managed one-click connect ---------------
+    # -- Starsea Cloud: sign-in + managed one-click connect ---------------
     # All optional: the app is fully functional signed out (manual token paste
     # stays available for every connector, before and after sign-in).
 
@@ -2047,7 +2048,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         from ..config import load_config
 
         signin_failed_detail = (
-            "Close this tab and try signing in again from OpenWorker."
+            "Close this tab and try signing in again from Starsea."
         )
         if error:
             return HTMLResponse(
@@ -2088,8 +2089,8 @@ def create_app(manager: SessionManager) -> FastAPI:
         return HTMLResponse(
             _browser_page(
                 "Signed in",
-                "You're signed in to OpenWorker Cloud. "
-                "You can close this tab and return to OpenWorker.",
+                "You're signed in to Starsea Cloud. "
+                "You can close this tab and return to Starsea.",
             )
         )
 
@@ -2170,7 +2171,7 @@ def create_app(manager: SessionManager) -> FastAPI:
             timeout=30,
         ) as client:
             yield client, (
-                {"X-OpenWorker-Token": api_token} if api_token else {}
+                {"X-Starsea-Token": api_token} if api_token else {}
             ), machine_id
 
     async def _find_machine(client, headers: dict, mid: str) -> Optional[dict]:
@@ -2361,7 +2362,7 @@ def create_app(manager: SessionManager) -> FastAPI:
             return HTMLResponse(
                 _browser_page(
                     "GitHub connected",
-                    "You can close this tab and return to OpenWorker.",
+                    "You can close this tab and return to Starsea.",
                     connector="github",
                 )
             )
@@ -2407,7 +2408,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         return HTMLResponse(
             _browser_page(
                 f"{_connector_title(connector)} connected",
-                "You can close this tab and return to OpenWorker.",
+                "You can close this tab and return to Starsea.",
                 connector=connector,
             )
         )
@@ -2593,7 +2594,7 @@ def create_app(manager: SessionManager) -> FastAPI:
     def system_get() -> dict[str, Any]:
         return manager.system_facts()
 
-    # UX-057: llama.cpp set up and run by OpenWorker. GET polls the state while it works.
+    # UX-057: llama.cpp set up and run by Starsea. GET polls the state while it works.
     @app.get("/v1/llamacpp/setup")
     async def llamacpp_setup_get() -> dict[str, Any]:
         from ..providers import llamacpp_setup
@@ -2750,6 +2751,40 @@ def create_app(manager: SessionManager) -> FastAPI:
         # Composer: show the context-window fill bar, or just the popover (owner ask).
         return manager.set_context_bar((body or {}).get("context_bar", True))
 
+    # -- self-hosted sync (sessions + settings; secrets stay local) --------------
+    @app.get("/v1/mysync/status")
+    def mysync_status() -> dict[str, Any]:
+        return _mysync.status(manager.secrets)
+
+    @app.post("/v1/mysync/login")
+    async def mysync_login(body: dict) -> dict[str, Any]:
+        b = body or {}
+        try:
+            st = await asyncio.to_thread(
+                _mysync.login,
+                manager.secrets,
+                b.get("server", ""),
+                b.get("username", ""),
+                b.get("password", ""),
+                bool(b.get("register")),
+            )
+            return {"ok": True, **st}
+        except Exception as exc:  # surface the message, never a stack trace
+            return {"ok": False, "error": str(exc)}
+
+    @app.post("/v1/mysync/logout")
+    async def mysync_logout() -> dict[str, Any]:
+        return await asyncio.to_thread(_mysync.logout, manager.secrets)
+
+    @app.post("/v1/mysync/sync")
+    async def mysync_now() -> dict[str, Any]:
+        try:
+            return await asyncio.to_thread(
+                _mysync.sync, manager.secrets, manager.session_store
+            )
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
     @app.post("/v1/settings/hide-reasoning")
     def settings_set_hide_reasoning(body: dict) -> dict[str, Any]:
         # #611: collapse the live reasoning stream to a quiet indicator while a turn runs.
@@ -2890,7 +2925,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         # A falsy session_id clears the designation (DMs then park as unrouted).
         return manager.set_dm_session((body or {}).get("session_id", ""))
 
-    if os.environ.get("COWORKER_DEBUG_INJECT") == "1":
+    if os.environ.get("STARSEA_DEBUG_INJECT") == "1":
         # Dev-only (env-gated, localhost): feed a message through the real inbound path so the
         # messaging stack can be exercised without a live bot connection. Not registered otherwise.
         @app.post("/v1/_debug/inject_inbound")
@@ -2962,12 +2997,12 @@ def create_app(manager: SessionManager) -> FastAPI:
         if not _origin_allowed(ws.headers.get("origin")):
             await ws.close(code=1008)
             return
-        await ws.accept(subprotocol="openworker" if api_token else None)
+        await ws.accept(subprotocol="starsea" if api_token else None)
         agent = ws.query_params.get("agent") or "code"
         # Session actor (spec §Fleet under the org): only the channel bridge can
         # present this header (a joined box has no listener), and the controller
         # sets it from the login it verified. First writer wins.
-        manager.note_session_actor(session_id, ws.headers.get("x-openworker-actor", ""))
+        manager.note_session_actor(session_id, ws.headers.get("x-starsea-actor", ""))
 
         # All four interactive prompts (approval / question / directory / plan) are parked as Inbox
         # items and awaited via inbox.wait — so they survive a dropped socket (redelivered on
@@ -3258,7 +3293,7 @@ def create_app(manager: SessionManager) -> FastAPI:
                 {"type": "model_changed", "data": {"model": model, "text": notice}},
             )
 
-        viewer_actor = ws.headers.get("x-openworker-actor", "")
+        viewer_actor = ws.headers.get("x-starsea-actor", "")
 
         def _resolve_pending(resolution: str) -> None:
             # Live WS responses resolve THE session's single pending prompt (one at a time, since the
@@ -3801,7 +3836,7 @@ def create_app(manager: SessionManager) -> FastAPI:
         if not _origin_allowed(ws.headers.get("origin")):
             await ws.close(code=1008)
             return
-        await ws.accept(subprotocol="openworker" if api_token else None)
+        await ws.accept(subprotocol="starsea" if api_token else None)
         manager.register_event_client(ws.send_json)
         try:
             while True:

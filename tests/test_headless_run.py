@@ -1,6 +1,6 @@
-"""`openworker run` end to end with a scripted fake model: no network, no keys.
+"""`starsea run` end to end with a scripted fake model: no network, no keys.
 
-Each test runs the command in a subprocess because the runner points OpenWorker's state
+Each test runs the command in a subprocess because the runner points Starsea's state
 and scratch folders under --out BEFORE the engine is built, which cannot be undone inside
 one process.
 """
@@ -32,10 +32,10 @@ def _env(extra: dict | None = None) -> dict:
     env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
     env.pop("ANTHROPIC_API_KEY", None)
     env.pop("OPENAI_API_KEY", None)
-    env.pop("COWORKER_SCRATCH_BASE", None)
+    env.pop("STARSEA_SCRATCH_BASE", None)
     # "This computer's" state folder for a run that is not --isolated: an empty temporary
     # one, never the developer's own settings, keys and sandbox.
-    env["COWORKER_STATE_DIR"] = tempfile.mkdtemp(prefix="ow-run-machine-")
+    env["STARSEA_STATE_DIR"] = tempfile.mkdtemp(prefix="ow-run-machine-")
     env.update(extra or {})
     return env
 
@@ -121,11 +121,11 @@ def test_bypass_writes_the_file_and_leaves_a_full_record(tmp_path: Path) -> None
     for name in ("events.jsonl", "messages.json", "answers.json", "audit.db", "trajectory.json", "model_calls.jsonl"):
         assert (out / name).exists(), name
     # The run never touched the machine's own state: both folders live under --out.
-    assert Path(summary["isolation"]["COWORKER_STATE_DIR"]).is_relative_to(out)
+    assert Path(summary["isolation"]["STARSEA_STATE_DIR"]).is_relative_to(out)
 
     traj = json.loads((tmp_path / "logs" / "trajectory.json").read_text(encoding="utf-8"))
     assert traj["schema_version"] == "ATIF-v1.7"
-    assert traj["agent"]["name"] == "openworker" and traj["agent"]["version"].startswith("openworker")
+    assert traj["agent"]["name"] == "starsea" and traj["agent"]["version"].startswith("starsea")
     assert traj["agent"]["extra"]["auto_answer"] is True
     assert [s["step_id"] for s in traj["steps"]] == list(range(1, len(traj["steps"]) + 1))
     agent_steps = [s for s in traj["steps"] if s["source"] == "agent"]
@@ -262,8 +262,8 @@ def test_a_models_saved_settings_reach_the_run_unless_isolated(tmp_path: Path) -
     (state / "model_config.json").write_text(
         json.dumps({"anthropic:claude-sonnet-5": {"max_output_tokens": 777}}), encoding="utf-8"
     )
-    env = {"COWORKER_STATE_DIR": str(state)}
-    # This computer's settings for the model, keyed by OpenWorker's `provider:model`
+    env = {"STARSEA_STATE_DIR": str(state)}
+    # This computer's settings for the model, keyed by Starsea's `provider:model`
     # form (the run accepts `provider/model` too): the reply ceiling the run sends.
     proc, _ws, out = _run(tmp_path, "bypass-approvals", [{"text": "Done."}], env=env, isolated=False)
     assert proc.returncode == 0, proc.stdout + proc.stderr
@@ -285,7 +285,7 @@ def test_a_finished_answer_with_a_stray_tool_tag_is_kept(tmp_path: Path) -> None
     # failed call; the second answer was worse. The tag goes, the answer stays.
     proc, _ws, out = _run(
         tmp_path, "bypass-approvals", [{"text": "The output is 100.<tool_call>"}],
-        prompt="Square ten.", env={"OPENWORKER_RUN_RETRY_DELAYS": "0"},
+        prompt="Square ten.", env={"STARSEA_RUN_RETRY_DELAYS": "0"},
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert proc.stdout.strip() == "The output is 100."
@@ -298,7 +298,7 @@ def test_transient_provider_error_is_waited_out_and_the_run_completes(tmp_path: 
     write = {"text": "ok", "tool_calls": [{"name": "write_file", "arguments": {"path": "hello.txt", "content": "hello"}}]}
     proc, ws, out = _run(
         tmp_path, "bypass-approvals", [fail, write, {"text": "Done."}],
-        prompt="Do something hard.", env={"OPENWORKER_RUN_RETRY_DELAYS": "0,0"},
+        prompt="Do something hard.", env={"STARSEA_RUN_RETRY_DELAYS": "0,0"},
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     summary = _summary(out)
@@ -315,7 +315,7 @@ def test_empty_reply_is_nudged_and_a_permanent_error_is_not_retried(tmp_path: Pa
     write = {"text": "ok", "tool_calls": [{"name": "write_file", "arguments": {"path": "hello.txt", "content": "hello"}}]}
     proc, ws, out = _run(
         tmp_path, "bypass-approvals", [empty, write, {"text": "Done."}],
-        prompt="Do something hard.", env={"OPENWORKER_RUN_RETRY_DELAYS": "0,0"},
+        prompt="Do something hard.", env={"STARSEA_RUN_RETRY_DELAYS": "0,0"},
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     assert _summary(out)["provider_retries"] == 1 and (ws / "hello.txt").exists()
@@ -327,7 +327,7 @@ def test_empty_reply_is_nudged_and_a_permanent_error_is_not_retried(tmp_path: Pa
     fail = {"error": "Invalid API key provided", "error_type": "AuthenticationError"}
     proc, _ws, out = _run(
         second, "bypass-approvals", [fail, {"text": "never reached"}],
-        prompt="Do something hard.", env={"OPENWORKER_RUN_RETRY_DELAYS": "0,0"},
+        prompt="Do something hard.", env={"STARSEA_RUN_RETRY_DELAYS": "0,0"},
     )
     assert proc.returncode == 3, proc.stdout + proc.stderr  # a model error is a recorded outcome, not a finished task
     summary = _summary(out)
@@ -410,7 +410,7 @@ def test_run_help_and_the_top_level_help_mention_the_command() -> None:
         [sys.executable, "-m", "coworker.cli", "run", "--help"],
         env=_env(), capture_output=True, text=True, timeout=120,
     )
-    assert proc.returncode == 0 and "usage: openworker run" in proc.stdout
+    assert proc.returncode == 0 and "usage: starsea run" in proc.stdout
     assert "--auto-answer" in proc.stdout and "--isolated" in proc.stdout
     assert "--approval-mode" in proc.stdout and "--coworker" in proc.stdout
     assert "--scripted" not in proc.stdout  # test-only flag stays hidden
@@ -430,7 +430,7 @@ def test_run_help_and_the_top_level_help_mention_the_command() -> None:
 def test_the_earlier_flag_names_are_gone(tmp_path: Path, old: list[str]) -> None:
     # `--mode` in particular must be refused, not read as a shortened `--model`.
     proc, ws, out = _run(tmp_path, "ask", extra=old)
-    assert proc.returncode == 2 and "openworker run: error:" in proc.stderr
+    assert proc.returncode == 2 and "starsea run: error:" in proc.stderr
     assert not (out / "summary.json").exists() and not (ws / "hello.txt").exists()
 
 

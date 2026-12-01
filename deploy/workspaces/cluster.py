@@ -112,7 +112,7 @@ class Cluster:
             spec["volumes"].append({"name": "tmp", "emptyDir": {}})
             container = spec["containers"][0]
             container["volumeMounts"].append({"name": "tmp", "mountPath": "/tmp"})
-            container["env"].append({"name": "OPENWORKER_PROCESS_STATE_ROOT", "value": "/tmp"})
+            container["env"].append({"name": "STARSEA_PROCESS_STATE_ROOT", "value": "/tmp"})
         if self.node:
             spec["nodeSelector"] = {"kubernetes.io/hostname": self.node}
         # Only the provider creates objects with these names. Adopt a creation

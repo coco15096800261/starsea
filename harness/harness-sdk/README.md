@@ -1,4 +1,4 @@
-# OpenWorker Harness SDK for Rust
+# Starsea Harness SDK for Rust
 
 Embed an agent runtime in your Rust application, with model connections, tools,
 approvals and durable conversations. Use the same engine through a managed child
@@ -8,7 +8,7 @@ process when your product needs that process boundary.
 
 ## Add the SDK
 
-Use a pinned OpenWorker checkout and add the crate to your application's
+Use a pinned Starsea checkout and add the crate to your application's
 `Cargo.toml`. These instructions use source dependencies; npm publication does
 not publish a Rust crate. Use the checkout's [pinned Rust toolchain](../rust-toolchain.toml).
 

@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "openworker"
+name = "starsea"
 version = "0.3.4"
-description = "OpenWorker — an open-source AI coworker you govern. The headless runtime and CLI."
+description = "Starsea — an open-source AI coworker you govern. The headless runtime and CLI."
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.10"
@@ -42,7 +42,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://openworker.com"
-Source = "https://github.com/andrewyng/openworker"
+Source = "https://github.com/andrewyng/starsea"
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pytest-asyncio", "pytest-cov>=5", "httpx", "httpx2"]
@@ -60,7 +60,8 @@ openshell = ["grpcio>=1.60"]
 # One command on the path. The server, the connectors tool, the acceptor and the team
 # board stay runnable as modules (`python -m coworker.server.run`, …) for development.
 [project.scripts]
-openworker = "coworker.cli:main"
+starsea = "coworker.cli:main"
+starsea-server = "coworker.server.run:main"
 
 [tool.setuptools.packages.find]
 where = ["."]

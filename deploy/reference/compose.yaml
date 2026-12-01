@@ -4,8 +4,8 @@ services:
   postgres:
     image: postgres:16-alpine@sha256:cf78e76683b9ca8c5733cbbdce6c9262b45b6767934dd0a95e671f9a0fc20685
     environment:
-      POSTGRES_USER: openworker
-      POSTGRES_DB: openworker
+      POSTGRES_USER: starsea
+      POSTGRES_DB: starsea
       POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
     secrets: [postgres_password]
     ports: ["127.0.0.1:${PG_PORT}:5432"]
@@ -13,13 +13,13 @@ services:
     networks: [database]
     mem_limit: 512m
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U openworker -d openworker"]
+      test: [CMD-SHELL, "pg_isready -U starsea -d starsea"]
       interval: 2s
       timeout: 2s
       retries: 30
   objects:
     image: chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d
-    command: [mini, "-dir=/data", "-s3.config=/run/secrets/s3_config", "-bucket=openworker-artifacts", "-admin.ui=false", "-webdav=false", "-volume.max=4"]
+    command: [mini, "-dir=/data", "-s3.config=/run/secrets/s3_config", "-bucket=starsea-artifacts", "-admin.ui=false", "-webdav=false", "-volume.max=4"]
     secrets: [s3_config]
     ports: ["127.0.0.1:${S3_PORT}:8333"]
     volumes: ["objects:/data"]
@@ -35,7 +35,7 @@ services:
       GF_ANALYTICS_REPORTING_ENABLED: "false"
       GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
       GF_PLUGINS_PREINSTALL_DISABLED: "true"
-      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/openworker/dashboard.json
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /otel-lgtm/grafana/conf/provisioning/dashboards/starsea/dashboard.json
       ENABLE_OBI: "false"
       ENABLE_LOGS_GRAFANA: "true"
     entrypoint: ["/bin/sh", "/reference/observability-entrypoint.sh"]
@@ -44,10 +44,10 @@ services:
     volumes:
       - telemetry:/data
       - ./observability-entrypoint.sh:/reference/observability-entrypoint.sh:ro
-      - ./dashboards/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/openworker.yaml:ro
-      - ./dashboards/dashboard.json:/otel-lgtm/grafana/conf/provisioning/dashboards/openworker/dashboard.json:ro
-      - ${STATE_DIR}/operations-dashboard.json:/otel-lgtm/grafana/conf/provisioning/dashboards/openworker/operations-v1.json:ro
-      - ${STATE_DIR}/operations-alerts.json:/otel-lgtm/grafana/conf/provisioning/alerting/openworker.json:ro
+      - ./dashboards/provider.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/starsea.yaml:ro
+      - ./dashboards/dashboard.json:/otel-lgtm/grafana/conf/provisioning/dashboards/starsea/dashboard.json:ro
+      - ${STATE_DIR}/operations-dashboard.json:/otel-lgtm/grafana/conf/provisioning/dashboards/starsea/operations-v1.json:ro
+      - ${STATE_DIR}/operations-alerts.json:/otel-lgtm/grafana/conf/provisioning/alerting/starsea.json:ro
     networks: [telemetry]
     mem_limit: 2g
     stop_grace_period: 30s

@@ -11,22 +11,22 @@ jobs:
         include:
           - os: macos-15
             target: aarch64-apple-darwin
-            exe: openworker-harness
+            exe: starsea-harness
           - os: macos-15-intel
             target: x86_64-apple-darwin
-            exe: openworker-harness
+            exe: starsea-harness
           - os: windows-latest
             target: x86_64-pc-windows-msvc
-            exe: openworker-harness.exe
+            exe: starsea-harness.exe
           - os: windows-11-arm
             target: aarch64-pc-windows-msvc
-            exe: openworker-harness.exe
+            exe: starsea-harness.exe
           - os: ubuntu-22.04
             target: x86_64-unknown-linux-gnu
-            exe: openworker-harness
+            exe: starsea-harness
           - os: ubuntu-22.04-arm
             target: aarch64-unknown-linux-gnu
-            exe: openworker-harness
+            exe: starsea-harness
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -58,10 +58,10 @@ jobs:
           npm --prefix harness/typescript-sdk run build
           node --test harness/typescript-sdk/test/runtime-package.test.mjs
       - name: Native lifecycle/provider qualification
-        run: cargo test --manifest-path harness/Cargo.toml --locked --release -p openworker-sdk --features test-support --test desktop_api --test tool_free -- --test-threads=1
+        run: cargo test --manifest-path harness/Cargo.toml --locked --release -p starsea-sdk --features test-support --test desktop_api --test tool_free -- --test-threads=1
       # Build after qualification so test-support cannot affect the shipped host.
       - name: Build native host
-        run: cargo build --manifest-path harness/Cargo.toml --locked --release -p openworker-sdk --bin openworker-harness --features security-adapters,compliance-export,recording-postgres,evaluation-export
+        run: cargo build --manifest-path harness/Cargo.toml --locked --release -p starsea-sdk --bin starsea-harness --features security-adapters,compliance-export,recording-postgres,evaluation-export
       - name: Locate native host
         env:
           OW_RELEASE_EXE: ${{ matrix.exe }}

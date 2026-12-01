@@ -120,7 +120,7 @@ def test_endpoints_round_trip(tmp_path, monkeypatch):
         def capabilities(self, model):
             return ModelCapabilities()
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     mgr = SessionManager(workspace=tmp_path, provider=P())
     client = TestClient(create_app(mgr))
 

@@ -72,8 +72,8 @@ def test_secrets_in_the_servers_environment_are_not_passed_on():
             "GITHUB_TOKEN": "x",
             "AWS_SECRET_ACCESS_KEY": "x",
             "AWS_SESSION_TOKEN": "x",
-            "COWORKER_API_TOKEN": "x",
-            "OPENWORKER_HEADLESS": "1",
+            "STARSEA_API_TOKEN": "x",
+            "STARSEA_HEADLESS": "1",
             "SSH_AUTH_SOCK": "/tmp/agent",
             "DB_PASSWORD": "x",
         }
@@ -214,7 +214,7 @@ def test_an_explicit_seatbelt_setting_refuses_when_it_cannot_be_used(monkeypatch
     def broken() -> None:
         raise seatbelt.SeatbeltUnavailable("The Seatbelt sandbox exists only on macOS.")
 
-    monkeypatch.delenv("OPENWORKER_SANDBOX_PROVIDER", raising=False)
+    monkeypatch.delenv("STARSEA_SANDBOX_PROVIDER", raising=False)
     monkeypatch.setattr(seatbelt, "preflight", broken)
     with pytest.raises(seatbelt.SeatbeltUnavailable, match="no session will start"):
         select("seatbelt")
@@ -274,9 +274,9 @@ def test_files_outside_the_sessions_folders_cannot_be_read_or_written(sandbox):
     assert run(f"echo no > {private}/new.txt")["exit_code"] != 0
     home = Path.home()
     assert "not permitted" in run(f"ls {home} 2>&1")["output"]
-    assert run(f"echo no > {home}/openworker-seatbelt-test.txt")["exit_code"] != 0
-    assert not (home / "openworker-seatbelt-test.txt").exists()
-    assert run("touch /usr/local/bin/openworker-seatbelt-test")["exit_code"] != 0
+    assert run(f"echo no > {home}/starsea-seatbelt-test.txt")["exit_code"] != 0
+    assert not (home / "starsea-seatbelt-test.txt").exists()
+    assert run("touch /usr/local/bin/starsea-seatbelt-test")["exit_code"] != 0
 
 
 @live
@@ -284,7 +284,7 @@ def test_the_servers_secrets_do_not_reach_a_command(sandbox):
     ws, *_ = sandbox
     out = ws.executor.run("env")["output"]
     assert "not-a-real-key" not in out and "ANTHROPIC_API_KEY" not in out
-    assert "COWORKER_" not in out
+    assert "STARSEA_" not in out
 
 
 @live

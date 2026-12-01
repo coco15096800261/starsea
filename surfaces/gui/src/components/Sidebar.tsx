@@ -4,17 +4,14 @@ import {
   announceCloudChanged,
   AUTOMATIONS_CHANGED,
   CLOUD_CHANGED,
-  cloudLogin,
   cloudLogout,
   getAutomations,
   getCloudStatus,
   getPersonas,
   getSettings,
-  INBOX_UNLOCK,
   isCloudMode,
   PERSONAS_CHANGED,
   setNavLayout,
-  waitForCloudSignIn,
   type Automation,
   type CloudStatus,
   type Persona,
@@ -163,15 +160,13 @@ interface Props {
   // Scheduled-band row click: open the Automations surface ON that automation (UX-023).
   onOpenAutomation: (id: string) => void;
   onOpenIntegrations: () => void;
-  onOpenAudit: () => void;
-  onOpenInbox: () => void;
+  onOpenLog: () => void;
+  onOpenUsage: () => void;
   // Remote homes (UX-045): at least one machine is enrolled — unlocks the
   // Machine grouping entry. Row badges key off each session's own tag.
   hasMachines?: boolean;
   scheduledActive: boolean;
   integrationsActive: boolean;
-  auditActive: boolean;
-  inboxActive: boolean;
   // Collapse controls (⌘B / hover-peek). `onCollapse` docks/undocks; `onPeekLeave` hides the
   // floating peek when the pointer leaves the panel.
   collapsed?: boolean;
@@ -209,26 +204,15 @@ export function Sidebar(props: Props) {
   // The account row (§26): cloud sign-in status drives the avatar/name/dot; refreshed on
   // focus and whenever the menu opens (sign-in completes out-of-band in the browser).
   const [cloud, setCloud] = useState<CloudStatus | null>(null);
-  // Inbox chip sticky unlock (§26): absent until the product first parks an item (or a
-  // session first goes Unattended), then permanent. Per-device, like nav collapse.
-  const [inboxUnlocked, setInboxUnlocked] = useState(
-    () => localStorage.getItem("ocw:inbox-unlocked") === "1",
-  );
   const refreshCloud = () => getCloudStatus().then(setCloud).catch(() => {});
   useEffect(() => {
     refreshCloud();
     const onFocus = () => refreshCloud();
     window.addEventListener("focus", onFocus);
     window.addEventListener(CLOUD_CHANGED, onFocus);
-    const unlock = () => {
-      localStorage.setItem("ocw:inbox-unlocked", "1");
-      setInboxUnlocked(true);
-    };
-    window.addEventListener(INBOX_UNLOCK, unlock);
     return () => {
       window.removeEventListener("focus", onFocus);
       window.removeEventListener(CLOUD_CHANGED, onFocus);
-      window.removeEventListener(INBOX_UNLOCK, unlock);
     };
   }, []);
   // UX-023: automations feed the nav row's badge + the Scheduled band. The 15s poll
@@ -407,7 +391,7 @@ export function Sidebar(props: Props) {
   // Display identity for the account row: the cloud profile only carries the email, so the
   // row shows the capitalized local part ("rohit@…" → "Rohit"); the menu header shows it all.
   // On the hosted dashboard the identity comes from the Auth0 sign-in gate instead — the
-  // gateway account concept ("OpenWorker Cloud" sign-in) does not exist there.
+  // gateway account concept ("Starsea Cloud" sign-in) does not exist there.
   const hostedActor = isCloudMode() ? (cloudMe()?.actor ?? "") : "";
   const accountEmail = hostedActor || (cloud?.signed_in ? cloud.account : "");
   const accountName = accountEmail
@@ -431,15 +415,6 @@ export function Sidebar(props: Props) {
     else if (s.liveness === "sleeping" && liveByPersona.get(s.agent) !== "working")
       liveByPersona.set(s.agent, "sleeping");
   }
-
-  // First pending item ever observed → the inbox chip unlocks and stays (§26 sticky unlock).
-  useEffect(() => {
-    if (totalAttention > 0 && !inboxUnlocked) {
-      localStorage.setItem("ocw:inbox-unlocked", "1");
-      setInboxUnlocked(true);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [totalAttention]);
 
   // Body data is keyed to the BROWSED persona (only one body renders at a time). Pinned sessions are
   // EXCLUDED here: they live in the cross-persona Pinned band only, so they don't repeat inside the
@@ -1085,7 +1060,7 @@ export function Sidebar(props: Props) {
             <Icon name="sidebar" size={16} />
           </button>
         )}
-        <div className="brand-wordmark text-body">OpenWorker<span className="beta-tag">beta</span></div>
+        <div className="brand-wordmark text-body">Starsea<span className="beta-tag">beta</span></div>
       </div>
 
       {props.settingsRail ? (
@@ -1285,46 +1260,14 @@ export function Sidebar(props: Props) {
               >
                 {cloud?.signed_in || hostedActor ? (
                   /* Just the email — being signed in is implicit. On the hosted
-                     dashboard this is the Auth0 identity; the gateway sign-in
-                     below makes no sense there (no sidecar to open a browser). */
+                     dashboard this is the Auth0 identity. */
                   <div
                     className="px-3 py-1.5 mb-1 text-label text-faint truncate border-b border-line"
                     title={accountEmail}
                   >
                     {accountEmail}
                   </div>
-                ) : (
-                  <>
-                    <div className="px-3 py-1.5 text-label text-faint border-b border-line">
-                      {t("sidebar.not_signed_in")}
-                    </div>
-                    <button
-                      className="w-full flex items-center gap-2.5 px-3 py-1.5 mb-1 text-ui text-left text-accent hover:bg-paper"
-                      data-testid="account-sign-in"
-                      onClick={async () => {
-                        setAppMenuOpen(false);
-                        // Opens the system browser server-side; completion lands out-of-band,
-                        // so poll until it flips (refocusing the window also refetches).
-                        await cloudLogin().catch(() => {});
-                        waitForCloudSignIn((s) => {
-                          if (s) setCloud(s);
-                          // Other always-mounted consumers (Settings' telemetry card,
-                          // connector panes) refetch on this.
-                          if (s?.signed_in) announceCloudChanged();
-                        });
-                      }}
-                    >
-                      <Icon name="plug" size={15} className="shrink-0" /> {t("sidebar.sign_in")}
-                    </button>
-                  </>
-                )}
-                {appMenuItem(
-                  "inbox",
-                  t("nav.inbox"),
-                  props.onOpenInbox,
-                  props.inboxActive,
-                  <AttnBadge n={totalAttention} />,
-                )}
+                ) : null}
                 {appMenuItem("plug", t("nav.connectors"), props.onOpenIntegrations, props.integrationsActive)}
                 <div className="h-px bg-line my-1 mx-2" />
                 {appMenuItem(
@@ -1335,7 +1278,6 @@ export function Sidebar(props: Props) {
                   <span className="text-label text-faint">⌘ ,</span>,
                 )}
                 {/* No Automations here — the sidebar's top nav already carries it. */}
-                {appMenuItem("audit", t("nav.activity"), props.onOpenAudit, props.auditActive)}
                 {cloud?.signed_in && (
                   <>
                     <div className="h-px bg-line my-1 mx-2" />
@@ -1375,7 +1317,7 @@ export function Sidebar(props: Props) {
               {accountSignedIn ? accountName.slice(0, 1).toUpperCase() : "?"}
             </span>
             <span className={"truncate " + (accountSignedIn ? "" : "text-muted")}>
-              {accountSignedIn ? accountName : t("sidebar.not_signed_in_row")}
+              {accountSignedIn ? accountName : t("sidebar.local_only")}
             </span>
             {accountSignedIn && (
               <span
@@ -1385,31 +1327,35 @@ export function Sidebar(props: Props) {
               />
             )}
             <span className="flex-1" />
-            {inboxUnlocked && (
-              <span
-                className={
-                  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-meta shrink-0 cursor-pointer " +
-                  (totalAttention > 0
-                    ? "bg-accentSoft text-accent font-semibold"
-                    : "text-faint hover:text-ink")
-                }
-                data-testid="inbox-chip"
-                role="button"
-                aria-label={
-                  totalAttention > 0 ? t("sidebar.inbox_chip_pending", { n: totalAttention }) : t("nav.inbox")
-                }
-                title={totalAttention > 0 ? t("sidebar.inbox_chip_pending", { n: totalAttention }) : t("nav.inbox")}
-                onClick={(e) => {
-                  // The chip goes STRAIGHT to Inbox — the menu is the row's target, not the chip's.
-                  e.stopPropagation();
-                  setAppMenuOpen(false);
-                  props.onOpenInbox();
-                }}
-              >
-                <Icon name="inbox" size={13} />
-                {totalAttention > 0 ? totalAttention : null}
-              </span>
-            )}
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-meta shrink-0 cursor-pointer text-faint hover:text-ink"
+              data-testid="log-chip"
+              role="button"
+              aria-label={t("p3.usage.tab_log")}
+              title={t("p3.usage.tab_log")}
+              onClick={(e) => {
+                e.stopPropagation();
+                setAppMenuOpen(false);
+                props.onOpenLog();
+              }}
+            >
+              <Icon name="audit" size={14} />
+            </span>
+            <span
+              className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-meta shrink-0 cursor-pointer text-faint hover:text-ink"
+              data-testid="usage-chip"
+              role="button"
+              aria-label={t("p3.usage.tab_usage")}
+              title={t("p3.usage.tab_usage")}
+              onClick={(e) => {
+                // The chip opens Activity ▸ Usage directly — the menu is the row's target.
+                e.stopPropagation();
+                setAppMenuOpen(false);
+                props.onOpenUsage();
+              }}
+            >
+              <Icon name="usage" size={14} />
+            </span>
             <Icon
               name="chevronDown"
               size={14}

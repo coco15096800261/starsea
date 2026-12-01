@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Build the macOS `openworker` program: one folder with the program and its support files
-# (no Python needed on the Mac), packed as openworker-<version>-macos-<arch>.tar.gz.
+# Build the macOS `starsea` program: one folder with the program and its support files
+# (no Python needed on the Mac), packed as starsea-<version>-macos-<arch>.tar.gz.
 #
-#   1. PyInstaller with packaging/openworker-server.spec, OPENWORKER_BUNDLE=cli: the whole
+#   1. PyInstaller with packaging/starsea-server.spec, STARSEA_BUNDLE=cli: the whole
 #      command line as the entry point (the same freeze as the Linux program).
 #   2. With APPLE_SIGNING_IDENTITY set: sign every Mach-O file (hardened runtime), submit
 #      the folder to Apple's notary service, and check it the way Gatekeeper does. The
@@ -18,8 +18,8 @@
 # but does not notarize.
 #
 # Install on a Mac (packaging/install.sh does this):
-#   tar -xzf openworker-<version>-macos-<arch>.tar.gz -C ~/.local/share
-#   ln -sf ~/.local/share/openworker/openworker ~/.local/bin/openworker
+#   tar -xzf starsea-<version>-macos-<arch>.tar.gz -C ~/.local/share
+#   ln -sf ~/.local/share/starsea/starsea ~/.local/bin/starsea
 set -euo pipefail
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -28,8 +28,8 @@ OUT="$HERE/dist"
 VENV="$ROOT/.venv"
 VERSION="$(sed -n 's/^version = "\(.*\)"/\1/p' "$ROOT/pyproject.toml" | head -1)"
 ARCH="$(uname -m)"   # arm64 or x86_64
-NAME="openworker-$VERSION-macos-$ARCH"
-PROGRAM="$OUT/openworker"
+NAME="starsea-$VERSION-macos-$ARCH"
+PROGRAM="$OUT/starsea"
 
 [ "$(uname -s)" = "Darwin" ] || { echo "ERROR: this script builds on macOS only (Linux: build_linux.sh)" >&2; exit 1; }
 [ -x "$VENV/bin/pyinstaller" ] || { echo "ERROR: $VENV has no pyinstaller; see the VENV PREREQS in build_dmg.sh" >&2; exit 1; }
@@ -39,8 +39,8 @@ mkdir -p "$OUT"
 rm -rf "$PROGRAM" "$OUT/$NAME.tar.gz" "$OUT/$NAME.tar.gz.sha256" "$OUT/$NAME.zip"
 
 echo "==> [1/3] PyInstaller: $NAME"
-OPENWORKER_BUNDLE=cli "$VENV/bin/pyinstaller" --noconfirm --clean --log-level WARN \
-  --distpath "$OUT" --workpath "$HERE/build" "$HERE/openworker-server.spec"
+STARSEA_BUNDLE=cli "$VENV/bin/pyinstaller" --noconfirm --clean --log-level WARN \
+  --distpath "$OUT" --workpath "$HERE/build" "$HERE/starsea-server.spec"
 # Resolve every link into a real file first. With a framework Python (python.org, Homebrew,
 # the CI runner's) PyInstaller's _internal/Python is a link INTO Python.framework, and the
 # framework must then go: codesign and the notary service treat it as a bundle, which this
@@ -54,23 +54,23 @@ if [ -n "$(find "$PROGRAM" -type d -name "*.framework" | head -1)" ]; then
   echo "ERROR: a .framework is in the program folder; it cannot pass notarization" >&2
   exit 1
 fi
-chmod +x "$PROGRAM/openworker"
+chmod +x "$PROGRAM/starsea"
 # The program must start before anything is signed or submitted.
-"$PROGRAM/openworker" version
+"$PROGRAM/starsea" version
 
 if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
   echo "==> [2/3] signing"
   # Every Mach-O gets its own file signature with the hardened runtime; the entry point
   # also gets the entitlements (disable-library-validation: the bundled Python libraries
   # carry python.org's Team ID).
-  find "$PROGRAM" -type f ! -name "openworker" \
+  find "$PROGRAM" -type f ! -name "starsea" \
     ! -name "*.py" ! -name "*.pyc" ! -name "*.txt" ! -name "*.pem" ! -name "*.json" \
     -print0 | while IFS= read -r -d '' f; do
     file -b "$f" | grep -q "Mach-O" || continue
     codesign --force --sign "$APPLE_SIGNING_IDENTITY" --timestamp --options runtime "$f"
   done
   codesign --force --sign "$APPLE_SIGNING_IDENTITY" --timestamp --options runtime \
-    --entitlements "$ROOT/surfaces/gui/src-tauri/entitlements.plist" "$PROGRAM/openworker"
+    --entitlements "$ROOT/surfaces/gui/src-tauri/entitlements.plist" "$PROGRAM/starsea"
 
   if [ "${OCW_SKIP_NOTARIZE:-}" = "1" ]; then
     echo "    OCW_SKIP_NOTARIZE=1: signed, NOT notarized (do not distribute)"
@@ -98,7 +98,7 @@ if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
       # `notarytool submit --wait` exits non-zero when Apple does not accept. spctl cannot
       # assess a bare command-line program ("does not seem to be an app"), so the local
       # check is the signature itself.
-      codesign --verify --strict --deep -v "$PROGRAM/openworker"
+      codesign --verify --strict --deep -v "$PROGRAM/starsea"
       echo "    notarized and accepted"
     else
       echo "    WARNING: signed but NOT notarized. Provide NOTARYTOOL_API_KEY_PATH/_KEY_ID/_ISSUER_ID"
@@ -110,8 +110,8 @@ else
 fi
 
 echo "==> [3/3] packing"
-"$PROGRAM/openworker" version
-tar -C "$OUT" -czf "$OUT/$NAME.tar.gz" openworker
+"$PROGRAM/starsea" version
+tar -C "$OUT" -czf "$OUT/$NAME.tar.gz" starsea
 (cd "$OUT" && shasum -a 256 "$NAME.tar.gz" > "$NAME.tar.gz.sha256")
 ls -la "$OUT/$NAME.tar.gz"
 cat "$OUT/$NAME.tar.gz.sha256"

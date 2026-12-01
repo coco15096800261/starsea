@@ -70,13 +70,13 @@ def test_acquire_waits_for_a_dying_predecessor(tmp_path):
 def test_server_entrypoint_warns_unless_strict(tmp_path, monkeypatch, capsys):
     from coworker.server import run as server_run
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     held = statelock.acquire(tmp_path)
     try:
-        monkeypatch.delenv("COWORKER_STATE_LOCK", raising=False)
+        monkeypatch.delenv("STARSEA_STATE_LOCK", raising=False)
         server_run._warn_if_state_shared()  # coexisting desktop + hand-run server: warn only
         assert "warning: another engine" in capsys.readouterr().err
-        monkeypatch.setenv("COWORKER_STATE_LOCK", "strict")
+        monkeypatch.setenv("STARSEA_STATE_LOCK", "strict")
         with pytest.raises(SystemExit) as exc:
             server_run._warn_if_state_shared()
         assert exc.value.code == 3

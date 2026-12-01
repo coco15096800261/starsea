@@ -1,4 +1,4 @@
-# OpenWorker Service Helm chart
+# Starsea Service Helm chart
 
 Installs the authenticated API/TLS ingress, OpenShell provisioning controller,
 worker Deployment and a separate Kubernetes capacity controller. PostgreSQL and
@@ -16,7 +16,7 @@ qualification.
 - `image`: immutable service image digest, with its matching ToolRunner image in
   `config.openshell.image`. Both must be available to the target cluster.
 - `config`: non-secret server configuration (see local package). Use
-  `runner: /opt/openworker/openworker`, `bundle: /opt/openworker/bundle`,
+  `runner: /opt/starsea/starsea`, `bundle: /opt/starsea/bundle`,
   `database_env: OW_PG_URL`, `database_ca: /run/service/pg-ca.crt`,
   `api_token_file: /bootstrap/admin-token`, `state_root: /state`.
 - Existing Secrets referenced by `secrets.*` (names in `values.yaml`):

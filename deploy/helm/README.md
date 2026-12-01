@@ -1,4 +1,4 @@
-# OpenWorker + OpenShell: local Kubernetes reference
+# Starsea + OpenShell: local Kubernetes reference
 
 Two harness API pods, two worker pods, verified TLS, PostgreSQL and S3 artifacts,
 with real tools in a separately installed OpenShell gateway/sandbox. The model
@@ -6,7 +6,7 @@ is deterministic: this qualifies deployment and recovery, not AI quality.
 No AWS account, provider key, Python runtime in the application image, Docker
 socket mount, privileged harness pod or public endpoint.
 
-The reusable chart is `openworker/`. It does **not** install PostgreSQL, object
+The reusable chart is `starsea/`. It does **not** install PostgreSQL, object
 storage, OpenShell, a CNI, a certificate authority or an identity provider. It
 connects to those independently managed resources. `local.mjs` supplies isolated
 development backing fixtures; those fixtures are not a production database chart.
@@ -49,7 +49,7 @@ rolling Deployment alone does not migrate those identities or sandbox storage.
 From the repository root, a normal source-built image uses:
 
 ```sh
-docker build --target runtime -f deploy/containers/Dockerfile -t openworker-harness:local .
+docker build --target runtime -f deploy/containers/Dockerfile -t starsea-harness:local .
 ```
 
 The Dockerfile builds both native binaries with the locked Cargo dependencies;
@@ -60,12 +60,12 @@ Base images are pinned; apt package updates mean rebuilds are not byte-identical
 Production image signing, SBOMs and registry publishing are not automated here.
 
 For a local prebuilt-image workflow, place matching stripped Linux binaries
-in `.ow-helm/build/{openworker,openworker-server-reference}`:
+in `.ow-helm/build/{starsea,starsea-server-reference}`:
 
 ```sh
-docker build --target prebuilt -f deploy/containers/Dockerfile -t openworker-harness:local .
-docker build -f deploy/local/runner.Dockerfile -t openworker-runner:local .ow-helm/build
-node deploy/helm/load-images.mjs /path/to/kind YOUR_KIND_CLUSTER openworker-harness:local openworker-runner:local
+docker build --target prebuilt -f deploy/containers/Dockerfile -t starsea-harness:local .
+docker build -f deploy/local/runner.Dockerfile -t starsea-runner:local .ow-helm/build
+node deploy/helm/load-images.mjs /path/to/kind YOUR_KIND_CLUSTER starsea-harness:local starsea-runner:local
 ```
 
 Ensure the runner image contains
@@ -74,7 +74,7 @@ The loader imports the selected CPU platform and returns manifest-digest image
 references. It does not confuse Docker configuration IDs with manifest digests,
 push to a registry or prune images. Dependencies can be pulled normally by kind.
 
-For the source-built route, extract `/opt/openworker/openworker` from that image
+For the source-built route, extract `/opt/starsea/starsea` from that image
 into a new temporary runner build context, then build `../local/runner.Dockerfile`.
 Do not substitute an unrelated locally compiled binary. Publish/load both images
 and use their exact digests in configuration.
@@ -88,8 +88,8 @@ Create a non-secret input JSON outside Git (replace every placeholder):
   "kubeconfig": "/private/server.kubeconfig",
   "context": "kind-YOUR_KIND_CLUSTER",
   "helm": "/absolute/path/to/helm",
-  "image": "docker.io/library/openworker-harness@sha256:YOUR_MANIFEST_DIGEST",
-  "runnerImage": "docker.io/library/openworker-runner@sha256:YOUR_MANIFEST_DIGEST"
+  "image": "docker.io/library/starsea-harness@sha256:YOUR_MANIFEST_DIGEST",
+  "runnerImage": "docker.io/library/starsea-runner@sha256:YOUR_MANIFEST_DIGEST"
 }
 ```
 
@@ -181,7 +181,7 @@ All kubectl/Helm operations must include the explicit kubeconfig/context.
 To inspect the HTTPS API locally:
 
 ```sh
-kubectl --kubeconfig /private/server.kubeconfig -n ow-helm-eval port-forward service/ow-openworker 9443:443 --address 127.0.0.1
+kubectl --kubeconfig /private/server.kubeconfig -n ow-helm-eval port-forward service/ow-starsea 9443:443 --address 127.0.0.1
 # Another terminal; never put the bearer itself in arguments:
 NODE_EXTRA_CA_CERTS=.ow-helm/private/api.ca.crt OW_API_URLS=https://localhost:9443 OW_API_TOKEN_FILE=.ow-helm/private/admin node harness/server-reference/client.mjs --session SESSION_ID
 ```

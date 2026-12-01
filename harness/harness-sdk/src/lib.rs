@@ -123,7 +123,7 @@ impl std::error::Error for Error {}
 pub struct RuntimeConfig {
     pub state_dir: PathBuf,
     pub bundle: PathBuf,
-    /// Existing OpenWorker/partner executable supporting runner/supervisor commands.
+    /// Existing Starsea/partner executable supporting runner/supervisor commands.
     /// Embedded mode still needs this helper for out-of-process tool execution.
     pub runner: PathBuf,
     pub model: String,

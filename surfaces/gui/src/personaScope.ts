@@ -6,12 +6,12 @@ export function isProjectScoped(p?: { requires_folder?: boolean }): boolean {
   return p?.requires_folder === true;
 }
 
-// Persona naming: the product is "OpenWorker"; the personas are a "Coworker" family — Coworker
+// Persona naming: the product is "Starsea"; the personas are a "Coworker" family — Coworker
 // (general), Code Coworker, Ops Coworker. In lists/chrome we use the SHORT label (Coworker / Code /
 // Ops); the persona detail page uses the FULL family name. Backend names are left untouched (the
-// API + tests keep "OpenWorker" / "Ops Coworker"); this is purely the display layer.
+// API + tests keep "Starsea" / "Ops Coworker"); this is purely the display layer.
 
-/** The default coworker's id. Its backend name is "OpenWorker"; on screen it is "Coworker". */
+/** The default coworker's id. Its backend name is "Starsea"; on screen it is "Coworker". */
 export const DEFAULT_PERSONA_ID = "cowork";
 
 /** A coworker's name where coworkers are listed side by side (Settings ▸ Coworkers, Usage's

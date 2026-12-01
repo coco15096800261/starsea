@@ -1,7 +1,7 @@
 # Native tool integration example
 
 A small SDK-capable executable demonstrating how an application links its own
-Rust tool crates into an OpenWorker host. It is not a desktop application.
+Rust tool crates into an Starsea host. It is not a desktop application.
 
 ```sh
 cd harness

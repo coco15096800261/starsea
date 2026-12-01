@@ -1,9 +1,9 @@
-# Build your product. OpenWorker handles the agents.
+# Build your product. Starsea handles the agents.
 
 Build apps that put agents to work on complex tasks.
 
 Create an autonomous coding agent, a support agent that investigates and resolves
-issues, or a team that coordinates a workflow across your systems. OpenWorker
+issues, or a team that coordinates a workflow across your systems. Starsea
 Harness SDK handles model calls, tool execution, delegation and durable sessions
 so you can focus on your product experience.
 

@@ -24,7 +24,7 @@ lease and runtime failures also interrupt without waiting for the drain deadline
 Never retry an uncertain tool just because the old worker exited.
 
 ```sh
-openworker-server-reference --config /private/reference.json worker \
+starsea-server-reference --config /private/reference.json worker \
   --node worker-a --slots 2 \
   --drain-timeout-seconds 300 --shutdown-timeout-seconds 45
 ```
@@ -34,7 +34,7 @@ includes waiting for admission acknowledgement. An uncooperative native tool
 cannot be forcibly stopped safely in-process; the supervisor remains the final
 termination boundary. Durable recovery is still required for forced kills.
 
-Trusted Rust server hosts use `openworker_store_postgres::worker::Drain` and the
+Trusted Rust server hosts use `starsea_store_postgres::worker::Drain` and the
 additive `Worker::run_with_drain(drain, abort_token, timeout)`. The one-shot handle
 has `request`, `is_requested`, `acknowledged` and `is_acknowledged`. Race the
 acknowledgement against the worker result: a failure may exit without acknowledging.
@@ -42,7 +42,7 @@ Existing `Worker::run(shutdown_token)` retains immediate-stop semantics. No remo
 drain route or high-level Harness SDK protocol change is introduced.
 
 Telemetry: advertised new-work capacity becomes zero on request; occupied slots
-stay visible and `openworker.worker.draining=1` marks acknowledgement. Heartbeats
+stay visible and `starsea.worker.draining=1` marks acknowledgement. Heartbeats
 continue until exit (5s reporting interval). A planned loss of capacity can still
 legitimately alert if no replacement exists.
 
@@ -91,7 +91,7 @@ replacement, remote tools, SSE and artifacts.
 
 ```sh
 # harness/; OW_PG_TEST_URL must identify an isolated local test database.
-cargo test --locked -p openworker-store-postgres --features test-support \
+cargo test --locked -p starsea-store-postgres --features test-support \
   --test worker_recovery draining:: -- --include-ignored --test-threads=1
 ```
 

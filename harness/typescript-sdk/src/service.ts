@@ -160,7 +160,7 @@ export class ServiceError extends Error {
     public idempotencyKey?: string,
     public operationId?: string,
   ) {
-    super(`OpenWorker service: ${code}`);
+    super(`Starsea service: ${code}`);
   }
 }
 const segment = (s: string) => {

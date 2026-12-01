@@ -1,6 +1,6 @@
 # Connect a model
 
-Use your choice of provider, account or compatible model server in OpenWorker.
+Use your choice of provider, account or compatible model server in Starsea.
 
 Open **Settings → Models & Keys**. Providers are grouped into models running on your hardware, supported account subscriptions and API-key providers. Use **Search providers…** or expand the remaining providers to find yours.
 
@@ -19,7 +19,7 @@ Open **Settings → Models & Keys**. Providers are grouped into models running o
 3. Use the test/connect action in the form and resolve any error before continuing.
 4. Select the models you want available in conversations.
 
-The provider supplies and bills model access. Connecting a key is separate from signing into an OpenWorker account. A connected provider is not a guarantee that every model it offers supports tools, images or PDFs.
+The provider supplies and bills model access. Connecting a key is separate from signing into an Starsea account. A connected provider is not a guarantee that every model it offers supports tools, images or PDFs.
 
 ## Use a supported account connection
 

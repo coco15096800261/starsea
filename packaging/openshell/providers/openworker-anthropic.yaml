@@ -1,20 +1,20 @@
-# OpenShell provider profile: OpenWorker calling Anthropic models.
+# OpenShell provider profile: Starsea calling Anthropic models.
 #
-#   openshell profile import -f packaging/openshell/providers/openworker-anthropic.yaml
-#   ANTHROPIC_API_KEY=... openshell provider create --name openworker-anthropic \
-#       --type openworker-anthropic --from-existing
+#   openshell profile import -f packaging/openshell/providers/starsea-anthropic.yaml
+#   ANTHROPIC_API_KEY=... openshell provider create --name starsea-anthropic \
+#       --type starsea-anthropic --from-existing
 #
-# Client binary:     OpenWorker's own Python, as installed in
-#                    ghcr.io/andrewyng/openworker (packaging/openshell/Dockerfile).
-#                    Commands OpenWorker starts count as OpenWorker too.
+# Client binary:     Starsea's own Python, as installed in
+#                    ghcr.io/andrewyng/starsea (packaging/openshell/Dockerfile).
+#                    Commands Starsea starts count as Starsea too.
 # Credential scope:  ANTHROPIC_API_KEY, sent in the x-api-key header to
 #                    api.anthropic.com and nowhere else. Inside the sandbox the variable
 #                    holds a placeholder.
 # Endpoint access:   api.anthropic.com, read-write, L7 enforced.
 
-id: openworker-anthropic
-display_name: OpenWorker (Anthropic)
-description: OpenWorker CLI with Anthropic models
+id: starsea-anthropic
+display_name: Starsea (Anthropic)
+description: Starsea CLI with Anthropic models
 category: agent
 inference_capable: true
 credentials:
@@ -32,4 +32,4 @@ endpoints:
     protocol: rest
     access: read-write
     enforcement: enforce
-binaries: [/usr/local/lib/openworker/venv/bin/python]
+binaries: [/usr/local/lib/starsea/venv/bin/python]

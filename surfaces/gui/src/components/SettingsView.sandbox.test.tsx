@@ -460,7 +460,7 @@ describe("Settings ▸ Sandbox", () => {
         { name: "windows", usable: false, why: "the one-time setup has not run on this PC" },
         { name: "openshell", usable: false, why: "OpenShell is not available on Windows yet." },
       ],
-      windows_setup: { state: "not_set_up", set_up_at: "", problem: "not run", can_elevate: true, command: "openworker machine sandbox setup" },
+      windows_setup: { state: "not_set_up", set_up_at: "", problem: "not run", can_elevate: true, command: "starsea machine sandbox setup" },
       network_profile: "open",
     };
     render(<SettingsView initialTab="sandbox" />);
@@ -505,13 +505,13 @@ describe("Settings ▸ Sandbox", () => {
         { name: "windows", usable: false, why: "the one-time setup has not run on this PC" },
         { name: "openshell", usable: false, why: "OpenShell is not available on Windows yet." },
       ],
-      windows_setup: { state: "not_set_up", set_up_at: "", problem: "not run", can_elevate: false, command: "openworker machine sandbox setup" },
+      windows_setup: { state: "not_set_up", set_up_at: "", problem: "not run", can_elevate: false, command: "starsea machine sandbox setup" },
     };
     render(<SettingsView initialTab="sandbox" />);
     await screen.findByTestId("sandbox-section");
     fireEvent.click(masterSwitch());
     expect((screen.getByTestId("sandbox-provider-windows") as HTMLInputElement).disabled).toBe(true);
-    expect(screen.getByTestId("sandbox-provider-windows-why").textContent).toContain("openworker machine sandbox setup");
+    expect(screen.getByTestId("sandbox-provider-windows-why").textContent).toContain("starsea machine sandbox setup");
     expect(screen.queryByTestId("sandbox-setup-windows")).toBeNull();
     // an administrator, but "Not now"
     snapshot = { ...snapshot, windows_setup: { ...snapshot.windows_setup, can_elevate: true } };

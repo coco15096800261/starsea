@@ -126,7 +126,7 @@ def _windows_setup_info() -> Optional[dict[str, Any]]:
 
 
 def readiness() -> dict[str, Any]:
-    """The checklist Settings ▸ Sandbox shows for OpenShell: the same rows as `openworker
+    """The checklist Settings ▸ Sandbox shows for OpenShell: the same rows as `starsea
     machine sandbox status`, with keys and whether the app may fix each one itself
     (OPE-207). Costs a few CLI calls; the page asks for it separately from `snapshot`."""
     from . import setup_cmd

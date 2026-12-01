@@ -49,11 +49,11 @@ CALLBACK_PATH = "/auth/callback"
 # the container's own loopback never sees that traffic, so the redirect lands on a
 # closed port and the sign-in can never finish. Overridable for exactly that case;
 # the redirect below is unaffected, since it describes where the BROWSER goes.
-CALLBACK_HOST_ENV = "COWORKER_OAUTH_CALLBACK_HOST"
+CALLBACK_HOST_ENV = "STARSEA_OAUTH_CALLBACK_HOST"
 # Registered redirect for CLIENT_ID, verbatim — host and port are not ours to choose.
 REDIRECT_URI = f"http://localhost:{CALLBACK_PORT}{CALLBACK_PATH}"
 SCOPE = "openid profile email offline_access"
-ORIGINATOR = "openworker"
+ORIGINATOR = "starsea"
 CODEX_BASE_URL = "https://chatgpt.com/backend-api/codex"
 PROFILE = "provider:openai-codex"
 FLOW_TIMEOUT_SECONDS = 300
@@ -266,7 +266,7 @@ class CodexTokenStore:
         exclusive = getattr(self._secrets, "exclusive", None)
         if exclusive is None:  # a store without the lock (tests' stand-ins)
             return self._refresh_locked(seen)
-        # One renewal at a time, across processes: the app and each `openworker run`
+        # One renewal at a time, across processes: the app and each `starsea run`
         # share this store, and a second renewal with the refresh token the first one
         # replaced would sign the user out.
         with exclusive():
@@ -317,7 +317,7 @@ class CodexTokenStore:
 last_authorize_url: Optional[str] = None
 _active_server: Optional[asyncio.AbstractServer] = None
 
-_PAGE = """<!doctype html><meta charset="utf-8"><title>OpenWorker</title>
+_PAGE = """<!doctype html><meta charset="utf-8"><title>Starsea</title>
 <body style="font-family: system-ui; margin: 4rem auto; max-width: 28rem; text-align: center;">
 <h2>{title}</h2><p>{body}</p></body>"""
 
@@ -360,7 +360,7 @@ async def _start_callback_server(
                     _http_response(
                         "400 Bad Request",
                         "Sign-in failed",
-                        "The service reported an error. Return to OpenWorker and try again.",
+                        "The service reported an error. Return to Starsea and try again.",
                     )
                 )
                 if not future.done():
@@ -375,7 +375,7 @@ async def _start_callback_server(
                     _http_response(
                         "400 Bad Request",
                         "Nothing waiting for this sign-in",
-                        "The sign-in may have timed out. Return to OpenWorker and start it again.",
+                        "The sign-in may have timed out. Return to Starsea and start it again.",
                     )
                 )
                 return
@@ -383,7 +383,7 @@ async def _start_callback_server(
                 _http_response(
                     "200 OK",
                     "Signed in",
-                    "You can close this tab and return to OpenWorker.",
+                    "You can close this tab and return to Starsea.",
                 )
             )
             if not future.done():

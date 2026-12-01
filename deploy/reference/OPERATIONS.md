@@ -46,7 +46,7 @@ processes to load the new binary/config in an approved maintenance window. None
 of this requires changing an agent's model, permissions or sandbox.
 
 Grafana: the existing localhost Grafana port, `admin`, password in the private
-state directory. Choose **OpenWorker · DEPLOYMENT · Operations**. The older
+state directory. Choose **Starsea · DEPLOYMENT · Operations**. The older
 Harness operations dashboard remains available and aggregates all deployments;
 the new operational dashboard and all its alerts are deployment-scoped.
 
@@ -113,7 +113,7 @@ operational-metrics settings. Keep the collector endpoint HTTPS, allow it in
 the existing egress policy, and do not mount model credentials into APIs or
 observability. No dependency on, or change to, the OpenShell chart is introduced.
 With customer Prometheus, retain `target_info` with `job`, `instance` and
-`openworker_deployment` resource labels (or deliberately adapt the queries).
+`starsea_deployment` resource labels (or deliberately adapt the queries).
 
 Start with a small slot limit; each active slot owns a runtime and DB connection,
 and each instrumented API adds one sampler connection. Parked approvals release
@@ -135,7 +135,7 @@ model calls, starts no sandbox, and must never execute tools.
 
 ```sh
 cargo build --locked --manifest-path harness/Cargo.toml \
-  -p openworker-server-reference --example operations_probe
+  -p starsea-server-reference --example operations_probe
 # Supply OW_PG_TEST_URL securely in the environment; loopback URL required.
 node deploy/reference/qualify-operations.mjs .ow-stack
 ```

@@ -206,13 +206,13 @@ class Daemon:
 
     def _env_set(self, params: dict[str, Any]) -> dict[str, Any]:
         """Variables for the shells started from now on (a provider that could not pass an
-        environment at start, or learned a path only after connecting). `OPENWORKER_PATH_PREPEND`
+        environment at start, or learned a path only after connecting). `STARSEA_PATH_PREPEND`
         goes first on PATH, as at start."""
         variables = params.get("vars")
         if not isinstance(variables, dict):
             raise ValueError("'vars' must be an object")
         for name, value in variables.items():
-            if name == "OPENWORKER_PATH_PREPEND":
+            if name == "STARSEA_PATH_PREPEND":
                 os.environ["PATH"] = str(value) + os.pathsep + os.environ.get("PATH", "")
             else:
                 os.environ[str(name)] = str(value)
@@ -342,7 +342,7 @@ class Daemon:
         if method == "proc.run":
             return self._proc_run(params)
         if method == "tool.call":
-            # One of OpenWorker's own workspace tools, run here with the same code the
+            # One of Starsea's own workspace tools, run here with the same code the
             # in-process tool runs. The value goes back as it is (a dict, a list, a string).
             value = toolcalls.call(
                 str(params.get("name") or ""),
@@ -516,7 +516,7 @@ class Daemon:
 
     def serve_forever(self) -> None:
         accept = self._listen()
-        print(f"openworker tool runner {RUNNER_VERSION} ready on {self.socket_path} (instance {self.instance_id})", file=sys.stderr, flush=True)
+        print(f"starsea tool runner {RUNNER_VERSION} ready on {self.socket_path} (instance {self.instance_id})", file=sys.stderr, flush=True)
         try:
             while not self._stop.is_set():
                 try:

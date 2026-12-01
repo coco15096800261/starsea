@@ -37,12 +37,12 @@ CALLBACK_PATH = "/mcp/oauth/callback"
 # How long the connect waits for the user to finish the browser sign-in.
 FLOW_TIMEOUT_SECONDS = 300
 
-CLIENT_NAME = "OpenWorker"
+CLIENT_NAME = "Starsea"
 
 
 def redirect_base() -> str:
     """The sidecar's own loopback origin — the DCR-registered redirect must match it."""
-    port = os.environ.get("COWORKER_PORT") or "8765"
+    port = os.environ.get("STARSEA_PORT") or "8765"
     return f"http://127.0.0.1:{port}"
 
 

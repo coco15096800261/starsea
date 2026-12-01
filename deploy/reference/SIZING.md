@@ -29,7 +29,7 @@ Do not run other fault tests against the same database during a measurement.
 ```sh
 # From harness/; supply OW_PG_TEST_URL for the isolated database.
 OW_RUN_LOAD=1 OW_CONCURRENCY_REPORT_DIR=/absolute/private/reports \
-  cargo test --release --locked -p openworker-store-postgres \
+  cargo test --release --locked -p starsea-store-postgres \
   --features test-support --test worker_recovery load::bounded_load_matrix \
   -- --include-ignored --test-threads=1 --nocapture
 ```

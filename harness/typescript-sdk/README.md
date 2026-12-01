@@ -1,8 +1,8 @@
-# OpenWorker Harness SDK for TypeScript
+# Starsea Harness SDK for TypeScript
 
 Build a desktop app, web app or Node.js utility with an agent that can use your
 tools and keep its conversation across restarts. Your app owns the interface;
-OpenWorker manages the agent loop.
+Starsea manages the agent loop.
 
 [SDK overview](../README.md) · [Desktop guide](../../docs/harness/guides/desktop.md) · [Web guide](../../docs/harness/guides/server.md) · [API declarations](src/index.ts)
 

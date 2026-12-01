@@ -1,4 +1,4 @@
-# OpenWorker Service on a local machine
+# Starsea Service on a local machine
 
 Run the API, controller, worker and PostgreSQL in Docker Compose. `owcluster` connects
 through HTTPS and submits agents to an existing NVIDIA OpenShell gateway.
@@ -39,7 +39,7 @@ Docker socket. A short-lived root installer populates dedicated credential volum
   for a host-native CLI.
 - A working OpenShell gateway with client mTLS credentials, reachable **from the
   containers**, plus a pinned runner image available to its Kubernetes nodes.
-- A matching Linux `openworker` runner binary. It must match the executable in the
+- A matching Linux `starsea` runner binary. It must match the executable in the
   runner image and the installed tool bundle; an arbitrary image is insufficient.
   See [OpenShell setup](../../harness/server-reference/README.md).
 
@@ -54,8 +54,8 @@ expose an unauthenticated gateway or disable TLS verification to make it connect
 From the repository root:
 
 ```sh
-cargo build --manifest-path harness/Cargo.toml --locked --release -p openworker-service-cli
-docker build --target runtime -f deploy/service/Dockerfile -t openworker-service:local .
+cargo build --manifest-path harness/Cargo.toml --locked --release -p starsea-service-cli
+docker build --target runtime -f deploy/service/Dockerfile -t starsea-service:local .
 ```
 
 The host CLI is `harness/target/release/owcluster`. The image includes Linux `owcluster`, the
@@ -64,7 +64,7 @@ pinned; system package downloads still use the distribution repository. Build on
 the intended architecture. This milestone was qualified on ARM64, not x86-64.
 
 For development with already-built **Linux** binaries, put `owcluster`,
-`openworker-server-reference` and `openworker` in `.ow-service-build/out/` and use
+`starsea-server-reference` and `starsea` in `.ow-service-build/out/` and use
 `--target prebuilt`. Include `ows` as a symlink to `owcluster` when supporting
 existing automation. Never copy host macOS binaries into that directory.
 The Docker build context excludes generated state and credentials.
@@ -84,7 +84,7 @@ local private state and a worker-only volume. This installer does not yet config
 custom provider endpoints or hot credential rotation.
 
 ```sh
-node deploy/service/stack.mjs init .ow-service /absolute/connection.json openworker-service:local
+node deploy/service/stack.mjs init .ow-service /absolute/connection.json starsea-service:local
 node deploy/service/stack.mjs up .ow-service
 harness/target/release/owcluster --config .ow-service/cli.json whoami
 ```

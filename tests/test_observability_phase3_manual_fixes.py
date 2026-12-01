@@ -90,7 +90,7 @@ def test_the_default_coworkers_page_and_history_answer(tmp_path, monkeypatch):
         def capabilities(self, model):
             return ModelCapabilities()
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path, provider=_Scripted())
     client = TestClient(create_app(manager))
     manager.session_store.save(SessionRecord(session_id="s1", workspace=str(tmp_path), model="sample",
@@ -164,7 +164,7 @@ def test_stopping_the_app_drops_queued_scope_checks_and_stops_the_start_up_check
 
     from coworker.server import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path)
     gate, ran = _threading.Event(), []
 

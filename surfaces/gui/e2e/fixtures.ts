@@ -46,7 +46,7 @@ const SETTINGS = {
   experimental_connectors: false,
   surfaces: { cowork: true, chat: false, code: true },
   nav_layout: "grouped",
-  scratch_base: "~/OpenWorker",
+  scratch_base: "~/Starsea",
   secrets_path: "/Users/test/.config/coworker/secrets.json",
   sessions_peek: 5,
   // #611: live reasoning is collapsed to a quiet "Thinking…" line while a turn runs.
@@ -77,7 +77,7 @@ const SETTINGS = {
 const PERSONAS = {
   internal: true,
   personas: [
-    { id: "cowork", name: "OpenWorker", icon: "cowork", tagline: "Produce a deliverable — research, analysis, scripts", requires_folder: false, builtin: true, tools: ["files", "search"], enabled: true, surfaced: true, default: true, ships: true, group: "general" },
+    { id: "cowork", name: "Starsea", icon: "cowork", tagline: "Produce a deliverable — research, analysis, scripts", requires_folder: false, builtin: true, tools: ["files", "search"], enabled: true, surfaced: true, default: true, ships: true, group: "general" },
     { id: "code", name: "Code", icon: "code", tagline: "Work in a codebase — files, git, shell", requires_folder: true, builtin: true, tools: ["code_files", "git"], enabled: false, surfaced: false, default: false, ships: true, group: "general" },
     // Carries a `models:` list (spec §4): the picker shows only these two; the Ollama one
     // is not runnable on the mocked machine (its /v1/settings list lacks it).
@@ -93,7 +93,7 @@ const PERSONAS = {
 const PINNED_SESSION = {
   session_id: "pinned-cowork-1",
   title: "Draft the launch note",
-  workspace: "/Users/test/OpenWorker/launch-note",
+  workspace: "/Users/test/Starsea/launch-note",
   agent: "cowork",
   model: "anthropic:claude-opus-4-8",
   mode: "interactive",
@@ -130,7 +130,7 @@ const EXTRA_SESSIONS = Array.from({ length: 7 }, (_, i) => ({
 const OPS_SESSION = {
   session_id: "ops-1",
   title: "Ops triage",
-  workspace: "/Users/test/OpenWorker/ops-triage",
+  workspace: "/Users/test/Starsea/ops-triage",
   agent: "ops",
   model: "anthropic:claude-opus-4-8",
   mode: "interactive",
@@ -266,7 +266,7 @@ const GALLERY_PERSONAS = [
     description: "A sales-focused coworker.",
     family: "knowledge",
     workspace: "deliverable",
-    publisher: "OpenWorker",
+    publisher: "Starsea",
     recommended_connectors: ["hubspot", "gmail"],
     risk_summary: "Declarative manifest; no executable code.",
     featured: true,
@@ -280,7 +280,7 @@ const GALLERY_PERSONAS = [
     description: "A recruiting coworker.",
     family: "knowledge",
     workspace: "deliverable",
-    publisher: "OpenWorker",
+    publisher: "Starsea",
     recommended_connectors: ["gmail"],
     risk_summary: "Declarative manifest; no executable code.",
     featured: false,
@@ -291,7 +291,7 @@ const GALLERY_PERSONAS = [
 // `default_connections` as arrays, so these must be present (not the catch-all {}).
 const PERSONA_DETAIL = {
   id: "cowork",
-  name: "OpenWorker",
+  name: "Starsea",
   icon: "cowork",
   tagline: "Produce a deliverable — research, analysis, scripts",
   description: "",
@@ -371,7 +371,7 @@ const AUTOMATION_RUNS = [
   },
 ];
 
-const PRIMARY_ROOT = { path: "/Users/test/OpenWorker/launch-note", writable: true, label: "scratch", primary: true, exists: true };
+const PRIMARY_ROOT = { path: "/Users/test/Starsea/launch-note", writable: true, label: "scratch", primary: true, exists: true };
 const baseName = (p: string) => p.split("/").filter(Boolean).pop() || p;
 
 const PROVIDERS = [
@@ -592,7 +592,7 @@ export async function mockApi(page: import("@playwright/test").Page) {
   const enrollment = { armed: false, join_url: "", expires_at: 0 };
   const projectNames: Record<string, { name: string; key: string }[]> = {
     memory: [
-      { name: "openworker", key: "/k/openworker" },
+      { name: "starsea", key: "/k/starsea" },
       { name: "personal-ops", key: "/k/ops" },
     ],
     board: [{ name: "aicreator-ops", key: "/k/aico" }],
@@ -673,7 +673,7 @@ export async function mockApi(page: import("@playwright/test").Page) {
   };
   const boardPayload = () =>
     boardItems.length
-      ? { space: "/Users/test/OpenWorker/launch-note", name: "launch-note", items: boardItems }
+      ? { space: "/Users/test/Starsea/launch-note", name: "launch-note", items: boardItems }
       : { space: null, name: "", items: [] };
 
   // Fresh cloud sign-in state per test (module state outlives a page).
@@ -1041,7 +1041,7 @@ export async function mockApi(page: import("@playwright/test").Page) {
           if (!lead) {
             lead = {
               session_id: sid,
-              workspace: "/Users/test/OpenWorker/launch-note",
+              workspace: "/Users/test/Starsea/launch-note",
               agent: "cowork",
               model: "m",
               mode: "interactive",
@@ -1068,7 +1068,7 @@ export async function mockApi(page: import("@playwright/test").Page) {
             sessions.push({
               session_id: `sess-${actor}`,
               title: actor,
-              workspace: "/Users/test/OpenWorker/launch-note",
+              workspace: "/Users/test/Starsea/launch-note",
               agent: persona,
               model: "m",
               mode: "interactive",
@@ -1462,7 +1462,7 @@ export async function mockApi(page: import("@playwright/test").Page) {
         artifacts: [
           {
             path: "reports/security-review.html",
-            abs_path: "/Users/test/OpenWorker/launch-note/reports/security-review.html",
+            abs_path: "/Users/test/Starsea/launch-note/reports/security-review.html",
             name: "security-review.html",
             kind: "html",
             size: 2048,
@@ -2632,7 +2632,7 @@ export async function seedMachines(
       : json(route, { ok: false, error: "no such folder on this machine" });
   });
   await page.route(/\/v1\/machines\/[^/]+\/p\/v1\/workspaces\/temp$/, (route) =>
-    json(route, { ok: true, path: "/home/ow/OpenWorker/tmp-e2e", git: true }),
+    json(route, { ok: true, path: "/home/ow/Starsea/tmp-e2e", git: true }),
   );
   // Machine-scoped settings (the proxied /v1/settings the runs-on picker loads).
   await page.route(/\/v1\/machines\/[^/]+\/p\/v1\/settings$/, (route) =>

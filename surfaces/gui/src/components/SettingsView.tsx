@@ -76,6 +76,7 @@ import { ModelsTab } from "./ManageTabs";
 import { ConnectorsSection } from "./connectors/ConnectorsSection";
 import { MachineModelsPanel } from "./MachineModelsPanel";
 import { MachinesSection } from "./MachinesSection";
+import { MySyncSection } from "./MySyncSection";
 import { RemoteConnectorsPanel } from "./RemoteConnectorsPanel";
 import { MemorySection } from "./MemorySection";
 import { SandboxSection } from "./SandboxSection";
@@ -95,6 +96,7 @@ import { showPersonas } from "../flags";
 export type SetTab =
   | "appearance"
   | "account"
+  | "sync"
   | "models"
   | "context"
   | "skills"
@@ -257,6 +259,7 @@ const SET_GROUPS: { name: string; nameKey?: string; scope: "app" | "machine" | "
       { key: "appearance", label: "General", labelKey: "settings.tab.general", icon: "sliders" },
       { key: "voice", label: "Voice input", labelKey: "settings.tab.voice", icon: "mic" },
       { key: "account", label: "Account", labelKey: "settingsx.tab.account", icon: "user" },
+      { key: "sync", label: "Sync", labelKey: "settings.tab.sync", icon: "refresh" },
       { key: "slack", label: "Slack", labelKey: "settingsx.tab.slack", icon: "plug" },
       { key: "github", label: "GitHub", labelKey: "settingsx.tab.github", icon: "plug" },
     ],
@@ -435,7 +438,7 @@ export function SettingsView({
                       </option>
                     ))}
                   {machines.some((m) => m.origin === "cloud") && (
-                    <optgroup label={t("settingsx.openworker_cloud")}>
+                    <optgroup label={t("settingsx.starsea_cloud")}>
                       {machines
                         .filter((m) => m.origin === "cloud")
                         .map((m) => (
@@ -479,6 +482,8 @@ export function SettingsView({
             <AppearanceSection />
           ) : tab === "account" ? (
             <AccountSection />
+          ) : tab === "sync" ? (
+            <MySyncSection />
           ) : tab === "models" ? (
             scoped ? (
               <MachineModelsPanel machine={scoped} />
@@ -847,7 +852,7 @@ function PersonasSection({
 // Two deployments, two meanings of "account". On the hosted dashboard the page
 // is the signed-in identity: who you are, the organization this browser acts
 // in, and the way out (moved here from the Machines page's inline bar). On
-// desktop and self-hosted browsers it is the optional OpenWorker Cloud
+// desktop and self-hosted browsers it is the optional Starsea Cloud
 // sign-in — the same one the sidebar's account menu offers, given a full page.
 function AccountSection() {
   const { t } = useTranslation();
@@ -957,7 +962,7 @@ function DesktopCloudCard() {
 
   return (
     <div className={CARD + " p-4"} data-testid="cloud-signin-card">
-      <div className={FIELD_LABEL}>{t("settingsx.openworker_cloud")}</div>
+      <div className={FIELD_LABEL}>{t("settingsx.starsea_cloud")}</div>
       {status === null ? (
         <div className="text-meta text-muted mt-2">{t("settingsx.account.checking_signin")}</div>
       ) : status.signed_in ? (

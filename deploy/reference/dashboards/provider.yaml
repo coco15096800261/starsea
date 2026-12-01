@@ -1,9 +1,9 @@
 apiVersion: 1
 providers:
-  - name: OpenWorker
-    folder: OpenWorker
+  - name: Starsea
+    folder: Starsea
     type: file
     disableDeletion: true
     editable: false
     options:
-      path: /otel-lgtm/grafana/conf/provisioning/dashboards/openworker
+      path: /otel-lgtm/grafana/conf/provisioning/dashboards/starsea

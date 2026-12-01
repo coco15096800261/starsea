@@ -1,8 +1,8 @@
 # Run local models
 
-Connect OpenWorker to a model server on your own hardware.
+Connect Starsea to a model server on your own hardware.
 
-A local model server runs inference; OpenWorker supplies the agent loop and tools. For file tasks, coding or connected-app work, choose a model and server configuration that support **tool calling**. Text generation alone is not enough.
+A local model server runs inference; Starsea supplies the agent loop and tools. For file tasks, coding or connected-app work, choose a model and server configuration that support **tool calling**. Text generation alone is not enough.
 
 ## Start with Ollama
 
@@ -14,7 +14,7 @@ Select that model in the composer and try a small task, such as reading one Mark
 
 ## Use another local server
 
-OpenWorker also supports several compatible servers. Choose the matching provider card when it is available in your build, or configure a compatible custom provider.
+Starsea also supports several compatible servers. Choose the matching provider card when it is available in your build, or configure a compatible custom provider.
 
 | Server | Common default address | What to check |
 |---|---|---|
@@ -31,7 +31,7 @@ These are common defaults, not required ports. Enter the address your server act
 
 A larger context window lets the model read more at once, but uses more memory. A longer reply limit lets it produce more output; it does not make the model faster or more capable.
 
-Context size for servers such as llama.cpp and vLLM is set when the server starts. OpenWorker can show that value and use it for compaction, but changing an app preference cannot resize a running server's context window. LM Studio's loaded-model configuration has the same practical importance.
+Context size for servers such as llama.cpp and vLLM is set when the server starts. Starsea can show that value and use it for compaction, but changing an app preference cannot resize a running server's context window. LM Studio's loaded-model configuration has the same practical importance.
 
 ## A server on another computer
 

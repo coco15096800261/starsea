@@ -24,7 +24,7 @@ function stubFetch(routes: { match: string; method?: string; json: any }[]) {
 
 const PERSONAS = {
   personas: [
-    { id: "cowork", name: "OpenWorker", icon: "cowork", tagline: "general assistant", requires_folder: false, enabled: true, surfaced: true, default: true },
+    { id: "cowork", name: "Starsea", icon: "cowork", tagline: "general assistant", requires_folder: false, enabled: true, surfaced: true, default: true },
     { id: "ops", name: "Ops", icon: "ops", tagline: "incidents, runbooks", requires_folder: true, enabled: true, surfaced: true, default: false },
     { id: "code", name: "Code", icon: "code", tagline: "repository work", requires_folder: true, enabled: true, surfaced: true, default: false },
     { id: "secret", name: "Disabled One", icon: "cowork", tagline: "off", requires_folder: false, enabled: false, surfaced: false, default: false },
@@ -56,12 +56,10 @@ const baseProps = {
   onOpenScheduled: vi.fn(),
   onOpenAutomation: vi.fn(),
   onOpenIntegrations: vi.fn(),
-  onOpenAudit: vi.fn(),
-  onOpenInbox: vi.fn(),
+  onOpenLog: vi.fn(),
+  onOpenUsage: vi.fn(),
   scheduledActive: false,
   integrationsActive: false,
-  auditActive: false,
-  inboxActive: false,
 };
 
 afterEach(() => {

@@ -24,7 +24,7 @@ use serde::Serialize;
 use sha2::{Digest, Sha256};
 use whisper_rs::{FullParams, SamplingStrategy, WhisperContext, WhisperContextParameters};
 
-/// A reasonably fast English model for short OpenWorker prompts (~142 MB).
+/// A reasonably fast English model for short Starsea prompts (~142 MB).
 pub const DEFAULT_MODEL_FILE: &str = "ggml-base.en.bin";
 pub const DEFAULT_MODEL_URL: &str =
     "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base.en.bin";
@@ -500,7 +500,7 @@ fn build_stream(
     samples: Arc<Mutex<Vec<f32>>>,
 ) -> Result<Stream, String> {
     let channels = config.channels as usize;
-    let on_error = |error| eprintln!("[ocw-stt] microphone stream error: {error}");
+    let on_error = |error| eprintln!("[starsea-stt] microphone stream error: {error}");
     match sample_format {
         SampleFormat::F32 => device
             .build_input_stream(
@@ -644,7 +644,7 @@ mod tests {
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let dir = std::env::temp_dir().join(format!("ocw-stt-readiness-{unique}"));
+        let dir = std::env::temp_dir().join(format!("starsea-stt-readiness-{unique}"));
         fs::create_dir_all(&dir).unwrap();
         let model = dir.join(DEFAULT_MODEL_FILE);
         fs::File::create(&model)

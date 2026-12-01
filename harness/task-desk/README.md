@@ -1,6 +1,6 @@
 # Task Desk
 
-A small, single-operator application on the **existing** OpenWorker server API.
+A small, single-operator application on the **existing** Starsea server API.
 Submit tasks, stream progress, answer questions/approvals, cancel, and explicitly
 save a completed assistant response as a durable downloadable Markdown artifact.
 There is no second agent loop, database adapter, or tool execution in this app.

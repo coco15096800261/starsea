@@ -2,15 +2,15 @@
 
 Turn three short meeting notes into a brief you can review, save and refine.
 
-You'll ask OpenWorker to identify decisions, open questions and next steps, then save the result as `brief.md`. This task uses local files and your chosen model. You don't need to connect Slack, email or any other service.
+You'll ask Starsea to identify decisions, open questions and next steps, then save the result as `brief.md`. This task uses local files and your chosen model. You don't need to connect Slack, email or any other service.
 
 ## Set up your model
 
-Download and open OpenWorker for [macOS](https://download.openworker.com/mac) or [Windows](https://download.openworker.com/windows).
+Download and open Starsea for [macOS](https://download.openworker.com/mac) or [Windows](https://download.openworker.com/windows).
 
 In the initial setup, choose a model provider and connect it. If you've already opened the app, use **Settings → Models & Keys**. You can use your own cloud-provider key or a local model server, such as Ollama. A local model needs to support tool calling for this exercise.
 
-Choose a connected model in the message composer. You can skip connecting other apps and continue without signing into an OpenWorker account for this task.
+Choose a connected model in the message composer. You can skip connecting other apps and continue without signing into an Starsea account for this task.
 
 ## Open the sample folder
 
@@ -22,7 +22,7 @@ Choose a connected model in the message composer. You can skip connecting other 
 | `02-design-review.md` | Design feedback, an accessibility concern and owners |
 | `03-launch-check.md` | Readiness checks, a remaining question and next steps |
 
-Start a **New session** with the default **OpenWorker** coworker. In the start view, select **Analyze the files in a directory**, then pick your extracted `meeting-notes` folder. Enable **Allow writing (read-write)** and choose **Add** so OpenWorker can save the brief there.
+Start a **New session** with the default **Starsea** coworker. In the start view, select **Analyze the files in a directory**, then pick your extracted `meeting-notes` folder. Enable **Allow writing (read-write)** and choose **Add** so Starsea can save the brief there.
 
 The shortcut may prefill a suggested message. Replace it with the request below. Before sending, select **Ask for approval** from the mode menu in the composer.
 
@@ -59,7 +59,7 @@ The useful parts of this request are the **outcome**, the **source material**, t
 
 ## Review the proposed action
 
-Follow the tool activity as OpenWorker reads the notes. Reading may not need an approval card. If it asks a question, answer it in the conversation.
+Follow the tool activity as Starsea reads the notes. Reading may not need an approval card. If it asks a question, answer it in the conversation.
 
 When a write or command needs approval, check what it will do. For this task, the intended change is a new `brief.md` inside your extracted `meeting-notes` folder. Approve the action if its path and contents match your request. If it proposes an unrelated change, decline it and explain what should change.
 
@@ -96,7 +96,7 @@ Review the proposed edit and reopen the file. The session keeps the earlier conv
 - **Can't send a message:** check that a provider is connected and a model is selected.
 - **The notes can't be read:** check that the ZIP was extracted and the extracted folder appears in the session's Access section.
 - **Writing is refused:** check that this folder has read-write access and the mode is Ask for approval, rather than Discuss or Plan.
-- **The reply appears only in chat:** ask OpenWorker to save `brief.md` in the shared `meeting-notes` folder, then look for an approval request.
+- **The reply appears only in chat:** ask Starsea to save `brief.md` in the shared `meeting-notes` folder, then look for an approval request.
 - **A local model describes tools but doesn't use them:** choose a tool-capable model and check its server configuration.
 
 If you report a problem, include your operating system, app version, model/provider and a redacted error message. Never include API keys or private note contents.

@@ -467,7 +467,7 @@ async def _device_approve_cycle(client, base: str, fingerprint: str, name: str =
 
 
 async def test_device_flow_mints_identity_bound_token(tmp_path):
-    # `openworker join <address>`: the box asks, the user approves a NAMED identity,
+    # `starsea join <address>`: the box asks, the user approves a NAMED identity,
     # approval mints the one join token — bound so only that identity can use it.
     import websockets
 
@@ -1073,7 +1073,7 @@ async def test_wallet_deploy_requires_live_machine(tmp_path):
 def test_secrets_cli_set_and_list(tmp_path, capsys, monkeypatch):
     from coworker.remote import joiner
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "s-state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "s-state"))
     assert joiner.cli(["keys", "set", "openai", "api_key=sk-local"]) == 0
     assert "stored profile 'openai'" in capsys.readouterr().out
     assert joiner.cli(["keys", "list"]) == 0
@@ -1280,7 +1280,7 @@ async def test_dispatcher_answers_instead_of_wedging(tmp_path):
 def test_cli_status_and_leave(tmp_path, capsys, monkeypatch):
     from coworker.remote import joiner
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "cli-state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "cli-state"))
     assert joiner.cli(["status"]) == 0
     out = capsys.readouterr().out
     assert "not joined" in out and "none (created on first join)" in out
@@ -1306,10 +1306,10 @@ def test_cli_status_and_leave(tmp_path, capsys, monkeypatch):
     assert "not joined" in capsys.readouterr().out
 
 
-def test_openworker_cli_routes_remote_verbs(monkeypatch, tmp_path, capsys):
+def test_starsea_cli_routes_remote_verbs(monkeypatch, tmp_path, capsys):
     from coworker import cli as ow_cli
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "route-state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "route-state"))
     with pytest.raises(SystemExit) as exit_info:
         ow_cli.main(["machine", "status"])
     assert exit_info.value.code == 0
@@ -1319,7 +1319,7 @@ def test_openworker_cli_routes_remote_verbs(monkeypatch, tmp_path, capsys):
 def test_join_cli_bad_url_is_a_clear_error(monkeypatch, tmp_path, capsys):
     from coworker.remote import joiner
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "bad-state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "bad-state"))
     assert joiner.cli(["join", "http://host:1/wrong/tok"]) == 2
     assert "join URL" in capsys.readouterr().err
 
@@ -1395,7 +1395,7 @@ async def test_cloud_service_accepts_joins_and_proxies(tmp_path):
 async def test_cloud_service_token_gate(tmp_path, monkeypatch):
     from coworker.remote.service import create_cloud_app
 
-    monkeypatch.setenv("COWORKER_API_TOKEN", "cloud-secret")
+    monkeypatch.setenv("STARSEA_API_TOKEN", "cloud-secret")
     async with _Server(create_cloud_app(tmp_path / "cloud")) as server:
         async with httpx.AsyncClient() as client:
             open_paths = await client.get(f"{server.base}/v1/health")
@@ -1404,7 +1404,7 @@ async def test_cloud_service_token_gate(tmp_path, monkeypatch):
             assert denied.status_code == 401
             allowed = await client.get(
                 f"{server.base}/v1/machines",
-                headers={"x-openworker-token": "cloud-secret"},
+                headers={"x-starsea-token": "cloud-secret"},
             )
             assert allowed.status_code == 200
             # Machine-facing device-flow halves are tokenless (a box holds no
@@ -1439,7 +1439,7 @@ def test_audit_log_ocsf_shape_and_write_failure(tmp_path):
     assert event["class_uid"] == 3004 and event["category_uid"] == 3
     assert event["activity_id"] == 1 and event["type_uid"] == 300401
     assert event["entity"] == {"type": "machine", "name": "my-box", "uid": "m1"}
-    assert event["metadata"]["product"]["name"] == "OpenWorker"
+    assert event["metadata"]["product"]["name"] == "Starsea"
     assert event["unmapped"] == {"fingerprint": "abcd"}
     assert event["time"] > 0 and event["status_id"] == 1
     # A write failure never breaks the audited action — it is counted instead.
@@ -1648,9 +1648,9 @@ async def test_multi_tenant_device_flow_claims_approver_org(tmp_path):
 def test_systemd_unit_content(tmp_path):
     from coworker.remote.joiner import _systemd_unit
 
-    unit = _systemd_unit(tmp_path / "state", "/usr/local/bin/openworker")
-    assert "ExecStart=/usr/local/bin/openworker up" in unit
-    assert f"Environment=COWORKER_STATE_DIR={tmp_path / 'state'}" in unit
+    unit = _systemd_unit(tmp_path / "state", "/usr/local/bin/starsea")
+    assert "ExecStart=/usr/local/bin/starsea up" in unit
+    assert f"Environment=STARSEA_STATE_DIR={tmp_path / 'state'}" in unit
     assert "Restart=always" in unit
     assert "WantedBy=default.target" in unit
     # Ordered after the OpenShell gateway: started before it, sessions wait after a reboot.
@@ -1694,10 +1694,10 @@ def test_service_install_writes_unit_and_uninstall_removes(tmp_path, capsys):
     args = argparse.Namespace(service_command="install")
     assert joiner._cmd_service(state, args, platform="linux", home=tmp_path) == 0
     # Named after the joined identity, never the bare legacy name.
-    unit = tmp_path / ".config" / "systemd" / "user" / "openworker-vm.service"
+    unit = tmp_path / ".config" / "systemd" / "user" / "starsea-vm.service"
     assert unit.exists()
     text = unit.read_text()
-    assert f"COWORKER_STATE_DIR={state}" in text
+    assert f"STARSEA_STATE_DIR={state}" in text
     assert " up" in text
     assert "(vm)" in text
     out = capsys.readouterr().out
@@ -1730,22 +1730,22 @@ def test_service_install_refuses_twin_on_same_state_dir(tmp_path, capsys):
     state = _joined_state(tmp_path, "cloud-vm")
     unit_dir = tmp_path / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    stale = unit_dir / "openworker.service"
-    stale.write_text(joiner._systemd_unit(state, "/old/openworker"))
+    stale = unit_dir / "starsea.service"
+    stale.write_text(joiner._systemd_unit(state, "/old/starsea"))
 
     args = argparse.Namespace(service_command="install", force=False)
     assert joiner._cmd_service(state, args, platform="linux", home=tmp_path) == 2
     err = capsys.readouterr().err
-    assert "openworker.service already runs" in err
-    assert "--unit openworker.service" in err
-    assert not (unit_dir / "openworker-cloud-vm.service").exists()
+    assert "starsea.service already runs" in err
+    assert "--unit starsea.service" in err
+    assert not (unit_dir / "starsea-cloud-vm.service").exists()
 
     args = argparse.Namespace(service_command="install", force=True)
     assert joiner._cmd_service(state, args, platform="linux", home=tmp_path) == 0
     out = capsys.readouterr().out
-    assert "replaced openworker.service" in out
+    assert "replaced starsea.service" in out
     assert not stale.exists()
-    assert (unit_dir / "openworker-cloud-vm.service").exists()
+    assert (unit_dir / "starsea-cloud-vm.service").exists()
 
 
 def test_service_install_reports_other_engine_and_list_shows_all(tmp_path, capsys):
@@ -1757,39 +1757,39 @@ def test_service_install_reports_other_engine_and_list_shows_all(tmp_path, capsy
     state = _joined_state(tmp_path, "cloud-vm")
     unit_dir = tmp_path / ".config" / "systemd" / "user"
     unit_dir.mkdir(parents=True)
-    (unit_dir / "openworker-my-box.service").write_text(
-        joiner._systemd_unit(other_state, "/x/openworker", "my-box")
+    (unit_dir / "starsea-my-box.service").write_text(
+        joiner._systemd_unit(other_state, "/x/starsea", "my-box")
     )
 
     args = argparse.Namespace(service_command="install", force=False)
     assert joiner._cmd_service(state, args, platform="linux", home=tmp_path) == 0
     out = capsys.readouterr().out
-    assert "note: openworker-my-box.service is also installed" in out
+    assert "note: starsea-my-box.service is also installed" in out
     assert str(other_state) in out
 
     args = argparse.Namespace(service_command="list")
     assert joiner._cmd_service(state, args, platform="linux", home=tmp_path) == 0
     out = capsys.readouterr().out
-    assert "openworker-cloud-vm.service" in out and "openworker-my-box.service" in out
+    assert "starsea-cloud-vm.service" in out and "starsea-my-box.service" in out
     assert str(state) in out and str(other_state) in out
 
     # Uninstall by explicit unit name removes the stale twin, not ours.
-    args = argparse.Namespace(service_command="uninstall", unit="openworker-my-box.service")
+    args = argparse.Namespace(service_command="uninstall", unit="starsea-my-box.service")
     assert joiner._cmd_service(state, args, platform="linux", home=tmp_path) == 0
-    assert not (unit_dir / "openworker-my-box.service").exists()
-    assert (unit_dir / "openworker-cloud-vm.service").exists()
+    assert not (unit_dir / "starsea-my-box.service").exists()
+    assert (unit_dir / "starsea-cloud-vm.service").exists()
 
 
 def test_unit_name_for_slugs_and_falls_back():
     from coworker.remote.joiner import SERVICE_UNIT_NAME, unit_name_for
 
-    assert unit_name_for("cloud-vm") == "openworker-cloud-vm.service"
-    assert unit_name_for("Rohit's box #2") == "openworker-Rohit-s-box--2.service"
+    assert unit_name_for("cloud-vm") == "starsea-cloud-vm.service"
+    assert unit_name_for("Rohit's box #2") == "starsea-Rohit-s-box--2.service"
     assert unit_name_for("") == SERVICE_UNIT_NAME
 
 
 def test_up_refuses_when_another_engine_holds_the_state_dir(tmp_path, capsys):
-    """`openworker up` on a state dir another engine holds must stop and say so —
+    """`starsea up` on a state dir another engine holds must stop and say so —
     never dial the controller as a second engine."""
     from coworker import statelock
     from coworker.remote import joiner
@@ -1940,7 +1940,7 @@ async def test_cloud_proxy_union_end_to_end(tmp_path):
                     + f"/ws/cloud/machines/{mid}/p/ws/session/union-chat-1"
                 )
                 async with websockets.connect(
-                    bridge_url, subprotocols=["openworker"]
+                    bridge_url, subprotocols=["starsea"]
                 ) as ws:
                     first = json.loads(await ws.recv())
                     assert first["type"] == "ready"
@@ -2439,7 +2439,7 @@ def test_local_sessions_have_no_actor_and_headers_are_not_trusted_locally(tmp_pa
     assert manager.session_actor("local-1") == ""
     manager._audit_sink_for("local-1")({"session_id": "local-1", "tool": "read_file", "arguments": {}})
     assert manager.audit_store.list(session_id="local-1")[0]["actor"] == ""
-    assert ACTOR_HEADER == "x-openworker-actor"
+    assert ACTOR_HEADER == "x-starsea-actor"
 
 
 async def test_browser_sealed_managed_grant_lands_on_the_box(tmp_path):

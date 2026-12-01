@@ -13,7 +13,7 @@ docker build --target service -t "$SERVICE_IMAGE" .
 
 Use one pair of dedicated namespaces for each registration. The controller runs in the control namespace. Its service account manages workspace pods and claims and executes the bundled file helper in the workload namespace. Workspace pods run as a non-root user without a service account token. Enable Kubernetes NetworkPolicy enforcement in the cluster to enforce workload network isolation.
 
-Create both namespaces and two secrets before installing. The certificate SAN must cover the actual endpoint used by the OpenWorker runtime. The bearer token file must contain at least 32 printable characters with no trailing newline. Keep both secrets outside Helm values and release history.
+Create both namespaces and two secrets before installing. The certificate SAN must cover the actual endpoint used by the Starsea runtime. The bearer token file must contain at least 32 printable characters with no trailing newline. Keep both secrets outside Helm values and release history.
 
 ```sh
 kubectl create namespace websites-control
@@ -39,7 +39,7 @@ helm upgrade --install websites ./chart -n websites-control -f examples/eks.yaml
 
 The EKS example sets `placement.spreadSharedData` so Kubernetes schedules newly created workspaces sharing a data ID on different nodes. Sessions sharing a workspace still use one pod. Each additional active workspace on the same data needs another eligible node. Use `false` when cross-node placement is optional. The project PVC size on EFS is a Kubernetes request, not a per-project storage quota.
 
-The supplied service is a private ClusterIP. When OpenWorker runs outside the cluster, provide an authenticated HTTPS endpoint reachable over your private network, or use a port forward for a trial. Only the workspace service and its workspace pods run in the target cluster.
+The supplied service is a private ClusterIP. When Starsea runs outside the cluster, provide an authenticated HTTPS endpoint reachable over your private network, or use a port forward for a trial. Only the workspace service and its workspace pods run in the target cluster.
 
 Uninstalling the chart retains its controller-state PVC, the pre-created namespaces and the workspace PVCs. For a reinstall against retained state, set `metadata.existingClaim=controller-state` and use the original workload namespace. For permanent removal, stop active workspaces and delete their data through the provider before removing the dedicated namespaces. For EFS, verify access point and backing directory cleanup according to the driver's configuration.
 
@@ -49,7 +49,7 @@ Use a storage driver that implements the selected mode. `ReadWriteMany` supports
 
 Run the installer with separate names and credentials for independent registrations. A second registration called `research-workspaces` has its own namespaces and metadata store. Protect and back up the controller-state PVC along with project data.
 
-## Configure OpenWorker
+## Configure Starsea
 
 Add the following fragment to the API, controller and worker runtime configurations. Install the corresponding bearer token environment variables and CA files on those processes. The Rust client requires HTTPS and disables redirects. Provider-specific application options select operator-supported profiles.
 
@@ -59,12 +59,12 @@ Add the following fragment to the API, controller and worker runtime configurati
     "websites": {
       "endpoint": "https://workspaces.website-workspaces-control.svc",
       "tokenEnv": "WEBSITE_WORKSPACES_TOKEN",
-      "caFile": "/etc/openworker/workspaces/ca.crt"
+      "caFile": "/etc/starsea/workspaces/ca.crt"
     },
     "research": {
       "endpoint": "https://workspaces.research-workspaces-control.svc",
       "tokenEnv": "RESEARCH_WORKSPACES_TOKEN",
-      "caFile": "/etc/openworker/workspaces/ca.crt"
+      "caFile": "/etc/starsea/workspaces/ca.crt"
     }
   },
   "workspace_grants": {
@@ -121,7 +121,7 @@ In a second terminal, run the SDK scenario:
 
 ```sh
 cd harness
-cargo test --locked -p openworker-server-reference --features workspace-reference \
+cargo test --locked -p starsea-server-reference --features workspace-reference \
   --lib kubernetes_workspace_recovery -- --ignored --nocapture
 ```
 

@@ -13,7 +13,7 @@ import {
 import { openExternal } from "../tauri";
 import { PanelHead } from "./IntegrationsView";
 
-// Settings ▸ Customization (UX-058): the services OpenWorker uses behind its tools. Today
+// Settings ▸ Customization (UX-058): the services Starsea uses behind its tools. Today
 // one section, Web search — the provider behind `web_search` as radio rows with a key per
 // service (kept in the machine's secret store; "Test and save" runs one search first). The
 // active provider, when it can also read pages (Exa, Firecrawl, Tavily), carries one

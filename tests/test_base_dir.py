@@ -1,4 +1,4 @@
-"""OPENWORKER_BASE_DIR (spec §Fly sandboxes, "Base directory"): a confined box
+"""STARSEA_BASE_DIR (spec §Fly sandboxes, "Base directory"): a confined box
 keeps state and scratch under the base and refuses folders outside it with a
 plain error; an unconfined box behaves exactly as before."""
 
@@ -15,7 +15,7 @@ from coworker.server.manager import SessionManager
 
 
 def test_unconfined_is_a_no_op(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENWORKER_BASE_DIR", raising=False)
+    monkeypatch.delenv("STARSEA_BASE_DIR", raising=False)
     assert base_dir() is None
     assert ensure_under_base(tmp_path / "anywhere") == (tmp_path / "anywhere").resolve()
 
@@ -25,7 +25,7 @@ def test_confined_paths_resolve_under_base_and_outsiders_are_refused(tmp_path, m
     (base / "proj").mkdir(parents=True)
     outside = tmp_path / "elsewhere"
     outside.mkdir()
-    monkeypatch.setenv("OPENWORKER_BASE_DIR", str(base))
+    monkeypatch.setenv("STARSEA_BASE_DIR", str(base))
     assert ensure_under_base(base) == base.resolve()
     assert ensure_under_base(base / "proj") == (base / "proj").resolve()
     with pytest.raises(OutsideBaseDir) as exc:
@@ -42,11 +42,11 @@ def test_confined_paths_resolve_under_base_and_outsiders_are_refused(tmp_path, m
 
 
 def test_state_dir_defaults_under_the_base(tmp_path, monkeypatch):
-    monkeypatch.delenv("COWORKER_STATE_DIR", raising=False)
-    monkeypatch.setenv("OPENWORKER_BASE_DIR", str(tmp_path / "data"))
+    monkeypatch.delenv("STARSEA_STATE_DIR", raising=False)
+    monkeypatch.setenv("STARSEA_BASE_DIR", str(tmp_path / "data"))
     assert state_dir() == tmp_path / "data" / "state"
     # An explicit state dir still wins (the image sets both, consistently).
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "explicit"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "explicit"))
     assert state_dir() == tmp_path / "explicit"
 
 
@@ -56,8 +56,8 @@ def test_manager_confines_workspaces_scratch_and_roots(tmp_path, monkeypatch):
     inside.mkdir(parents=True)
     outside = tmp_path / "home-project"
     outside.mkdir()
-    monkeypatch.setenv("OPENWORKER_BASE_DIR", str(base))
-    monkeypatch.delenv("COWORKER_SCRATCH_BASE", raising=False)
+    monkeypatch.setenv("STARSEA_BASE_DIR", str(base))
+    monkeypatch.delenv("STARSEA_SCRATCH_BASE", raising=False)
     manager = SessionManager(data_dir=tmp_path / "mgr")
 
     assert manager.open_workspace(str(inside))["ok"] is True
@@ -83,7 +83,7 @@ def test_manager_confines_workspaces_scratch_and_roots(tmp_path, monkeypatch):
 
 
 def test_unconfined_manager_accepts_any_folder(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENWORKER_BASE_DIR", raising=False)
+    monkeypatch.delenv("STARSEA_BASE_DIR", raising=False)
     anywhere = tmp_path / "anywhere"
     anywhere.mkdir()
     manager = SessionManager(data_dir=tmp_path / "mgr")
@@ -94,7 +94,7 @@ def test_deployed_provider_key_adopts_a_runnable_default(tmp_path, monkeypatch):
     """A fresh box defaults to a model nobody can run; the first provider key
     that arrives (by deploy, not just Settings) makes its recommended model
     the default — a working default is never stolen."""
-    monkeypatch.delenv("OPENWORKER_BASE_DIR", raising=False)
+    monkeypatch.delenv("STARSEA_BASE_DIR", raising=False)
     # "Nobody can run": no provider key in this machine's environment, for any provider
     # (a developer's OPENROUTER_API_KEY makes a row runnable just as OPENAI_API_KEY does).
     from coworker.providers.registry import provider_descriptors

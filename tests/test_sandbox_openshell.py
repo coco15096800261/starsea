@@ -2,7 +2,7 @@
 
 The first half runs anywhere: policy rendering, the hand-made stream messages, the refusal
 messages. The second half needs a machine with OpenShell running and is skipped unless
-`OPENWORKER_TEST_OPENSHELL=1` (it creates real sandboxes; see the design doc, section 11).
+`STARSEA_TEST_OPENSHELL=1` (it creates real sandboxes; see the design doc, section 11).
 """
 
 from __future__ import annotations
@@ -57,10 +57,10 @@ def test_network_profiles():
 
 
 def test_folders_are_mounted_at_the_same_absolute_path():
-    mounts = policy.mounts(ROOTS, "/var/lib/openworker/sandbox")["docker"]["mounts"]
+    mounts = policy.mounts(ROOTS, "/var/lib/starsea/sandbox")["docker"]["mounts"]
     assert {"type": "bind", "source": "/home/sam/code/app", "target": "/home/sam/code/app", "read_only": False} in mounts
     assert {"type": "bind", "source": "/home/sam/reference", "target": "/home/sam/reference", "read_only": True} in mounts
-    assert {"type": "bind", "source": "/var/lib/openworker/sandbox", "target": policy.RUNNER_MOUNT, "read_only": True} in mounts
+    assert {"type": "bind", "source": "/var/lib/starsea/sandbox", "target": policy.RUNNER_MOUNT, "read_only": True} in mounts
 
 
 def test_stream_messages_match_the_protobuf_wire_format():
@@ -148,7 +148,7 @@ def test_a_missing_base_image_is_refused_before_a_create_can_hang_on_it(monkeypa
     seen: list[str] = []
     monkeypatch.setattr(openshell.shutil, "which", lambda name: f"/usr/bin/{name}")
     monkeypatch.setattr(openshell.subprocess, "run", lambda argv, **kw: seen.append(argv[-1]) or _fake_cli({"gateway": _DOCKER_GATEWAY, "image": ("", 0)})(argv, **kw))
-    monkeypatch.setenv("OPENWORKER_SANDBOX_IMAGE", "registry.example.com/team/agent:2")
+    monkeypatch.setenv("STARSEA_SANDBOX_IMAGE", "registry.example.com/team/agent:2")
     assert openshell.image_present() is True and seen[-1] == "registry.example.com/team/agent:2"
 
 
@@ -180,7 +180,7 @@ def test_registry_counts_caps_and_forgets(tmp_path, monkeypatch):
     reg.record("ow-b", provider="openshell", session_id="s1", agent="worker")
     assert reg.count() == 2 and reg.find("s1", "worker")["name"] == "ow-b"
     assert reg.list()[0]["roots"] == ROOTS and reg.list()[0]["machine_id"] == "local"
-    monkeypatch.setenv("OPENWORKER_SANDBOX_MAX", "2")
+    monkeypatch.setenv("STARSEA_SANDBOX_MAX", "2")
     with pytest.raises(SandboxLimitReached, match="limit is 2"):
         reg.check_room()
     reg.close("ow-a")
@@ -207,7 +207,7 @@ def test_reap_leaves_a_sandbox_that_a_living_server_is_still_creating(tmp_path, 
 
 
 def test_each_state_folder_cleans_up_only_the_sandboxes_it_made(tmp_path, monkeypatch):
-    # Seen on the Linux VM 2026-09-29: a second OpenWorker with its own state folder (a test
+    # Seen on the Linux VM 2026-09-29: a second Starsea with its own state folder (a test
     # server) deleted the live sandbox of the machine's server on start, because its own
     # registry did not list it. Each sandbox now carries its registry's id, and a registry's
     # clean-up lists only sandboxes with its own id.
@@ -221,9 +221,9 @@ def test_each_state_folder_cleans_up_only_the_sandboxes_it_made(tmp_path, monkey
     assert machine.id == registry_mod.registry_id(tmp_path / "machine" / "registry.db")  # stable
     machine.record("ow-live", provider="openshell", session_id="s1")  # the machine's session
     gateway = [
-        {"name": "ow-live", "labels": {"openworker": "1", "openworker-registry": machine.id}},
-        {"name": "ow-crashed", "labels": {"openworker": "1", "openworker-registry": other.id}},
-        {"name": "ow-unlabelled", "labels": {"openworker": "1"}},
+        {"name": "ow-live", "labels": {"starsea": "1", "starsea-registry": machine.id}},
+        {"name": "ow-crashed", "labels": {"starsea": "1", "starsea-registry": other.id}},
+        {"name": "ow-unlabelled", "labels": {"starsea": "1"}},
     ]
     deleted: list[str] = []
 
@@ -242,7 +242,7 @@ def test_each_state_folder_cleans_up_only_the_sandboxes_it_made(tmp_path, monkey
 
 
 def test_a_sandbox_is_created_with_its_registry_label(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(openshell, "build_runner_zipapp", lambda: tmp_path / "sandbox" / "runner" / "runner-x.pyz")
     monkeypatch.setattr(openshell, "preflight", lambda: None)
     project = tmp_path / "project"
@@ -258,7 +258,7 @@ def test_a_sandbox_is_created_with_its_registry_label(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="stop here"):
         provider._create()
     create = seen[0]
-    assert "openworker-registry=abc123" in create and "openworker=1" in create
+    assert "starsea-registry=abc123" in create and "starsea=1" in create
     # Without an explicit id the sandbox belongs to this state folder's registry.
     from coworker.sandbox.registry import SandboxRegistry, registry_id
 
@@ -268,7 +268,7 @@ def test_a_sandbox_is_created_with_its_registry_label(tmp_path, monkeypatch):
 def test_adding_a_site_sets_the_policy_on_the_running_sandbox(tmp_path, monkeypatch):
     """OPE-219: the network section of an OpenShell policy reloads on a running sandbox, so
     a site the person allows is rendered into the whole policy and set with `--wait`."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(openshell, "build_runner_zipapp", lambda: tmp_path / "sandbox" / "runner" / "runner-x.pyz")
     project = tmp_path / "project"
     project.mkdir()
@@ -324,7 +324,7 @@ def test_the_private_folder_is_visible_to_the_gateway_and_to_no_sandbox(tmp_path
     # is mounted read-only into every sandbox, so a copy there would leak across sessions.
     from coworker.sandbox import bundle
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(bundle, "build_runner_zipapp", lambda: tmp_path / "sandbox" / "runner" / "runner-x.pyz")
     monkeypatch.setattr(openshell, "build_runner_zipapp", lambda: tmp_path / "sandbox" / "runner" / "runner-x.pyz")
     provider = openshell.OpenShellProvider(roots=ROOTS)
@@ -364,13 +364,13 @@ def test_registry_reaps_rows_of_a_server_that_is_gone(tmp_path, monkeypatch):
 
 # -- on a machine with OpenShell -----------------------------------------------------------
 
-live = pytest.mark.skipif(os.environ.get("OPENWORKER_TEST_OPENSHELL") != "1", reason="needs a running OpenShell gateway")
+live = pytest.mark.skipif(os.environ.get("STARSEA_TEST_OPENSHELL") != "1", reason="needs a running OpenShell gateway")
 
 
 @pytest.fixture
 def folder():
     """A real folder outside the image's own paths, owned by this user."""
-    path = Path(os.environ.get("OPENWORKER_TEST_FOLDER", "/home/sam/code")) / f"t-{os.getpid()}-{int(time.time())}"
+    path = Path(os.environ.get("STARSEA_TEST_FOLDER", "/home/sam/code")) / f"t-{os.getpid()}-{int(time.time())}"
     path.mkdir(parents=True)
     yield path
     subprocess.run(["rm", "-rf", str(path)], check=False)
@@ -479,7 +479,7 @@ def test_a_sandbox_left_behind_by_a_dead_server_is_removed(folder):
 
 @live
 def test_another_state_folder_never_removes_a_live_sandbox(folder, tmp_path):
-    """Two OpenWorker processes with different state folders share this user's gateway. The
+    """Two Starsea processes with different state folders share this user's gateway. The
     second one's clean-up must leave the first one's sandbox alone (Linux VM, 2026-09-29)."""
     from coworker.sandbox.providers.openshell import OpenShellProvider, list_our_sandboxes
     from coworker.sandbox.registry import SandboxRegistry
@@ -584,7 +584,7 @@ def test_only_the_runner_is_mounted_into_a_sandbox(tmp_path, monkeypatch):
     from coworker.sandbox import bundle
     from coworker.sandbox.registry import SandboxRegistry
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     runner = bundle.build_runner_zipapp()
     registry = SandboxRegistry()
     assert runner.parent == tmp_path / "sandbox" / "runner"

@@ -224,7 +224,7 @@ fn resource(kind: &str, props: Value) -> Value {
     json!({"Type":kind,"Properties":props})
 }
 fn template(description: &str, resources: BTreeMap<String, Value>, outputs: Value) -> Value {
-    json!({"AWSTemplateFormatVersion":"2010-09-09","Description":description,"Metadata":{"OpenWorker":{"qualification":"offline-export-only","liveApplyEnabled":false}},"Resources":resources,"Outputs":outputs})
+    json!({"AWSTemplateFormatVersion":"2010-09-09","Description":description,"Metadata":{"Starsea":{"qualification":"offline-export-only","liveApplyEnabled":false}},"Resources":resources,"Outputs":outputs})
 }
 
 fn infrastructure_template(p: &Plan, i: &Inputs) -> Result<Value> {
@@ -482,7 +482,7 @@ fn infrastructure_template(p: &Plan, i: &Inputs) -> Result<Value> {
     });
     access::infrastructure(p, &mut r, &mut outputs);
     Ok(template(
-        "Disposable OpenWorker private EKS infrastructure; offline export, qualification required",
+        "Disposable Starsea private EKS infrastructure; offline export, qualification required",
         r,
         outputs,
     ))
@@ -535,7 +535,7 @@ fn guard_template(p: &Plan, i: &Inputs) -> Value {
             ["OWS_AUTO_EXPIRE"] = json!(auto_expire.to_string());
     }
     template(
-        "OpenWorker independent expiry guard; artifact and cleanup behavior require qualification",
+        "Starsea independent expiry guard; artifact and cleanup behavior require qualification",
         r,
         json!({"Function":{"Value":reference("Cleanup")}}),
     )
@@ -633,7 +633,7 @@ pub(super) fn render(p: &Plan) -> Result<BTreeMap<String, Vec<u8>>> {
         );
     }
     resources.insert("CleanupRole".into(),resource("AWS::IAM::Role",json!({"RoleName":format!("{}-cleanup",p.prefix()),"AssumeRolePolicyDocument":service_trust("lambda.amazonaws.com"),"Policies":[{"PolicyName":"owned-cleanup","PolicyDocument":policies.cleanup}],"Tags":tags(p)})));
-    boot["Description"]=json!("OpenWorker generated deployment identities only; no cloud infrastructure provisioned by bootstrap");
+    boot["Description"]=json!("Starsea generated deployment identities only; no cloud infrastructure provisioned by bootstrap");
     boot["Outputs"]["ExecutionRoleArn"] = json!({"Value":attribute("ExecutionRole","Arn")});
     // Role existence checks apply only to imported executors. The generated role
     // does not exist until this identity stack is created by the customer.

@@ -1,5 +1,5 @@
 # Desktop release builds — macOS (.dmg, arm64 + Intel) and Windows (.msi + NSIS .exe) — and
-# the `openworker` command-line program for Linux (.tar.gz, x86_64 + aarch64;
+# the `starsea` command-line program for Linux (.tar.gz, x86_64 + aarch64;
 # packaging/build_linux.sh) and for macOS (.tar.gz, arm64 + x86_64; packaging/build_macos_cli.sh).
 #
 # CI calls the SAME scripts developers run locally (packaging/build_dmg.sh and
@@ -12,7 +12,7 @@
 #   - manual run     → builds and uploads workflow artifacts only (no release).
 #
 # Each installer is uploaded twice: once with its versioned name (archive) and once with a
-# stable name (OpenWorker-macos-arm64.dmg, …) so the website can link to
+# stable name (Starsea-macos-arm64.dmg, …) so the website can link to
 #   github.com/<repo>/releases/latest/download/<stable-name>
 # and never need updating.
 #
@@ -144,26 +144,26 @@ jobs:
           BUNDLE=surfaces/gui/src-tauri/target/release/bundle
           if [ "$RUNNER_OS" = "Windows" ]; then
             cp "$BUNDLE"/nsis/*.exe out/
-            cp "$BUNDLE"/nsis/*.exe out/OpenWorker-windows-setup.exe
+            cp "$BUNDLE"/nsis/*.exe out/Starsea-windows-setup.exe
             cp "$BUNDLE"/msi/*.msi out/
-            cp "$BUNDLE"/msi/*.msi out/OpenWorker-windows.msi
+            cp "$BUNDLE"/msi/*.msi out/Starsea-windows.msi
             # Updater signature for the NSIS installer (present only when the updater key
             # secret is configured). The .sig signs CONTENT, so the stable rename is safe.
             SIG=$(ls "$BUNDLE"/nsis/*.exe.sig 2>/dev/null | head -1 || true)
-            [ -n "$SIG" ] && cp "$SIG" out/OpenWorker-windows-setup.exe.sig
+            [ -n "$SIG" ] && cp "$SIG" out/Starsea-windows-setup.exe.sig
           else
             cp "$BUNDLE"/dmg/*.dmg out/
-            cp "$BUNDLE"/dmg/*.dmg out/OpenWorker-${{ matrix.slug }}.dmg
+            cp "$BUNDLE"/dmg/*.dmg out/Starsea-${{ matrix.slug }}.dmg
             # macOS updater artifact: the signed .app tarball the installed app swaps in.
-            if [ -f "$BUNDLE"/macos/OpenWorker.app.tar.gz ]; then
-              cp "$BUNDLE"/macos/OpenWorker.app.tar.gz out/OpenWorker-${{ matrix.slug }}.app.tar.gz
-              cp "$BUNDLE"/macos/OpenWorker.app.tar.gz.sig out/OpenWorker-${{ matrix.slug }}.app.tar.gz.sig
+            if [ -f "$BUNDLE"/macos/Starsea.app.tar.gz ]; then
+              cp "$BUNDLE"/macos/Starsea.app.tar.gz out/Starsea-${{ matrix.slug }}.app.tar.gz
+              cp "$BUNDLE"/macos/Starsea.app.tar.gz.sig out/Starsea-${{ matrix.slug }}.app.tar.gz.sig
             fi
             # The command-line program, named by uname -m (arm64, x86_64) as install.sh asks.
             ARCH=$(uname -m)
-            cp packaging/dist/openworker-*-macos-"$ARCH".tar.gz* out/
-            cp packaging/dist/openworker-*-macos-"$ARCH".tar.gz out/openworker-macos-"$ARCH".tar.gz
-            (cd out && shasum -a 256 openworker-macos-"$ARCH".tar.gz > openworker-macos-"$ARCH".tar.gz.sha256)
+            cp packaging/dist/starsea-*-macos-"$ARCH".tar.gz* out/
+            cp packaging/dist/starsea-*-macos-"$ARCH".tar.gz out/starsea-macos-"$ARCH".tar.gz
+            (cd out && shasum -a 256 starsea-macos-"$ARCH".tar.gz > starsea-macos-"$ARCH".tar.gz.sha256)
           fi
           ls -la out
 
@@ -194,10 +194,10 @@ jobs:
       - name: Stage artifacts (versioned + stable names)
         run: |
           mkdir -p out
-          cp packaging/dist/openworker-*-linux-${{ matrix.arch }}.tar.gz* out/
-          cp packaging/dist/openworker-*-linux-${{ matrix.arch }}.tar.gz out/openworker-linux-${{ matrix.arch }}.tar.gz
+          cp packaging/dist/starsea-*-linux-${{ matrix.arch }}.tar.gz* out/
+          cp packaging/dist/starsea-*-linux-${{ matrix.arch }}.tar.gz out/starsea-linux-${{ matrix.arch }}.tar.gz
           # packaging/install.sh fetches the stable name for "latest" and checks it against this.
-          (cd out && sha256sum openworker-linux-${{ matrix.arch }}.tar.gz > openworker-linux-${{ matrix.arch }}.tar.gz.sha256)
+          (cd out && sha256sum starsea-linux-${{ matrix.arch }}.tar.gz > starsea-linux-${{ matrix.arch }}.tar.gz.sha256)
           ls -la out
 
       - uses: actions/upload-artifact@v4
@@ -237,7 +237,7 @@ jobs:
             python3 packaging/make_update_manifest.py \
               --version "${TAG#v}" --tag "$TAG" --repo "$GITHUB_REPOSITORY" \
               --dist dist --out dist/latest.json \
-              --notes "OpenWorker ${TAG#v}"
+              --notes "Starsea ${TAG#v}"
           else
             echo "::warning::no updater signatures in dist/ — release ships WITHOUT auto-update manifest"
           fi

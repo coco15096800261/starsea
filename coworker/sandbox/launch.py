@@ -2,7 +2,7 @@
 
 From a source or pip install the runner is the zipapp, run by the same Python that runs the
 server, with `-S` so no site-packages leak in. In the packaged desktop app there is no
-Python to call: the frozen sidecar starts ITSELF in runner mode (`openworker-server
+Python to call: the frozen sidecar starts ITSELF in runner mode (`starsea-server
 sandbox-runner ...`), which loads only the standard-library runner package. Providers that
 run the runner inside a Linux container (OpenShell) keep using the zipapp, because the
 Mac binary cannot run there.
@@ -97,7 +97,7 @@ def _listening(address: str) -> bool:
 
 
 def maybe_run_runner(argv: list[str]) -> bool:
-    """`openworker-server sandbox-runner <serve|attach> ...`: run the runner and exit.
+    """`starsea-server sandbox-runner <serve|attach> ...`: run the runner and exit.
     Returns False when argv is anything else. Imports only the runner package, so the
     daemon inside a sandbox stays small and starts fast."""
     if argv[:1] == ["sandbox-wfp"]:  # the elevated setup step on Windows (windows_setup.py)

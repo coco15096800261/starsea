@@ -27,7 +27,7 @@ class ScriptedProvider(ProviderClient):
 
 
 def _mgr(tmp_path, monkeypatch) -> SessionManager:
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     mgr = SessionManager(workspace=tmp_path, provider=ScriptedProvider([]))
     mgr._prefs["scratch_base"] = str(tmp_path / "scratch")
     return mgr

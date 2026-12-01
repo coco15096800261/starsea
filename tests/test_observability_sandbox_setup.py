@@ -284,9 +284,9 @@ def test_the_setup_span_has_one_event_per_stage(tmp_path):
     turn = d["turns"][0]
     steps = [s for s in d["steps"] if s["turn_id"] == turn["turn_id"]]
     spans = build_turn_spans(turn, steps, sw={}, dialect="otel", get_piece=lambda k: None, masker=Masker())
-    [span] = [s for s in spans if s["name"] == "openworker.sandbox.setup"]
-    assert span["attrs"]["openworker.sandbox.failed_stage"] == "verify"
+    [span] = [s for s in spans if s["name"] == "starsea.sandbox.setup"]
+    assert span["attrs"]["starsea.sandbox.failed_stage"] == "verify"
     assert span["error"] == "RuntimeError"
     names = [e["name"] for e in span["events"]]
-    assert names[0] == "openworker.sandbox.stage.preparing" and names[-1] == "openworker.sandbox.stage.verify"
+    assert names[0] == "starsea.sandbox.stage.preparing" and names[-1] == "starsea.sandbox.stage.verify"
     assert "listable" not in json.dumps(span)  # the error's text stays on this machine

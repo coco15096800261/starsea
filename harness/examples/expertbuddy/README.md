@@ -2,7 +2,7 @@
 
 **A second set of eyes for the assembly line.**
 
-A sample application built with the OpenWorker Harness SDK. Photograph a part,
+A sample application built with the Starsea Harness SDK. Photograph a part,
 review the AI’s visible findings and suggested checks, ask follow-up questions,
 and record the inspector’s decision. Six synthetic photos let you try damaged
 and healthy-looking parts without supplying your own images.
@@ -13,7 +13,7 @@ The app is called **InspectionBuddy**; its source lives in
 | Try it | Where the agent runs | What you need |
 | --- | --- | --- |
 | **Local development** | Managed Rust harness process alongside the Node app | Node.js 20.19.5+ and an OpenAI key. No Docker or Kubernetes. |
-| **Edge deployment** | OpenWorker service on a separate server | An existing service, scoped credentials and persistent app storage. |
+| **Edge deployment** | Starsea service on a separate server | An existing service, scoped credentials and persistent app storage. |
 
 ## Try it locally — no cluster
 
@@ -84,7 +84,7 @@ in this sample; moving orchestration to the edge does not make inference local.
 │ Camera / photo input │       │   ├─ photos + inspection records   │
 └──────────────────────┘       │   └─ Harness.connect()             │
                                │            │ HTTPS + scoped token │
-                               │ OpenWorker service                 │
+                               │ Starsea service                 │
                                │   API / controller / agent workers │
                                │   ├─ PostgreSQL sessions + traces  │
                                │   └─ OpenShell → tool sandbox      │
@@ -121,10 +121,10 @@ For a private service CA, set `NODE_EXTRA_CA_CERTS` before starting Node.
 See [edge setup and deployment](deploy/README.md) for service registration, app
 configuration, secret placement and the Kubernetes application manifest.
 
-## Can I run an OpenWorker service locally without Kubernetes?
+## Can I run an Starsea service locally without Kubernetes?
 
 The [local Docker service playbook](../../../deploy/service/README.md) runs the
-OpenWorker API, controller, workers and PostgreSQL in Docker Compose. **It still
+Starsea API, controller, workers and PostgreSQL in Docker Compose. **It still
 requires a reachable OpenShell gateway backed by Kubernetes**, plus matching
 runner artifacts. It is useful if you already operate that gateway elsewhere,
 but it is not a standalone Kubernetes-free service installation.

@@ -15,7 +15,7 @@ from coworker.sandbox import settings
 def config_file(tmp_path, monkeypatch):
     target = tmp_path / "config.toml"
     monkeypatch.setattr(app_config, "global_config_path", lambda: target)
-    monkeypatch.delenv("OPENWORKER_SANDBOX_PROVIDER", raising=False)
+    monkeypatch.delenv("STARSEA_SANDBOX_PROVIDER", raising=False)
     return target
 
 
@@ -184,7 +184,7 @@ def test_a_missing_base_image_shows_as_needs_download_not_as_ready(config_file, 
     from coworker.sandbox import selection
     from coworker.sandbox.providers.openshell import IMAGE_MISSING_PREFIX
 
-    message = f"{IMAGE_MISSING_PREFIX} (about 5 GB, one time). Run `openworker machine sandbox setup`."
+    message = f"{IMAGE_MISSING_PREFIX} (about 5 GB, one time). Run `starsea machine sandbox setup`."
     monkeypatch.setattr(selection, "openshell_problem", lambda fresh=False: message)
     snap = settings.snapshot()
     row = next(p for p in snap["providers"] if p["name"] == "openshell")

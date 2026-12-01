@@ -76,7 +76,7 @@ def listing_day(monkeypatch):
 def manager(tmp_path, monkeypatch):
     for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "TOGETHER_API_KEY", "GEMINI_API_KEY"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setattr(SessionManager, "_ollama_alive", lambda self: False)
     monkeypatch.setattr(SessionManager, "_ollama_models", lambda self: [])
     monkeypatch.setattr(
@@ -1016,7 +1016,7 @@ def _engine(tmp_path, model, provider=None):
 
 
 def test_a_saved_window_beats_the_listing_and_the_listing_beats_the_catalog(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker import model_config
 
     live_models.use_facts_path(tmp_path / "facts.json")
@@ -1036,7 +1036,7 @@ def test_the_provider_overflow_error_teaches_the_window(tmp_path, monkeypatch):
     prompt and named 200,000 as its limit. The limit is saved as the model's window."""
     import asyncio
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker import model_config
     from coworker.providers import ModelCapabilities, ProviderClient
 
@@ -1058,7 +1058,7 @@ def test_the_provider_overflow_error_teaches_the_window(tmp_path, monkeypatch):
 
 
 def test_a_window_already_at_or_below_the_limit_is_left_alone(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker import model_config
 
     engine = _engine(tmp_path, "anthropic:claude-haiku-4-5")  # catalog: 200,000

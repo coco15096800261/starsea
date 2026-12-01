@@ -33,11 +33,11 @@ KEY_FILENAME = "machine.key"
 # ciphertext it cannot read (remote-home-design.md §Keys wallet).
 SEAL_KEY_FILENAME = "machine.seal.key"
 
-_SEAL_INFO = b"openworker-seal-v1"
+_SEAL_INFO = b"starsea-seal-v1"
 # Domain separator for the seal-key attestation: without it, an attacker who can
 # get the box to sign arbitrary bytes could forge an attestation from any
 # signature oracle. The identity key signs ONLY nonces and this tagged message.
-_SEAL_ATTEST_PREFIX = b"openworker-seal-attest-v1"
+_SEAL_ATTEST_PREFIX = b"starsea-seal-attest-v1"
 
 
 def _b64(data: bytes) -> str:

@@ -1,7 +1,7 @@
-# Token prices in USD per MILLION tokens, keyed by the OpenWorker model id (provider:model).
+# Token prices in USD per MILLION tokens, keyed by the Starsea model id (provider:model).
 #
 # Fields: input, output, cache_read, cache_write. cache_write is the 5-minute cache write
-# price; OpenWorker's usage does not distinguish 5-minute from 1-hour cache writes, so
+# price; Starsea's usage does not distinguish 5-minute from 1-hour cache writes, so
 # the cheaper rate is assumed. A model with no entry gets cost = null in summary.json and
 # in the trajectory; token counts are always recorded.
 #

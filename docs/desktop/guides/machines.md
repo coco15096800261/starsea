@@ -2,7 +2,7 @@
 
 Run agents on a VM or another computer while using the Desktop App as your control surface.
 
-A joined machine runs its own OpenWorker process and stores its conversations and files locally. It connects back to the Desktop App. You can start work there, follow the conversation and answer approvals from your laptop.
+A joined machine runs its own Starsea process and stores its conversations and files locally. It connects back to the Desktop App. You can start work there, follow the conversation and answer approvals from your laptop.
 
 <div class="app-screenshot screenshot-machines">
 
@@ -14,11 +14,11 @@ A joined machine runs its own OpenWorker process and stores its conversations an
 
 ## Prepare the machine
 
-Use a supported Linux or macOS machine that you control, with disk space, network access and the tools your task needs. On that machine, install the headless OpenWorker program:
+Use a supported Linux or macOS machine that you control, with disk space, network access and the tools your task needs. On that machine, install the headless Starsea program:
 
 ```sh
 curl -fsSL https://openworker.com/install.sh | sh
-openworker machine status
+starsea machine status
 ```
 
 The installer chooses the supported package for that system and explains any PATH or prerequisite steps. A VM subscription or cloud account is not created by this command; provision and secure the machine separately.
@@ -46,10 +46,10 @@ For a private VPN, follow the app's opt-in listening instructions and use the pr
 
 ## Enroll it
 
-Opening **Add a machine…** creates a short-lived, one-use enrollment command. Run that command on the intended machine and verify its displayed fingerprint against `openworker machine status` there.
+Opening **Add a machine…** creates a short-lived, one-use enrollment command. Run that command on the intended machine and verify its displayed fingerprint against `starsea machine status` there.
 
 ```sh
-openworker join http://127.0.0.1:8765/j/<one-time-token> --name=my-machine
+starsea join http://127.0.0.1:8765/j/<one-time-token> --name=my-machine
 ```
 
 The command above is a shape example; copy the real command from your app. Treat it as a credential while it is valid. Don't put enrollment links in screenshots, source control or bug reports.
@@ -67,7 +67,7 @@ Connector transfer is capability-dependent. Some account types need their own si
 On a Linux machine, the service command configures the supported user service:
 
 ```sh
-openworker machine service install
+starsea machine service install
 ```
 
 Check its instructions for running across logouts. On a systemd machine, user lingering may require an administrator. Keep any SSH tunnel or VPN path available as well.

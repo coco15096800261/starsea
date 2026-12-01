@@ -1,6 +1,6 @@
 {
   "scripted": true,
-  "runner": "/absolute/path/to/matching/linux/openworker",
+  "runner": "/absolute/path/to/matching/linux/starsea",
   "openshell": {
     "endpoint": "https://host.docker.internal:49404",
     "tls_server_name": "your-verified-gateway-certificate-name",

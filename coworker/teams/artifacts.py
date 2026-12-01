@@ -44,7 +44,7 @@ def artifact_tools(store, attachments, *, space, actor, roots, team_identity, ta
 
     def attach_file(item: int, path: str, caption: str = "", artifact_id: str = "") -> dict:
         """Publish an image or report (UTF-8 txt/md/log/csv/json, or PDF; <=10MB)
-        from your granted directories to OpenWorker's immutable managed store.
+        from your granted directories to Starsea's immutable managed store.
         ALL current teammates can read it, including siblings not assigned this
         item. Empty artifact_id creates an artifact; a returned artifact_id creates
         its next version on the SAME item without overwriting older evidence.

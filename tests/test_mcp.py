@@ -40,7 +40,7 @@ def _fake_tool(name, schema=None, description="desc"):
 
 # -- config --------------------------------------------------------------------
 def test_load_merges_global_and_workspace(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     _write_json(
         tmp_path / "state" / "mcp.json",
         {
@@ -75,7 +75,7 @@ def test_load_merges_global_and_workspace(tmp_path, monkeypatch):
 
 def test_untrusted_workspace_mcp_ignored(tmp_path, monkeypatch):
     """#213: a cloned repo's `.coworker/mcp.json` must not load until trust."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     _write_json(
         tmp_path / "state" / "mcp.json",
         {
@@ -123,7 +123,7 @@ async def test_prepare_mcp_tools_does_not_spawn_untrusted_workspace(
     tmp_path, monkeypatch
 ):
     """End-to-end for #213: untrusted workspace MCP never reaches MCPManager.ensure."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "cloned-repo"
     _write_json(
         ws / ".coworker" / "mcp.json",
@@ -162,7 +162,7 @@ async def test_prepare_mcp_tools_does_not_spawn_untrusted_workspace(
 
 
 def test_var_resolution(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("DOCS_TOKEN", "sekret")
     _write_json(
         tmp_path / "state" / "mcp.json",
@@ -258,7 +258,7 @@ async def test_remote_tool_routing_is_not_overridable_by_arguments():
 
 # -- REST ----------------------------------------------------------------------
 def test_rest_crud(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(data_dir=tmp_path / "data")
     client = TestClient(create_app(manager))
 
@@ -312,7 +312,7 @@ async def test_prepare_records_failure_status_and_session_notice(
 ):
     """A crashing global server surfaces: last_error + status=error + one-shot
     session failure drain — instead of the pre-drill silent skip."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     _write_json(
         tmp_path / "state" / "mcp.json",
         {
@@ -350,7 +350,7 @@ async def test_prepare_records_failure_status_and_session_notice(
 async def test_connect_mcp_failure_includes_stderr_tail(tmp_path, monkeypatch):
     """The Test button's connect path reports the same stderr evidence as the
     session path — a crashing stdio server yields error + status=error."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     _write_json(
         tmp_path / "state" / "mcp.json",
         {
@@ -399,7 +399,7 @@ async def test_connect_mcp_http_401_sets_auth_hint(tmp_path, monkeypatch):
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Deny)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
-        monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+        monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
         _write_json(
             tmp_path / "state" / "mcp.json",
             {
@@ -429,7 +429,7 @@ async def test_connect_mcp_http_401_sets_auth_hint(tmp_path, monkeypatch):
 def test_last_test_at_persists_and_clears_on_delete(tmp_path, monkeypatch):
     """The "Ready · tested ⟨when⟩" claim lives in prefs: it survives a manager
     restart and is dropped with the server (a re-add is not pre-trusted)."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     _write_json(
         tmp_path / "state" / "mcp.json",
         {"mcpServers": {"fs": {"command": "echo", "enabled": True}}},

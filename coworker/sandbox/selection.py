@@ -3,7 +3,7 @@
 - An explicit choice (the environment variable, or `sandbox_provider` in the machine's
   config.toml) is obeyed. If it says `openshell` and OpenShell is not usable, sessions are
   REFUSED: a silent fallback would hide the loss of protection.
-- With no choice made: a headless machine (`openworker up`) uses OpenShell when it is
+- With no choice made: a headless machine (`starsea up`) uses OpenShell when it is
   installed and running, and otherwise runs `direct` with a loud warning. Anything else
   (the desktop app, the terminal app, tests) runs `direct`, as it always has.
 """
@@ -18,7 +18,7 @@ from typing import Optional
 
 from .workspace import DIRECT, OPENSHELL, PROVIDER_ENV, RUNNER_LOCAL, SEATBELT, WINDOWS
 
-HEADLESS_ENV = "OPENWORKER_HEADLESS"  # set by `openworker up` / `join` for their process
+HEADLESS_ENV = "STARSEA_HEADLESS"  # set by `starsea up` / `join` for their process
 KNOWN = (DIRECT, SEATBELT, WINDOWS, OPENSHELL, RUNNER_LOCAL)
 _PROBE_SECONDS = 30.0
 
@@ -99,5 +99,5 @@ def select(configured: Optional[str] = None, *, headless: Optional[bool] = None)
 
 
 def unprotected_warning(problem: str) -> str:
-    hint = "" if "sandbox setup" in problem else " Run `openworker machine sandbox setup` to protect this machine."
+    hint = "" if "sandbox setup" in problem else " Run `starsea machine sandbox setup` to protect this machine."
     return f"WARNING: agents on this machine run WITHOUT a sandbox (direct mode). {problem}{hint}"

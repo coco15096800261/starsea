@@ -343,7 +343,7 @@ def build_engine(
             import tempfile
 
             spill_dir = (
-                Path(tempfile.gettempdir()) / "openworker" / f"tool-output-{os.getpid()}"
+                Path(tempfile.gettempdir()) / "starsea" / f"tool-output-{os.getpid()}"
             ).resolve()
     # Registered, not created: the folder appears on disk only when something is spilled.
     if root_list and not any(_is_within(spill_dir, r.path) for r in root_list):
@@ -444,7 +444,7 @@ def build_engine(
             )
         )
     # Web search + fetch: research tools for every agent (keyless DuckDuckGo default),
-    # unless the caller withheld them (`openworker run --no-web-tools`).
+    # unless the caller withheld them (`starsea run --no-web-tools`).
     if web_tools:
         registry.register(make_web_search_tool(secrets))
         registry.register(make_web_fetch_tool(secrets))
@@ -701,7 +701,7 @@ def build_engine(
             text = sandbox_ctx()
             if text:
                 parts.append(text)
-        # OpenWorker itself inside an OpenShell sandbox: what a blocked request looks like
+        # Starsea itself inside an OpenShell sandbox: what a blocked request looks like
         # and what to do. Read each turn, since the policy skill can appear mid-session.
         eng = _engine_box[0] if _engine_box else None
         openshell_ctx = _openshell.context(

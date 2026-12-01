@@ -18,7 +18,7 @@ Browser ── HTTPS ──> Node UI + HTTP API ── private stdio ──> Rus
 ```
 
 Start with one service and one replica. This is a managed harness process,
-not an OpenWorker service cluster. No OpenWorker checkout, Rust compiler or
+not an Starsea service cluster. No Starsea checkout, Rust compiler or
 OpenShell installation is needed for this application-owned-input example.
 Enable coding tools or isolated execution only when the product requires them.
 
@@ -26,7 +26,7 @@ Enable coding tools or isolated execution only when the product requires them.
 
 Pin the SDK version from `installation.json` and commit the app's lockfile.
 Keep the SDK in production dependencies. Start one harness per application
-process with an absolute `OPENWORKER_STATE_DIR`, for example `/data/harness`.
+process with an absolute `STARSEA_STATE_DIR`, for example `/data/harness`.
 Configure its provider from runtime secrets, create the agent, and await
 `agent.ready()` before accepting agent work. Re-supply memory-only provider
 credentials on every restart. Pass the state directory into `Harness.start`;
@@ -74,7 +74,7 @@ the Linux native runtime automatically. The slim-image runtime stage installs
 host node_modules. The final image needs neither Rust nor Electron. Keep model
 keys out of Docker build arguments, layers and committed configuration.
 
-Use `docker build -t my-openworker-app .` and test with a disposable named volume,
+Use `docker build -t my-starsea-app .` and test with a disposable named volume,
 runtime-only variables and a loopback model fixture if no live key is available.
 A local Docker test establishes container behavior, not live Railway qualification.
 
@@ -94,7 +94,7 @@ Configure the following on the chosen service before its first public deployment
 | Start command | Use the image's direct Node command, or the app's equivalent |
 | Healthcheck | `/health`; allow enough time for SDK initialization |
 | Volume | Mount at `/data`; create application state directories at startup |
-| Harness state | `OPENWORKER_STATE_DIR=/data/harness` |
+| Harness state | `STARSEA_STATE_DIR=/data/harness` |
 | Application state | e.g. `/data/app`; persist conversation ownership and uploads |
 | Provider | Exact model ID and provider secrets as runtime service variables |
 | Access | App authentication; a private demo may use `APP_ACCESS_TOKEN` |
@@ -115,7 +115,7 @@ Set explicit service CPU and memory limits suited to the app, and inspect worksp
 usage after deployment. For a temporary test, agree on whether to keep it running
 or remove it after qualification; do not delete a demo the user wants to try.
 For horizontal scaling, decide on external storage, session routing and workers
-or an OpenWorker service deployment as a separate architecture change.
+or an Starsea service deployment as a separate architecture change.
 
 ## Deploy and verify
 

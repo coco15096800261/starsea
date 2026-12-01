@@ -35,7 +35,7 @@ pub fn remote_placements(
             "$NATIVE" if bundle.registry_digest.is_some()
                 && bundle.tools.bindings.values().filter(|b| b.server == *id)
                     .all(|b| bundle.registry.native(&b.tool).is_some()) => Placement::Host,
-            _ => bail!("Remote profile requires image-bundled OpenWorker tools or explicitly registered native callbacks"),
+            _ => bail!("Remote profile requires image-bundled Starsea tools or explicitly registered native callbacks"),
         };
         Ok((id.clone(), placement))
     }).collect()

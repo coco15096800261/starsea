@@ -51,7 +51,7 @@ const SETTINGS = {
   source: "store",
   onboarded: true,
   surfaces: { cowork: true, chat: false, code: true },
-  scratch_base: "~/OpenWorker",
+  scratch_base: "~/Starsea",
   secrets_path: "/tmp/secrets.json",
 } as unknown as ModelSettings;
 

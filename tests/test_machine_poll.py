@@ -134,7 +134,7 @@ def test_make_adapter_prefers_poll_transport_on_boxes(tmp_path):
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path)
     app = create_app(manager)
     with TestClient(app) as c:
@@ -398,7 +398,7 @@ async def test_github_frame_is_a_mention_for_the_router(tmp_path):
             "owner_repo": "o/r",
             "number": 1,
             "sender": "rohit",
-            "body": "@openworker-agent do the thing",
+            "body": "@starsea-agent do the thing",
         }
     )
     assert seen and seen[0].mentions_me is True

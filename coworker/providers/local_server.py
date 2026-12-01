@@ -1,6 +1,6 @@
 """llama.cpp, vLLM, LM Studio, Jan, Docker Model Runner and mlx-lm: servers the user
 starts, reached through their OpenAI-compatible `/v1`. One module for all of them, since
-OpenWorker treats them the same way and they differ only in what they report about
+Starsea treats them the same way and they differ only in what they report about
 themselves.
 
 - llama.cpp `llama-server`: `localhost:8080` by default; `/v1/models` lists the loaded
@@ -25,7 +25,7 @@ themselves.
   read 2026-10-26) — the same port as llama.cpp, so the help says to move one of them.
 
 None of them tells the harness what the machine is; that is local_machine.py. All may take
-an API key; without one any value is accepted, and OpenWorker sends a placeholder.
+an API key; without one any value is accepted, and Starsea sends a placeholder.
 """
 
 from __future__ import annotations

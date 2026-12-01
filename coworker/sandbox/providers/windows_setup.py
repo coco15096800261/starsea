@@ -1,6 +1,6 @@
 """The one-time setup for the full Windows sandbox (design doc, section 7 step 3 and 3d).
 
-`openworker machine sandbox setup` on Windows runs ONE elevated PowerShell script (one UAC
+`starsea machine sandbox setup` on Windows runs ONE elevated PowerShell script (one UAC
 prompt) that:
 1. creates TWO hidden local accounts with random passwords nobody sees: `OWSandboxOpenNet`
    (the `open` network profile: no rules at all) and `OWSandboxClosedNet` (the allow-list
@@ -11,12 +11,12 @@ prompt) that:
 3. writes one Windows Firewall rule that blocks every OUTBOUND connection for the closed
    account, and, with `windows_wfp.py`, the loopback filters that close every local port
    to it except the proxy's range (Windows Firewall does not look at loopback);
-4. stores the passwords in `C:\\ProgramData\\OpenWorker\\sandbox\\account.cred`, readable by
+4. stores the passwords in `C:\\ProgramData\\Starsea\\sandbox\\account.cred`, readable by
    the user who ran setup, Administrators and SYSTEM, and by nobody else (the sandbox
    accounts cannot read it);
-5. makes `C:\\ProgramData\\OpenWorker\\sandbox\\sandboxes`, where each sandbox gets its
+5. makes `C:\\ProgramData\\Starsea\\sandbox\\sandboxes`, where each sandbox gets its
    private folder (the user's own temp folder is inside the profile the accounts cannot see);
-6. removes what an earlier setup or spike left (`OpenWorkerSandbox`, its rule), and records
+6. removes what an earlier setup or spike left (`StarseaSandbox`, its rule), and records
    what it changed in `setup.json`, so `remove` can undo exactly that.
 
 The provider reads `account(kind)` at start; without it the sandbox is not usable and
@@ -37,16 +37,16 @@ from .. import netproxy
 
 OPEN, CLOSED = "open", "closed"
 ACCOUNTS = {OPEN: "OWSandboxOpenNet", CLOSED: "OWSandboxClosedNet"}  # 20 characters at most
-LEGACY_ACCOUNTS = ("OpenWorkerSandbox", "OwSandbox")  # the first build and the spike
-ROOT = Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "OpenWorker" / "sandbox"
+LEGACY_ACCOUNTS = ("StarseaSandbox", "OwSandbox")  # the first build and the spike
+ROOT = Path(os.environ.get("ProgramData", r"C:\ProgramData")) / "Starsea" / "sandbox"
 SANDBOXES = ROOT / "sandboxes"
 CRED_FILE = ROOT / "account.cred"
 STATE_FILE = ROOT / "setup.json"
-FIREWALL_RULE = "OpenWorker sandbox: closed account has no outbound network"  # no comma: the scripts split lists on it
+FIREWALL_RULE = "Starsea sandbox: closed account has no outbound network"  # no comma: the scripts split lists on it
 LEGACY_RULES = (
-    "OpenWorker sandbox: block outbound",
-    "OpenWorker sandbox: no network",
-    "OpenWorker sandbox: no other local port",
+    "Starsea sandbox: block outbound",
+    "Starsea sandbox: no network",
+    "Starsea sandbox: no other local port",
     # the first two-account build's rule had a comma in its name; the scripts remove it by wildcard
 )
 SETUP_VERSION = 2
@@ -75,7 +75,7 @@ foreach ($name in ($Legacy -split ",")) {
 foreach ($name in ($LegacyRules -split ";")) {
   if ($name -and (Get-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue)) { Remove-NetFirewallRule -DisplayName $name; $changed += "removed-legacy-rule" }
 }
-Get-NetFirewallRule -DisplayName "OpenWorker sandbox: closed account*" -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -ne $Rule } | ForEach-Object { Remove-NetFirewallRule -DisplayName $_.DisplayName; $changed += "removed-legacy-rule" }
+Get-NetFirewallRule -DisplayName "Starsea sandbox: closed account*" -ErrorAction SilentlyContinue | Where-Object { $_.DisplayName -ne $Rule } | ForEach-Object { Remove-NetFirewallRule -DisplayName $_.DisplayName; $changed += "removed-legacy-rule" }
 
 # 1. The accounts, each with a password that exists only in this process and in the credential file.
 function New-Password {
@@ -96,8 +96,8 @@ function Ensure-Account([string]$name, [string]$description, [string]$password) 
   return (Get-LocalUser -Name $name).SID.Value
 }
 $openPassword = New-Password; $closedPassword = New-Password
-$openSid = Ensure-Account $OpenAccount "OpenWorker sandbox account (network open)" $openPassword
-$closedSid = Ensure-Account $ClosedAccount "OpenWorker sandbox account (allow list only)" $closedPassword
+$openSid = Ensure-Account $OpenAccount "Starsea sandbox account (network open)" $openPassword
+$closedSid = Ensure-Account $ClosedAccount "Starsea sandbox account (allow list only)" $closedPassword
 $changed += "userlist"
 
 # 2. No remote desktop, no network (share) logon, no service logon, for both.
@@ -119,7 +119,7 @@ $changed += "logon-rights"
 #    proxy's ports (WFP filters). The open account gets no rules at all.
 Remove-NetFirewallRule -DisplayName $Rule -ErrorAction SilentlyContinue
 New-NetFirewallRule -DisplayName $Rule -Direction Outbound -Action Block -Profile Any -Enabled True `
-  -LocalUser "D:(A;;CC;;;$closedSid)" -Description "OpenWorker: the closed sandbox account reaches the network only through the allow-list proxy on this machine." | Out-Null
+  -LocalUser "D:(A;;CC;;;$closedSid)" -Description "Starsea: the closed sandbox account reaches the network only through the allow-list proxy on this machine." | Out-Null
 $changed += "firewall"
 $wfpArgs = @(); if ($WfpArg) { $wfpArgs += $WfpArg }
 $wfpOut = & $WfpExe @wfpArgs add --sid $closedSid --port-low $PortLow --port-high $PortHigh 2>&1 | Out-String
@@ -155,7 +155,7 @@ param([string]$Root, [string]$Rule, [string]$Accounts, [string]$LegacyRules, [st
 $ErrorActionPreference = "Continue"
 Remove-NetFirewallRule -DisplayName $Rule -ErrorAction SilentlyContinue
 foreach ($name in ($LegacyRules -split ";")) { if ($name) { Remove-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue } }
-Get-NetFirewallRule -DisplayName "OpenWorker sandbox: closed account*" -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
+Get-NetFirewallRule -DisplayName "Starsea sandbox: closed account*" -ErrorAction SilentlyContinue | Remove-NetFirewallRule -ErrorAction SilentlyContinue
 $wfpArgs = @(); if ($WfpArg) { $wfpArgs += $WfpArg }
 & $WfpExe @wfpArgs remove 2>&1 | Out-Null
 $userlist = "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon\SpecialAccounts\UserList"
@@ -207,12 +207,12 @@ def problem() -> Optional[str]:
     """Why the Windows sandbox cannot be used by this user right now, or None."""
     recorded = state()
     if not recorded:
-        return "the one-time setup has not run on this PC (`openworker machine sandbox setup`)"
+        return "the one-time setup has not run on this PC (`starsea machine sandbox setup`)"
     if not current():
-        return "an older setup is recorded on this PC; run `openworker machine sandbox setup` again"
+        return "an older setup is recorded on this PC; run `starsea machine sandbox setup` again"
     for kind in (OPEN, CLOSED):
         if account(kind) is None:
-            return f"the sandbox account for the {kind} network mode is not usable by this user; run `openworker machine sandbox setup` again"
+            return f"the sandbox account for the {kind} network mode is not usable by this user; run `starsea machine sandbox setup` again"
     return None
 
 
@@ -301,7 +301,7 @@ def can_elevate() -> bool:
 
 
 NOT_SET_UP, OLDER, BROKEN, READY = "not_set_up", "older", "broken", "ready"
-SETUP_COMMAND = "openworker machine sandbox setup"
+SETUP_COMMAND = "starsea machine sandbox setup"
 
 
 def info() -> dict[str, Any]:
@@ -383,9 +383,9 @@ def checks() -> list[tuple[str, bool, str]]:
     recorded = state()
     rows: list[tuple[str, bool, str]] = []
     if recorded and not current():
-        rows.append(("the sandbox accounts exist (setup has run)", False, "an older setup is recorded; run `openworker machine sandbox setup` again"))
+        rows.append(("the sandbox accounts exist (setup has run)", False, "an older setup is recorded; run `starsea machine sandbox setup` again"))
         return rows
-    rows.append(("the sandbox accounts exist (setup has run)", bool(recorded), "" if recorded else "run `openworker machine sandbox setup`"))
+    rows.append(("the sandbox accounts exist (setup has run)", bool(recorded), "" if recorded else "run `starsea machine sandbox setup`"))
     if not recorded:
         return rows
     usable = account(OPEN) is not None and account(CLOSED) is not None

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Starsea Harness Builder"
+  short_description: "Build desktop and web apps with the Starsea SDK"
+  default_prompt: "Use $starsea-harness-builder to build an app with Starsea and explain the SDK integration."

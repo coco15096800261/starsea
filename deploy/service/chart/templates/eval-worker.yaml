@@ -26,7 +26,7 @@ spec:
         - name: scorer
           image: {{ .Values.image | quote }}
           imagePullPolicy: IfNotPresent
-          command: [/bin/sh, /opt/openworker/entrypoint.sh]
+          command: [/bin/sh, /opt/starsea/entrypoint.sh]
           args: [eval-worker, --health-listen, "127.0.0.1:8082"]
           readinessProbe:
             exec: {command: [curl, --silent, --fail, --max-time, "2", "http://127.0.0.1:8082/readyz"]}
@@ -35,7 +35,7 @@ spec:
           resources: {{ .Values.evalWorker.resources | toYaml | nindent 12 }}
           {{- if and $judge .Values.secrets.modelRegistry }}
           env:
-            - name: OPENWORKER_MODEL_REGISTRY_KEY
+            - name: STARSEA_MODEL_REGISTRY_KEY
               valueFrom: {secretKeyRef: {name: {{ .Values.secrets.modelRegistry | quote }}, key: registry-key}}
           {{- end }}
           volumeMounts:

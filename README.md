@@ -1,24 +1,24 @@
-<h1 align="center">OpenWorker</h1>
+<h1 align="center">Starsea</h1>
 
 <p align="center"><strong>A Desktop App for everyday work.<br>A Harness SDK to power your AI ideas.</strong></p>
 
-<p align="center"><strong><a href="https://openworker.com">openworker.com</a></strong> · <a href="#use-the-openworker-desktop-app">Desktop App</a> · <a href="#build-agentic-apps-using-openworker-harness-sdk">Harness SDK</a> · <a href="https://github.com/andrewyng/openworker/issues">Issues</a></p>
+<p align="center"><strong><a href="https://openworker.com">openworker.com</a></strong> · <a href="#use-the-starsea-desktop-app">Desktop App</a> · <a href="#build-agentic-apps-using-starsea-harness-sdk">Harness SDK</a> · <a href="https://github.com/andrewyng/starsea/issues">Issues</a></p>
 
-<p align="center"><a href="https://trendshift.io/repositories/91434?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-91434" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/91434/daily" alt="andrewyng%2Fopenworker | Trendshift" width="250" height="55"/></a></p>
+<p align="center"><a href="https://trendshift.io/repositories/91434?utm_source=trendshift-badge&amp;utm_medium=badge&amp;utm_campaign=badge-trendshift-91434" target="_blank" rel="noopener noreferrer"><img src="https://trendshift.io/api/badge/trendshift/repositories/91434/daily" alt="andrewyng%2Fstarsea | Trendshift" width="250" height="55"/></a></p>
 
-Use the **OpenWorker Desktop App** to research, write, review code, and carry out tasks across the tools you already use. Or build your own agentic desktop and web apps with the **OpenWorker Harness SDK**.
+Use the **Starsea Desktop App** to research, write, review code, and carry out tasks across the tools you already use. Or build your own agentic desktop and web apps with the **Starsea Harness SDK**.
 
 Bring your choice of cloud or local models. Set permissions for your agents and decide which actions need your approval.
 
-> This README mainly covers the **OpenWorker Desktop App**. For SDK setup, examples and architecture, see the [**OpenWorker Harness SDK README**](harness/README.md).
+> This README mainly covers the **Starsea Desktop App**. For SDK setup, examples and architecture, see the [**Starsea Harness SDK README**](harness/README.md).
 
-## Use the OpenWorker Desktop App
+## Use the Starsea Desktop App
 
 An AI coworker for your everyday work. Go from a request to a prepared brief, an organized folder, or a reviewed pull request.
 
 It runs on your machine. Bring your own model key or run locally with Ollama, and choose which integrations it can access. Commands can run inside an [NVIDIA OpenShell](docs/openshell.md) sandbox. See [Governed by design](#governed-by-design) for its approval and safety controls.
 
-[![How the OpenWorker Desktop App works](docs/assets/how-it-works.png)](https://openworker.com)
+[![How the Starsea Desktop App works](docs/assets/how-it-works.png)](https://openworker.com)
 
 <a id="download"></a>
 
@@ -30,13 +30,13 @@ It runs on your machine. Bring your own model key or run locally with Ollama, an
 
 Open the app, add a model key (or point it at Ollama), and ask for something real.
 
-The OpenWorker Desktop App is in open beta and supports automatic updates. [Issues](https://github.com/andrewyng/openworker/issues) welcome as we polish rough edges.
+The Starsea Desktop App is in open beta and supports automatic updates. [Issues](https://github.com/andrewyng/starsea/issues) welcome as we polish rough edges.
 
-<a id="build-with-the-openworker-harness-sdk"></a>
+<a id="build-with-the-starsea-harness-sdk"></a>
 
-## Build agentic apps using OpenWorker Harness SDK
+## Build agentic apps using Starsea Harness SDK
 
-Bring agentic capabilities to your own desktop app, web app or local utility. Build the product experience while OpenWorker handles the agent loop, tool calls, approvals, streaming and durable sessions.
+Bring agentic capabilities to your own desktop app, web app or local utility. Build the product experience while Starsea handles the agent loop, tool calls, approvals, streaming and durable sessions.
 
 Use the TypeScript SDK from npm, or embed the Rust engine in your application. Start with one agent. Add sub-agents, teams, OpenShell sandboxing and observability as your application grows.
 
@@ -49,7 +49,7 @@ npm install @openworkerai/harness-sdk
 [Web guide](docs/harness/guides/server.md) ·
 [Build with Codex or Claude Code](skills/README.md)
 
-The rest of this README focuses on the OpenWorker Desktop App. For SDK documentation, continue with the [Harness SDK README](harness/README.md).
+The rest of this README focuses on the Starsea Desktop App. For SDK documentation, continue with the [Harness SDK README](harness/README.md).
 
 <a id="use-cases"></a>
 <a id="desktop-app-use-cases"></a>
@@ -57,12 +57,12 @@ The rest of this README focuses on the OpenWorker Desktop App. For SDK documenta
 
 ## What you can do with the Desktop App
 
-| Your work | How OpenWorker helps |
+| Your work | How Starsea helps |
 |---|---|
 | **Research and create** | Turn notes, files and research into briefs, documents, spreadsheets and reports. |
 | **Review security risks** | Scan code and dependencies, review cloud configuration, and investigate incidents. Proposed code fixes are re-scanned and reviewed before approval. |
 | **Work across your tools** | Bring together GitHub, Slack, email, calendars and other connected apps. Add tools through MCP. |
-| **Delegate from Slack** | Mention `@OpenWorker`; the task runs on your desktop and the reply returns to the thread. |
+| **Delegate from Slack** | Mention `@Starsea`; the task runs on your desktop and the reply returns to the thread. |
 | **Automate recurring work** | Schedule morning briefs, weekly reports and other repeatable tasks, with transcripts to review. |
 | **Choose your model** | Connect a cloud provider or use a local model through Ollama and other compatible servers. |
 | **Control agent actions** | Review approvals, inspect recorded actions, and isolate supported commands with OpenShell or platform sandboxing. |
@@ -115,7 +115,7 @@ See [Desktop App model setup](docs/desktop-models.md) for provider options, acco
 
 ## Desktop App privacy
 
-The OpenWorker Desktop App is local-first. Everything lives on your machine: the agent loop, your conversations, connector tokens, and model keys - all in the app's local secret store. The only cloud piece is a small service that brokers OAuth handshakes for connectors. You can always use the App without signing-in - use the connectors via manually-created credentials/API-keys.
+The Starsea Desktop App is local-first. Everything lives on your machine: the agent loop, your conversations, connector tokens, and model keys - all in the app's local secret store. The only cloud piece is a small service that brokers OAuth handshakes for connectors. You can always use the App without signing-in - use the connectors via manually-created credentials/API-keys.
 
 ## Documentation
 
@@ -143,7 +143,7 @@ Under the hood:
 
 ```text
 ┌────────────────────────────────────────────────┐
-│              OpenWorker Desktop App            │  native shell + GUI
+│              Starsea Desktop App            │  native shell + GUI
 ├────────────────────────────────────────────────┤
 │           local agent server (Python)          │  engine · tools · connectors - built on aisuite
 ├───────────────┬────────────────┬───────────────┤
@@ -156,8 +156,8 @@ Under the hood:
 Prerequisites: Python 3.10+, Node 20+, and (for the desktop shell) the Rust toolchain via [rustup](https://rustup.rs/).
 
 ```shell
-git clone https://github.com/andrewyng/openworker
-cd openworker
+git clone https://github.com/andrewyng/starsea
+cd starsea
 
 # 1. One-time bootstrap - creates the Python venv at .venv
 #    (on Windows, run from Git Bash or WSL)
@@ -175,7 +175,7 @@ npm run dev        # browser UI on the Vite dev port
 
 The standalone server creates a per-launch token at
 `<state-dir>/sidecar-8765.token`; Vite reads that user-only file when it starts.
-For direct API calls, send its value in the `X-OpenWorker-Token` header. The
+For direct API calls, send its value in the `X-Starsea-Token` header. The
 desktop app uses an in-memory launch token instead and never writes it to disk.
 
 To run the full desktop app instead of the browser UI, replace step 3 with `npm run tauri dev` (from `surfaces/gui/`) - the Tauri shell launches the window and supervises the server itself.
@@ -198,13 +198,13 @@ Tests: `.venv/bin/pytest` (server), `npm test` and `npm run e2e` in `surfaces/gu
 
 ## Built on aisuite
 
-The OpenWorker Desktop App's engine is built on [**aisuite**](https://github.com/andrewyng/aisuite), a lightweight Python library providing a unified chat-completions API across LLM providers and an agents layer with tools, toolkits, and MCP support. If you want to build your own agent harness rather than use ours, start there; this repo is a working reference for what aisuite can carry.
+The Starsea Desktop App's engine is built on [**aisuite**](https://github.com/andrewyng/aisuite), a lightweight Python library providing a unified chat-completions API across LLM providers and an agents layer with tools, toolkits, and MCP support. If you want to build your own agent harness rather than use ours, start there; this repo is a working reference for what aisuite can carry.
 
-OpenWorker was originally developed inside the aisuite repository before moving to its own home here; thanks to the aisuite contributors whose work it builds on.
+Starsea was originally developed inside the aisuite repository before moving to its own home here; thanks to the aisuite contributors whose work it builds on.
 
 ## Contributing
 
-Contributions and bug reports are welcome - open an [issue](https://github.com/andrewyng/openworker/issues) or a pull request. The app updates itself, so fixes reach installs quickly.
+Contributions and bug reports are welcome - open an [issue](https://github.com/andrewyng/starsea/issues) or a pull request. The app updates itself, so fixes reach installs quickly.
 For any PR, please attach screenshots of what was broken and how it is fixed now. We will shortly add features that you can contribute to.
 Please note that we are actively developing based off a internal list and goal, so we may not approve PRs that add features that are already under-development or deviates from our vision.
 

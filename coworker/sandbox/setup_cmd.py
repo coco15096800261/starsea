@@ -1,4 +1,4 @@
-"""`openworker machine sandbox status|setup`: get a machine ready to run agents in
+"""`starsea machine sandbox status|setup`: get a machine ready to run agents in
 OpenShell sandboxes (design doc, ruling 23).
 
 `setup` shows every change before it makes it and asks first (or `--yes`). Someone who
@@ -17,7 +17,7 @@ user to run, and the job stops there until "check again". A Mac needs no adminis
 Homebrew installs OpenShell as the user, and there is no linger. The app never asks for,
 sees or stores a password.
 
-Hidden from `openworker --help` until it has been tried on a fresh machine.
+Hidden from `starsea --help` until it has been tried on a fresh machine.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ from .selection import openshell_problem, select
 
 _INSTALLER = "https://raw.githubusercontent.com/NVIDIA/OpenShell/main/install.sh"
 # Where the page's "Guide" links point: how OpenShell fits, what a machine needs, setup.
-GUIDE_URL = "https://github.com/andrewyng/openworker/blob/main/docs/openshell.md"
+GUIDE_URL = "https://github.com/andrewyng/starsea/blob/main/docs/openshell.md"
 DOCKER_INSTALL_URL = "https://docs.docker.com/engine/install/"
 DOCKER_DESKTOP_URL = "https://docs.docker.com/desktop/setup/install/mac-install/"
 # What a Mac user is told when Docker Desktop's Linux kernel lacks Landlock (engine 28.0.4,
@@ -289,7 +289,7 @@ def steps() -> list[Step]:
         grpc_ok = True
     except ImportError:
         grpc_ok = False
-    out.append(Step("grpcio", ROWS["grpcio"], grpc_ok, command="" if grpc_ok else "pip install 'openworker[openshell]'"))
+    out.append(Step("grpcio", ROWS["grpcio"], grpc_ok, command="" if grpc_ok else "pip install 'starsea[openshell]'"))
     configured = app_config.load_config().sandbox_provider
     # The hint reads as a sentence: "not set" or "set to X", never Python's None.
     config_hint = "" if configured == "openshell" else (f"set to {configured!r}" if configured else "not set") + " (`setup` sets it)"
@@ -582,7 +582,7 @@ def setup(*, yes: bool = False, ask: Optional[Callable[[str], bool]] = None, pri
     if sys.platform == "win32":
         return windows_setup_command(confirm=confirm, print_fn=print_fn)
     if not sys.platform.startswith("linux"):
-        print_fn("`sandbox setup` configures a Linux machine. On a Mac, install OpenShell yourself and use `openworker machine sandbox status`.")
+        print_fn("`sandbox setup` configures a Linux machine. On a Mac, install OpenShell yourself and use `starsea machine sandbox status`.")
         # The one step that is the same on a Mac with Docker Desktop: the image download.
         rows = {what: ok for what, ok, _ in checks()}
         stop = _offer_image_download(rows, confirm, print_fn)

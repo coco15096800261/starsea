@@ -1,9 +1,9 @@
 # Build a web app that answers questions about a PDF
 
-Learn OpenWorker by building **PDF Notes**, a working web app.
+Learn Starsea by building **PDF Notes**, a working web app.
 We'll walk through the important SDK calls, from creating an agent to streaming
 its responses and deploying your application. Follow the snippets yourself, or
-use the OpenWorker skill to build it with Codex or Claude Code.
+use the Starsea skill to build it with Codex or Claude Code.
 
 ## What you'll build
 
@@ -31,7 +31,7 @@ The app supplies the document, so this example's agent needs no tools.
 
 ## Build with your coding agent
 
-Install the shared [OpenWorker app-building skill](../../../skills/README.md),
+Install the shared [Starsea app-building skill](../../../skills/README.md),
 then paste this prompt into Codex or Claude Code in your app project:
 
 ```text
@@ -43,7 +43,7 @@ agent and session code, and prepare container deployment files.
 <details><summary>Install the skill for this project</summary>
 
 Run one of these commands from your app project to install the latest published
-skill. No OpenWorker repository checkout is required.
+skill. No Starsea repository checkout is required.
 
 <!-- sdk-install-tabs -->
 

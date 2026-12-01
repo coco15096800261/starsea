@@ -1,11 +1,11 @@
 # Private Kubernetes cluster
 
-Run the OpenWorker service in a Kubernetes cluster you operate—on premises or in
+Run the Starsea service in a Kubernetes cluster you operate—on premises or in
 your own cloud network. Your application connects to the service API; workers run
 the agent loop, and NVIDIA OpenShell hosts sandboxed tool execution.
 
 ```text
-Your application → OpenWorker API → Agent workers
+Your application → Starsea API → Agent workers
                          │                │
                     PostgreSQL      OpenShell gateway
                                           │
@@ -21,18 +21,18 @@ Your application → OpenWorker API → Agent workers
   network/controller components for the selected OpenShell version.
 - Service/gateway TLS and scoped credentials delivered through Kubernetes Secrets
   or your secret-management system. Agents do not receive cluster-administrator keys.
-- An authenticated route to the OpenWorker API. The Kubernetes management API can
+- An authenticated route to the Starsea API. The Kubernetes management API can
   remain private; the application does not need direct Kubernetes access.
 
 ## Installation flow
 
 1. Validate the cluster, storage and network prerequisites.
 2. Choose an existing OpenShell gateway or an installer-owned, pinned gateway.
-3. Review the OpenWorker Helm values, images, database and secret references.
+3. Review the Starsea Helm values, images, database and secret references.
 4. Install the service, establish its first administrator and register RuntimeProfiles.
 5. Submit a test agent, inspect its progress and qualify recovery and cleanup.
 
-The `owcluster` installer plans and checks the OpenShell/OpenWorker installation together.
+The `owcluster` installer plans and checks the OpenShell/Starsea installation together.
 An existing gateway keeps its original owner; selecting it does not authorize the
 installer to delete or reconfigure unrelated resources.
 

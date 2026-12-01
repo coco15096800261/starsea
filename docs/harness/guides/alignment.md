@@ -1,7 +1,7 @@
 # Agent alignment
 
 An action can be technically permitted and still be unrelated to the user's task.
-OpenWorker separates **what an agent can reach** from **whether an action is
+Starsea separates **what an agent can reach** from **whether an action is
 justified by the user's request**.
 
 For example, a coding agent may be allowed to read a project file. That does not

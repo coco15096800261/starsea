@@ -315,7 +315,7 @@ def copy_in(
             # The wrapper lives INSIDE the sandbox home, which every provider carries in.
             bin_dir = os.path.join(sandbox_home, "bin")
             env.update(_prepare_ssh(dst, bin_dir, ssh_proxy_command, inside_dir=inside, windows=on_windows))
-            env["OPENWORKER_PATH_PREPEND"] = os.path.join(seen, "bin")  # the runner daemon puts it first on PATH
+            env["STARSEA_PATH_PREPEND"] = os.path.join(seen, "bin")  # the runner daemon puts it first on PATH
             path_dirs.append(os.path.join(seen, "bin"))
         elif g.name == "gh":
             env["GH_CONFIG_DIR"] = inside
@@ -355,7 +355,7 @@ def _prepare_ssh(ssh_dir: str, bin_dir: str, proxy_command: Optional[str], *, in
     keys = sorted(
         name for name in os.listdir(ssh_dir) if os.path.isfile(os.path.join(ssh_dir, name + ".pub")) and os.path.isfile(os.path.join(ssh_dir, name))
     )
-    lines = ["# Added by OpenWorker: this is a copy of your .ssh inside the sandbox", "Host *"]
+    lines = ["# Added by Starsea: this is a copy of your .ssh inside the sandbox", "Host *"]
     if proxy_command:
         lines.append(f"  ProxyCommand {proxy_command}")
     lines.append(f"  UserKnownHostsFile {_ssh_path(os.path.join(seen, 'known_hosts'), windows)}")

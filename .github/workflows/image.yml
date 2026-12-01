@@ -1,4 +1,4 @@
-# The OpenWorker CLI image (packaging/openshell/Dockerfile), published to GitHub's container
+# The Starsea CLI image (packaging/openshell/Dockerfile), published to GitHub's container
 # registry as ghcr.io/<owner>/<repo>, for Intel and ARM. See docs/openshell-inside.md.
 #
 # Triggers:
@@ -59,16 +59,16 @@ jobs:
           context: .
           file: packaging/openshell/Dockerfile
           load: true
-          tags: openworker:check
+          tags: starsea:check
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Check the image
         run: |
-          docker run --rm openworker:check sh -c '
+          docker run --rm starsea:check sh -c '
             set -e
-            openworker --version
-            openworker run --help > /dev/null
+            starsea --version
+            starsea run --help > /dev/null
             test "$(id -u)" = 1000
             for tool in ip git curl node npm python rg fd jq gh uv make cc; do
               command -v "$tool" > /dev/null || { echo "missing: $tool"; exit 1; }
@@ -91,7 +91,7 @@ jobs:
           tags: ${{ steps.name.outputs.tags }}
           labels: |
             org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
-            org.opencontainers.image.description=The OpenWorker CLI with common developer tools
+            org.opencontainers.image.description=The Starsea CLI with common developer tools
             org.opencontainers.image.licenses=MIT
           cache-from: type=gha
           cache-to: type=gha,mode=max

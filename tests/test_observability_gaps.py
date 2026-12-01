@@ -280,10 +280,10 @@ def test_a_gap_is_its_own_span_and_other_notices_stay_events():
     d = rec.as_dict()
     turn = d["turns"][0]
     spans = build_turn_spans(turn, d["steps"], sw={}, dialect="otel", get_piece=lambda k: None, masker=Masker())
-    [gap] = [s for s in spans if s["name"] == "openworker.gap.nobody_watching"]
+    [gap] = [s for s in spans if s["name"] == "starsea.gap.nobody_watching"]
     assert gap["end_ms"] - gap["start_ms"] == 5_000
     [root] = [s for s in spans if s["name"] == "invoke_agent coworker"]
-    assert [e["name"] for e in root["events"]] == ["openworker.notice.interrupted"]
+    assert [e["name"] for e in root["events"]] == ["starsea.notice.interrupted"]
 
 
 def test_a_card_left_in_the_session_while_nobody_watched_is_an_issue():

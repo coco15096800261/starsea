@@ -56,7 +56,7 @@ def test_bundle_skill_folders_match_their_manifests(tmp_path):
 
 
 def test_bundle_skills_stay_with_their_persona(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     mgr = SessionManager(workspace=tmp_path, provider=ScriptedProvider())
     for i, (pid, expected) in enumerate(BUNDLES.items()):
         sid = f"s{i}"

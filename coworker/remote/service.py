@@ -11,7 +11,7 @@ What it deliberately does NOT have:
     memory. Cloud key-deploy waits for BROWSER sealing (§Keys wallet tiers);
     until then the deploy endpoints answer "no wallet configured".
   - multi-tenant auth: the production wrapper adds identity on top; this
-    skeleton is single-tenant, gated by the same COWORKER_API_TOKEN header
+    skeleton is single-tenant, gated by the same STARSEA_API_TOKEN header
     scheme as the sidecar so the SPA's auth plumbing is exercised unchanged.
 """
 
@@ -81,7 +81,7 @@ def add_cloud_shims(app: FastAPI) -> None:
             for part in ws.headers.get("sec-websocket-protocol", "").split(",")
             if part.strip()
         }
-        await ws.accept(subprotocol="openworker" if "openworker" in offered else None)
+        await ws.accept(subprotocol="starsea" if "starsea" in offered else None)
         try:
             while True:
                 await ws.receive_text()
@@ -92,11 +92,11 @@ def add_cloud_shims(app: FastAPI) -> None:
 def create_cloud_app(data_dir: str | Path) -> FastAPI:
     base = Path(data_dir).expanduser()
     base.mkdir(parents=True, exist_ok=True)
-    app = FastAPI(title="openworker-cloud", version="0.0.0")
-    api_token = os.environ.get("COWORKER_API_TOKEN", "")
+    app = FastAPI(title="starsea-cloud", version="0.0.0")
+    api_token = os.environ.get("STARSEA_API_TOKEN", "")
 
     def _request_authenticated(request: Request) -> bool:
-        provided = request.headers.get("x-openworker-token", "")
+        provided = request.headers.get("x-starsea-token", "")
         return bool(
             api_token and provided and pysecrets.compare_digest(provided, api_token)
         )
@@ -158,7 +158,7 @@ def main(argv=None) -> None:
         prog="python -m coworker.remote.service",
         description="Acceptor-only cloud service: machines join it; the SPA runs against it in cloud mode.",
     )
-    parser.add_argument("--data-dir", default="~/.config/openworker-cloud")
+    parser.add_argument("--data-dir", default="~/.config/starsea-cloud")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=9787)
     parser.add_argument(

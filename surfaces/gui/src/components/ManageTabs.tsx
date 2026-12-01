@@ -124,8 +124,8 @@ export function ModelsTab() {
     refreshSettings();
     // The composer's "Pick or configure a model…" lands here with the dialog up.
     try {
-      if (sessionStorage.getItem("ow:pick-model") === "1") {
-        sessionStorage.removeItem("ow:pick-model");
+      if (sessionStorage.getItem("starsea:pick-model") === "1") {
+        sessionStorage.removeItem("starsea:pick-model");
         setDialog("+");
       }
     } catch { /* private window */ }
@@ -228,7 +228,7 @@ export function ModelsTab() {
   );
 
   if (ps.sel === "llamacpp" && info?.setup_here) {
-    // UX-057: OpenWorker sets llama.cpp up and runs it on this Mac.
+    // UX-057: Starsea sets llama.cpp up and runs it on this Mac.
     return (
       <div>
         <LlamaCppPage ps={ps} tp="set" footer={removeKeyFooter} onChanged={refreshSettings} after={localTables} />

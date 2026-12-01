@@ -1,19 +1,19 @@
-# OpenShell provider profile: OpenWorker calling OpenAI models.
+# OpenShell provider profile: Starsea calling OpenAI models.
 #
-#   openshell profile import -f packaging/openshell/providers/openworker-openai.yaml
-#   OPENAI_API_KEY=... openshell provider create --name openworker-openai \
-#       --type openworker-openai --from-existing
+#   openshell profile import -f packaging/openshell/providers/starsea-openai.yaml
+#   OPENAI_API_KEY=... openshell provider create --name starsea-openai \
+#       --type starsea-openai --from-existing
 #
-# Client binary:     OpenWorker's own Python, as installed in
-#                    ghcr.io/andrewyng/openworker (packaging/openshell/Dockerfile).
-#                    Commands OpenWorker starts count as OpenWorker too.
+# Client binary:     Starsea's own Python, as installed in
+#                    ghcr.io/andrewyng/starsea (packaging/openshell/Dockerfile).
+#                    Commands Starsea starts count as Starsea too.
 # Credential scope:  OPENAI_API_KEY, sent as a bearer token to api.openai.com and
 #                    nowhere else. Inside the sandbox the variable holds a placeholder.
 # Endpoint access:   api.openai.com, read-write, L7 enforced.
 
-id: openworker-openai
-display_name: OpenWorker (OpenAI)
-description: OpenWorker CLI with OpenAI models
+id: starsea-openai
+display_name: Starsea (OpenAI)
+description: Starsea CLI with OpenAI models
 category: agent
 inference_capable: true
 credentials:
@@ -31,4 +31,4 @@ endpoints:
     protocol: rest
     access: read-write
     enforcement: enforce
-binaries: [/usr/local/lib/openworker/venv/bin/python]
+binaries: [/usr/local/lib/starsea/venv/bin/python]

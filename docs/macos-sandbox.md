@@ -1,8 +1,8 @@
 # The macOS sandbox — run an agent's commands behind a wall, with nothing to install
 
-On a Mac, OpenWorker can run a session's shell commands and file tools inside the sandbox
+On a Mac, Starsea can run a session's shell commands and file tools inside the sandbox
 that is built into macOS (Seatbelt, the same mechanism the system uses for its own apps).
-There is nothing to install: OpenWorker renders a profile from the session's folders and
+There is nothing to install: Starsea renders a profile from the session's folders and
 starts its tool runner under it. The kernel enforces the profile, every process a command
 starts inherits it, and the agent loop, your model keys and every connector stay outside.
 
@@ -10,14 +10,14 @@ A few things are true by design:
 
 - **Files: only the session's folders.** A command can read and write the session's
   writable folders and one private temporary folder, and read its read-only folders. The
-  rest of your home folder — `.ssh`, `.aws`, browser profiles, documents, OpenWorker's own
+  rest of your home folder — `.ssh`, `.aws`, browser profiles, documents, Starsea's own
   state and its API token — cannot be read or even listed.
 - **Network: only an allow list.** The sandbox may reach exactly one local port, an
-  allow-list proxy that OpenWorker runs; the proxy tunnels to the hosts on the profile
+  allow-list proxy that Starsea runs; the proxy tunnels to the hosts on the profile
   and refuses everything else, naming the host.
 - **Secrets are absent, not denied.** Nothing in the sandbox holds a key, and variables
-  in OpenWorker's environment whose names say they hold a secret are not passed in.
-- **The wall is checked before the session starts.** OpenWorker verifies from inside that
+  in Starsea's environment whose names say they hold a secret are not passed in.
+- **The wall is checked before the session starts.** Starsea verifies from inside that
   every session folder is reachable and that your home folder is **not**; if the wall is
   not up, the session is refused rather than run open.
 - **Every tool result says which mode produced it.** The enforcement level is recorded on
@@ -30,7 +30,7 @@ A few things are true by design:
 Settings ▸ Sandbox ▸ "macOS sandbox", or in `config.toml`:
 
 ```toml
-sandbox_provider = "seatbelt"       # or "direct": commands run in the OpenWorker process
+sandbox_provider = "seatbelt"       # or "direct": commands run in the Starsea process
 sandbox_network_profile = "allowlist"  # or "open" (any site; files still confined)
 sandbox_network_hosts = ["github.com:443", "pypi.org:443"]  # the sites you ticked; none by default
 ```
@@ -49,7 +49,7 @@ Read only:
 
 - the session's read-only folders;
 - the system: `/usr`, `/bin`, `/System`, `/Library`, `/opt`, `/Applications`, `/private/etc`;
-- OpenWorker's managed tools folder, the tool runner and its Python;
+- Starsea's managed tools folder, the tool runner and its Python;
 - under your home folder, only the developer toolchains you switch on in Settings ▸
   Sandbox — offered when your Mac has them: `.nvm`, `.volta`, `.bun`, `.deno`, `.pyenv`,
   `.rbenv`, `.asdf`, `.sdkman`, `.cargo`, `.rustup`, `.local/bin`, `.local/share/uv`,
@@ -71,7 +71,7 @@ Two choices, shared with the other sandboxes:
 
 A credential entry (below) also lets through the sites its tool needs.
 
-The coworker's **web search** and **web fetch** tools run in the OpenWorker app, not in the
+The coworker's **web search** and **web fetch** tools run in the Starsea app, not in the
 sandbox, and follow the same list. A site that is not on it asks you first; the card offers
 once, this session, or **Always allow**, which adds the site to the list. With full access
 (no approvals) the fetch is refused instead. "This session" and "Always allow" also open the
@@ -122,7 +122,7 @@ For `ssh`, the copy is wired so that `ssh` and `git` inside use the copied keys 
 hosts through the proxy, with no agent.
 
 Logins kept in the macOS Keychain (git over HTTPS) are not files and cannot be shared;
-use an SSH remote, `gh`, or the GitHub connector. Connectors always run in OpenWorker
+use an SSH remote, `gh`, or the GitHub connector. Connectors always run in Starsea
 itself, outside every sandbox, with their own tokens.
 
 ## Known limits
@@ -141,15 +141,15 @@ itself, outside every sandbox, with their own tokens.
 2. The sandbox holds the session's folders and nothing else of your home; secrets are
    absent, not denied.
 3. The network is an allow list, enforced by the proxy; the refusal names the host.
-4. The audit record comes from outside the wall: OpenWorker's tool-call events, each with
+4. The audit record comes from outside the wall: Starsea's tool-call events, each with
    the enforcement level.
 5. When the wall cannot be proved up, the session is refused, never run open.
 
 ## Troubleshooting
 
 - **"Sessions on this machine are refused"** — the machine is set to the sandbox and it
-  cannot be used, usually because OpenWorker itself is running inside another sandbox
-  (macOS does not nest them). `openworker machine sandbox status` says why.
+  cannot be used, usually because Starsea itself is running inside another sandbox
+  (macOS does not nest them). `starsea machine sandbox status` says why.
 - **A tool cannot be found inside the sandbox** — it lives somewhere under your home folder
   that is not on the toolchain list.
 - **A site is refused** — it is not ticked; tick or add it under **Choose sites…**, or add the

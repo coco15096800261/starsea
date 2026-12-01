@@ -1109,11 +1109,11 @@ fn protect(data: &[u8], entropy: &[u8], decrypt: bool) -> Result<Vec<u8>> {
             data == b"macos-keychain-v1",
             "Invalid Keychain credential reference"
         );
-        get_generic_password("OpenWorker Model Providers", &account).map_err(|_| {
+        get_generic_password("Starsea Model Providers", &account).map_err(|_| {
             anyhow::anyhow!("macOS Keychain credential unavailable; no plaintext fallback")
         })
     } else {
-        set_generic_password("OpenWorker Model Providers", &account, data)
+        set_generic_password("Starsea Model Providers", &account, data)
             .map_err(|_| anyhow::anyhow!("macOS Keychain storage failed; no plaintext fallback"))?;
         Ok(b"macos-keychain-v1".to_vec())
     }
@@ -1121,7 +1121,7 @@ fn protect(data: &[u8], entropy: &[u8], decrypt: bool) -> Result<Vec<u8>> {
 #[cfg(target_os = "macos")]
 fn forget_keychain(entropy: &[u8]) -> Result<()> {
     match security_framework::passwords::delete_generic_password(
-        "OpenWorker Model Providers",
+        "Starsea Model Providers",
         &crate::bundle::digest(entropy),
     ) {
         Ok(()) => Ok(()),

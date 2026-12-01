@@ -1,6 +1,6 @@
 // One language selection follows the reader through all examples on the page.
 function initializeKind(kind: 'language' | 'installer') {
-  const storageKey = `openworker-docs-code-${kind}`;
+  const storageKey = `starsea-docs-code-${kind}`;
   const groups = [...document.querySelectorAll<HTMLElement>(`[data-sdk-tabs][data-tab-kind="${kind}"]`)];
   const options = kind === 'language' ? ['typescript', 'rust'] : ['codex', 'claude'];
   let initial = options[0]!;

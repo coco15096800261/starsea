@@ -1,6 +1,6 @@
 """Settings ▸ Sandbox readiness and the guided setup job (OPE-207).
 
-The same steps serve the terminal (`openworker machine sandbox status|setup`) and the
+The same steps serve the terminal (`starsea machine sandbox status|setup`) and the
 page: `setup_cmd.steps()` is the checklist, `SetupJob` walks it and fixes each step it
 can on this machine (the OpenShell install included, through sudo-without-password or
 the system's password prompt), handing over ONE command for what it cannot. Never holding

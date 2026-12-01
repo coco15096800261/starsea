@@ -28,7 +28,7 @@ class _Scripted(ProviderClient):
 def _manager(tmp_path, monkeypatch):
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "ws"
     ws.mkdir(exist_ok=True)
     return SessionManager(data_dir=tmp_path / "data", provider=_Scripted()), ws

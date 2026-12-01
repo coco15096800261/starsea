@@ -7,7 +7,7 @@ import modal
 
 def runner_image():
     helper = Path(__file__).resolve().parents[1] / "files.py"
-    return modal.Image.debian_slim(python_version="3.12").add_local_file(helper, "/opt/openworker/files.py")
+    return modal.Image.debian_slim(python_version="3.12").add_local_file(helper, "/opt/starsea/files.py")
 
 
 def file_operation(sandbox, workspace_id, operation):
@@ -16,7 +16,7 @@ def file_operation(sandbox, workspace_id, operation):
     if len(payload.encode()) > 1_048_576:
         raise ValueError("Workspace request too large")
     sandbox.reload_volumes(timeout=20)
-    process = sandbox.exec("python", "/opt/openworker/files.py", timeout=15)
+    process = sandbox.exec("python", "/opt/starsea/files.py", timeout=15)
     process.stdin.write(payload)
     process.stdin.write_eof()
     process.stdin.drain()

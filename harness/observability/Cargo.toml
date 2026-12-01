@@ -7,7 +7,7 @@ license.workspace = true
 publish = ["crates-io"]
 readme = "README.md"
 repository = "https://github.com/andrewyng/openworker"
-description = "Optional bounded recording, trace queries and evaluation storage for OpenWorker"
+description = "Optional bounded recording, trace queries and evaluation storage for Starsea"
 
 [features]
 default = []

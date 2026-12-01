@@ -4,7 +4,7 @@ description: Create a short, evidence-based report using the bundled template.
 allowed-tools: [write_file, run_shell]
 license: MIT
 metadata:
-  author: OpenWorker native example
+  author: Starsea native example
 ---
 REPORT_GUIDE_BODY_MARKER
 

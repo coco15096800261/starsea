@@ -1,4 +1,4 @@
-"""Headless one-shot runs: `openworker run` (coworker/headless/runner.py).
+"""Headless one-shot runs: `starsea run` (coworker/headless/runner.py).
 
 Give it a task, a folder and a model; it builds the same engine the desktop app uses,
 runs the task to the end with nobody present, and leaves a record behind: every event,

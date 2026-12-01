@@ -7,7 +7,7 @@ filesystem_policy:
     - /etc
     - /proc
     - /dev/urandom
-    - /opt/openworker
+    - /opt/starsea
   read_write:
     - /sandbox
     - /tmp

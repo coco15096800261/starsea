@@ -6,7 +6,7 @@ vi.mock("../api", () => ({
   getPersonasIndex: vi.fn(async () => ({
     internal: false,
     personas: [
-      { id: "cowork", name: "OpenWorker", tagline: "The default", enabled: true, default: true, surfaced: true },
+      { id: "cowork", name: "Starsea", tagline: "The default", enabled: true, default: true, surfaced: true },
       { id: "sec", name: "Security Coworker", tagline: "Finds risks", enabled: true, default: false, surfaced: true },
     ],
   })),
@@ -26,9 +26,9 @@ describe("PersonasTab", () => {
     render(<PersonasTab onOpenPersona={open} />);
     await waitFor(() => expect(screen.getByTestId("persona-open-cowork")).toBeTruthy());
     expect(screen.getByTestId("persona-default-tag")).toBeTruthy();
-    // T3-15 (e): the default coworker is "Coworker (default)" here, not the backend's "OpenWorker"
+    // T3-15 (e): the default coworker is "Coworker (default)" here, not the backend's "Starsea"
     expect(screen.getByTestId("persona-open-cowork").textContent).toContain("Coworker (default)");
-    expect(screen.getByTestId("persona-open-cowork").textContent).not.toContain("OpenWorker");
+    expect(screen.getByTestId("persona-open-cowork").textContent).not.toContain("Starsea");
     expect(screen.getByTestId("persona-open-sec").textContent).toContain("Security Coworker");
     fireEvent.click(screen.getByTestId("persona-open-cowork"));
     expect(open).toHaveBeenCalledWith("cowork");

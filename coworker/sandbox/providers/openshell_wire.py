@@ -3,7 +3,7 @@
 Only this one streaming call goes over gRPC (the CLI cannot stream input without a
 terminal; spike finding B). Its messages are tiny, so they are encoded and decoded here
 with the protobuf wire format directly, which keeps generated code and the protobuf
-runtime out of OpenWorker. Field numbers are those of OpenShell 0.1.2 (`proto/
+runtime out of Starsea. Field numbers are those of OpenShell 0.1.2 (`proto/
 openshell.proto`); the provider refuses any other version. Since 0.1.0 the request names
 the sandbox (it carried an internal id before) and must say which workspace it is in.
 

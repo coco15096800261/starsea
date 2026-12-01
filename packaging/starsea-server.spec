@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller spec for the bundled `openworker-server` (desktop sidecar), and for the Linux
-`openworker` program (OPENWORKER_BUNDLE=cli, see build_linux.sh): the same code, with the
+"""PyInstaller spec for the bundled `starsea-server` (desktop sidecar), and for the Linux
+`starsea` program (STARSEA_BUNDLE=cli, see build_linux.sh): the same code, with the
 whole command line (`join`, `up`, `machine`, ...) as its entry point instead of the server.
 
 One-DIR bundle (exe + `_internal/` support folder) shipped via Tauri's `resources` slot.
@@ -35,17 +35,17 @@ ROOT = os.path.dirname(PACKAGING)
 
 IS_WINDOWS = sys.platform == "win32"
 
-# "server" (default): the desktop sidecar. "cli": the Linux `openworker` program.
-BUNDLE = os.environ.get("OPENWORKER_BUNDLE", "server")
+# "server" (default): the desktop sidecar. "cli": the Linux `starsea` program.
+BUNDLE = os.environ.get("STARSEA_BUNDLE", "server")
 ENTRY, NAME = {
-    "server": ("server_entry.py", "openworker-server"),
-    "cli": ("cli_entry.py", "openworker"),
+    "server": ("server_entry.py", "starsea-server"),
+    "cli": ("cli_entry.py", "starsea"),
 }[BUNDLE]
 
 # Experimental (use-at-your-own-risk) connectors are excluded from official builds: the code
-# is stripped, not just disabled. Self-builders opt in with COWORKER_EXPERIMENTAL=1; the
+# is stripped, not just disabled. Self-builders opt in with STARSEA_EXPERIMENTAL=1; the
 # loader in coworker/connectors/descriptors.py treats the missing package as a no-op.
-INCLUDE_EXPERIMENTAL = os.environ.get("COWORKER_EXPERIMENTAL") == "1"
+INCLUDE_EXPERIMENTAL = os.environ.get("STARSEA_EXPERIMENTAL") == "1"
 
 hiddenimports = []
 datas = []
@@ -61,9 +61,9 @@ for pkg in ("coworker", "aisuite", "mcp", "ddgs", "croniter", "docstring_parser"
 # PyInstaller needs its own instruction.) Keep this even if the persona set changes — it
 # collects whatever non-.py files the package carries.
 datas += collect_data_files("coworker")
-# The distribution's metadata, so `openworker version` and the machine handshake report the
+# The distribution's metadata, so `starsea version` and the machine handshake report the
 # real version instead of 0.0.0 (importlib.metadata finds nothing in a bundle without it).
-datas += copy_metadata("openworker")
+datas += copy_metadata("starsea")
 
 # The tool runner is packed into a zipapp FROM SOURCE at run time (coworker/sandbox/bundle.py)
 # and mounted into sandboxes, so its .py files, and aisuite's two toolkit modules it carries,
@@ -149,7 +149,7 @@ exe = EXE(
     console=True,
     # target_arch left unset → PyInstaller builds for the host architecture.
 )
-# Onedir: dist/openworker-server/{openworker-server[.exe], _internal/}. The build scripts stage
+# Onedir: dist/starsea-server/{starsea-server[.exe], _internal/}. The build scripts stage
 # this whole folder into src-tauri/binaries/sidecar/ for Tauri's `resources` bundling.
 coll = COLLECT(
     exe,

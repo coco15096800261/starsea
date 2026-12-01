@@ -31,7 +31,7 @@ except ImportError:
 
 
 def _state(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     (tmp_path / "state").mkdir(parents=True, exist_ok=True)
 
 

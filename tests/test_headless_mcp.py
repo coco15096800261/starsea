@@ -1,10 +1,10 @@
-"""`openworker run --mcp`: the headless runner attaches MCP servers as tools.
+"""`starsea run --mcp`: the headless runner attaches MCP servers as tools.
 
 End to end with a scripted fake model (no network, no keys) and a REAL stdio MCP server —
 a tiny FastMCP `echo` server spawned as a subprocess, so the whole path is exercised:
 connect, list tools, register on the live engine, the model calls the tool, the grader-style
 result comes back. Run in a subprocess for the same reason as test_headless_run: the runner
-redirects OpenWorker's state/scratch folders before the engine is built.
+redirects Starsea's state/scratch folders before the engine is built.
 """
 
 from __future__ import annotations
@@ -40,8 +40,8 @@ def _env() -> dict:
     env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
     env.pop("ANTHROPIC_API_KEY", None)
     env.pop("OPENAI_API_KEY", None)
-    env.pop("COWORKER_SCRATCH_BASE", None)
-    env["COWORKER_STATE_DIR"] = tempfile.mkdtemp(prefix="ow-run-machine-")
+    env.pop("STARSEA_SCRATCH_BASE", None)
+    env["STARSEA_STATE_DIR"] = tempfile.mkdtemp(prefix="ow-run-machine-")
     return env
 
 

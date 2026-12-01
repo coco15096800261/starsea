@@ -1,11 +1,11 @@
-# OpenWorker management UI
+# Starsea management UI
 
-A separate browser UI for OpenWorker Service. The UI server calls the same authenticated
+A separate browser UI for Starsea Service. The UI server calls the same authenticated
 REST API as `ows`; it has no PostgreSQL, Kubernetes, model, or OpenShell credentials.
 
 ## Start locally
 
-Requires Node.js 20+ and a running OpenWorker Service from the same revision,
+Requires Node.js 20+ and a running Starsea Service from the same revision,
 including its listing and observability endpoints.
 There is no package install or frontend build step. Rebuild/redeploy the service
 from the same revision first if your existing image predates the listing endpoints;

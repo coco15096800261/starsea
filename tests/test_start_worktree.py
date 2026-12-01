@@ -64,7 +64,7 @@ def test_start_worktree_moves_the_session_in(tmp_path, repo, monkeypatch):
     res = mgr.start_worktree(sid, "add a login page")
     assert res["ok"], res
     path = Path(res["path"])
-    assert path == repo / ".openworker" / "worktrees" / "add-a-login-page"
+    assert path == repo / ".starsea" / "worktrees" / "add-a-login-page"
     assert res["branch"].endswith("/add-a-login-page")
     # The shell moved, the worktree is the writable primary, the checkout went read-only.
     assert Path(engine.executor.cwd).resolve() == path.resolve()

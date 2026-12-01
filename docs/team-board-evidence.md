@@ -69,7 +69,7 @@ receipts. The human CLI/full-detail HTTP views retain their existing full projec
 
 ## Publishing files for the team
 
-Native OpenWorker team sessions have these tools:
+Native Starsea team sessions have these tools:
 
 ```
 attach_file(item=3, path="findings.md", caption="Acceptance findings")
@@ -78,7 +78,7 @@ read_team_artifact(artifact_id="returned-id", version=1, offset=0)
 ```
 
 `attach_file` reads a regular file within the session's currently granted directories,
-copies its bytes into OpenWorker's machine-local content-addressed attachment store,
+copies its bytes into Starsea's machine-local content-addressed attachment store,
 and appends an attributed publication to the board. A successful result includes
 `artifact_id`, `version`, `ref`, `item` and `seq`. The original can disappear without
 breaking the published evidence. A failed final publication can leave an unreferenced

@@ -16,7 +16,7 @@ export function useRailStretch(): RailStretch | null {
   return useContext(RailStretchContext);
 }
 
-const KEY = "ocw:rail-stretched";
+const KEY = "starsea:rail-stretched";
 
 export function useRailStretchState(): RailStretch {
   const [stretched, setStretched] = useState<boolean>(() => {

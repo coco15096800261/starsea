@@ -48,7 +48,7 @@ log = logging.getLogger(__name__)
 
 PINNED_VERSION = "0.1.2"  # one pinned release (ruling 24). 0.0.x and 0.1.x cannot talk to each other
 DEFAULT_IMAGE = "ghcr.io/nvidia/openshell-community/sandboxes/base@sha256:aeef1c63f00e2913ea002ccb3aaf925f338b5c5d70e63576f0d95c16a138044e"
-LABEL = "openworker"
+LABEL = "starsea"
 _SOCKET = f"{policy.RUNTIME_DIR}/owr/r.sock"
 _CLI_TIMEOUT = 120
 
@@ -76,13 +76,13 @@ def is_image_problem(problem: Optional[str]) -> bool:
 
 def sandbox_image() -> str:
     """The image a sandbox is created from: the pinned one, unless the environment says."""
-    return os.environ.get("OPENWORKER_SANDBOX_IMAGE") or DEFAULT_IMAGE
+    return os.environ.get("STARSEA_SANDBOX_IMAGE") or DEFAULT_IMAGE
 
 
 def _cli(*args: str, timeout: float = _CLI_TIMEOUT, check: bool = True) -> subprocess.CompletedProcess:
     exe = shutil.which("openshell")
     if exe is None:
-        raise OpenShellUnavailable("OpenShell is not installed on this machine (no `openshell` command). Run `openworker machine sandbox setup`, or install OpenShell yourself.")
+        raise OpenShellUnavailable("OpenShell is not installed on this machine (no `openshell` command). Run `starsea machine sandbox setup`, or install OpenShell yourself.")
     # stdin must be closed: without a terminal, `openshell sandbox exec` reads ALL of stdin
     # before it sends anything (spike finding B), so an inherited open stdin hangs it.
     done = subprocess.run(
@@ -103,14 +103,14 @@ def preflight() -> dict[str, Any]:
     global _last_image_present
     version = _cli("--version", timeout=15).stdout.strip().split()[-1]
     if version != PINNED_VERSION:
-        raise OpenShellUnavailable(f"OpenShell {version} is installed; OpenWorker is tested with {PINNED_VERSION} only. Install that version (`openworker machine sandbox setup`).")
+        raise OpenShellUnavailable(f"OpenShell {version} is installed; Starsea is tested with {PINNED_VERSION} only. Install that version (`starsea machine sandbox setup`).")
     status = _cli("status", timeout=30, check=False)
     if status.returncode != 0 or "Connected" not in status.stdout:
         raise OpenShellUnavailable("The OpenShell gateway is not running or cannot be reached (`openshell status`). On a headless machine, check `systemctl --user status openshell-gateway` and `loginctl enable-linger`.")
     present = _last_image_present = image_present()
     if present is False:
         raise OpenShellImageMissing(
-            f"{IMAGE_MISSING_PREFIX} (about 5 GB, one time). Run `openworker machine sandbox setup`, "
+            f"{IMAGE_MISSING_PREFIX} (about 5 GB, one time). Run `starsea machine sandbox setup`, "
             f"or `{image_tool() or 'docker'} pull {sandbox_image()}`, then start the session again."
         )
     problem = host_network_problem()
@@ -398,7 +398,7 @@ class OpenShellProvider:
         except RuntimeError as exc:
             log.warning("sandbox create failed for %s: %s", self.sandbox_name, exc)
             if "bind" in str(exc).lower() and "enable" in str(exc).lower():
-                raise OpenShellUnavailable("The OpenShell gateway does not allow bind mounts, so it cannot give a sandbox your folders. Set `enable_bind_mounts = true` under `[openshell.drivers.docker]` in the gateway config (`openworker machine sandbox setup` does this).") from exc
+                raise OpenShellUnavailable("The OpenShell gateway does not allow bind mounts, so it cannot give a sandbox your folders. Set `enable_bind_mounts = true` under `[openshell.drivers.docker]` in the gateway config (`starsea machine sandbox setup` does this).") from exc
             if "ContainerExited" in str(exc) and sys.platform == "darwin":
                 # The container's own log says why; the CLI does not. The usual reason on a
                 # Mac is a Docker Desktop kernel without Landlock, which can be asked.
@@ -534,7 +534,7 @@ class OpenShellProvider:
 
 def list_our_sandboxes(registry: str) -> list[dict[str, Any]]:
     """The sandboxes on this gateway that the given registry made (for its clean-up). Other
-    OpenWorker processes of this user share the gateway; their sandboxes are not listed."""
+    Starsea processes of this user share the gateway; their sandboxes are not listed."""
     selector = f"{LABEL}=1,{REGISTRY_LABEL}={registry}"
     done = _cli("sandbox", "list", "--selector", selector, "-o", "json", timeout=60, check=False)
     if done.returncode != 0 or not done.stdout.strip():
@@ -553,7 +553,7 @@ class GrpcExecTransport:
         try:
             import grpc
         except ImportError as exc:  # an optional extra, needed for this provider only
-            raise OpenShellUnavailable("The OpenShell provider needs the `grpcio` package: pip install 'openworker[openshell]'.") from exc
+            raise OpenShellUnavailable("The OpenShell provider needs the `grpcio` package: pip install 'starsea[openshell]'.") from exc
         endpoint, certs = _gateway()
         credentials = grpc.ssl_channel_credentials(
             root_certificates=(certs / "ca.crt").read_bytes(),

@@ -3,7 +3,7 @@
 A save interrupted mid-write (crash, SIGKILL, full disk) leaves a truncated JSON
 document, and a field added to ``MentionThread`` makes every older record fail to
 construct. Both used to raise straight out of ``__init__``, and the store is built
-eagerly by ``SessionManager.__init__`` — so ``openworker-server`` died on every start
+eagerly by ``SessionManager.__init__`` — so ``starsea-server`` died on every start
 until the user found and deleted the file by hand. ``ParkedStore`` in the same
 constructor already treats a corrupt file as "start empty"; the other JSON stores
 listed in #204 still do not.

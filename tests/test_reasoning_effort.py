@@ -64,10 +64,10 @@ def test_config_default_unset_and_layering(tmp_path, monkeypatch):
     (ws / ".coworker").mkdir(parents=True)
     (ws / ".coworker" / "config.toml").write_text('reasoning_effort = "XHIGH"\n')
     assert load_config(ws, global_path=g).reasoning_effort == "xhigh"
-    monkeypatch.setenv("COWORKER_REASONING_EFFORT", "low")
+    monkeypatch.setenv("STARSEA_REASONING_EFFORT", "low")
     assert load_config(ws, global_path=g).reasoning_effort == "low"
-    monkeypatch.setenv("COWORKER_REASONING_EFFORT", "turbo")
-    with pytest.raises(ValueError, match="COWORKER_REASONING_EFFORT"):
+    monkeypatch.setenv("STARSEA_REASONING_EFFORT", "turbo")
+    with pytest.raises(ValueError, match="STARSEA_REASONING_EFFORT"):
         load_config(ws, global_path=g)
 
 

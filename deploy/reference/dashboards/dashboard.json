@@ -1,11 +1,11 @@
 {
-  "uid": "openworker-harness",
-  "title": "OpenWorker · Harness operations",
+  "uid": "starsea-harness",
+  "title": "Starsea · Harness operations",
   "schemaVersion": 39,
   "version": 1,
   "editable": false,
   "tags": [
-    "openworker"
+    "starsea"
   ],
   "timezone": "browser",
   "refresh": "10s",
@@ -32,8 +32,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(openworker_operation_count_total[$__rate_interval])) by (openworker_operation)",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "sum(rate(starsea_operation_count_total[$__rate_interval])) by (starsea_operation)",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -80,8 +80,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95, sum(rate(openworker_operation_duration_seconds_bucket[$__rate_interval])) by (le, openworker_operation))",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "histogram_quantile(0.95, sum(rate(starsea_operation_duration_seconds_bucket[$__rate_interval])) by (le, starsea_operation))",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -128,8 +128,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(rate(openworker_operation_count_total{openworker_outcome=\"error\"}[$__rate_interval])) by (openworker_operation)",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "sum(rate(starsea_operation_count_total{starsea_outcome=\"error\"}[$__rate_interval])) by (starsea_operation)",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -176,8 +176,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(openworker_model_tokens_total[$__range])) by (direction)",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "sum(increase(starsea_model_tokens_total[$__range])) by (direction)",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -224,8 +224,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(openworker_model_retry_count_total[$__range]))",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "sum(increase(starsea_model_retry_count_total[$__range]))",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -272,8 +272,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "histogram_quantile(0.95,sum(rate(openworker_model_first_output_duration_seconds_bucket[$__rate_interval])) by (le))",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "histogram_quantile(0.95,sum(rate(starsea_model_first_output_duration_seconds_bucket[$__rate_interval])) by (le))",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -320,8 +320,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(openworker_operation_count_total{openworker_operation=~\"approval.*|question.*|policy.review\"}[$__range])) by (openworker_operation,openworker_outcome)",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "sum(increase(starsea_operation_count_total{starsea_operation=~\"approval.*|question.*|policy.review\"}[$__range])) by (starsea_operation,starsea_outcome)",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -368,8 +368,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum(increase(openworker_operation_count_total{openworker_operation=~\"session.recovery|tool.unknown_outcome|turn.cancellation\"}[$__range])) by (openworker_operation)",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "sum(increase(starsea_operation_count_total{starsea_operation=~\"session.recovery|tool.unknown_outcome|turn.cancellation\"}[$__range])) by (starsea_operation)",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -416,8 +416,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(openworker_telemetry_dropped) by (instance)",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "max(starsea_telemetry_dropped) by (instance)",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {
@@ -464,8 +464,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "max(openworker_telemetry_export_failures) by (instance)",
-          "legendFormat": "{{openworker_operation}} {{openworker_outcome}} {{direction}}"
+          "expr": "max(starsea_telemetry_export_failures) by (instance)",
+          "legendFormat": "{{starsea_operation}} {{starsea_outcome}} {{direction}}"
         }
       ],
       "fieldConfig": {

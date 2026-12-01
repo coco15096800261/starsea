@@ -8,7 +8,6 @@ import { formatTokens, totalTokens } from "../usage";
 import { clearDraft, loadDraft, saveDraft, type ComposerDraft } from "./composerDraft";
 import { Dropdown, type Option } from "./Dropdown";
 import { Icon } from "./Icon";
-import { Toggle } from "./Toggle";
 import {
   cancelDictation,
   getDictationLevel,
@@ -137,14 +136,6 @@ interface Props {
   // When set (Code/Cowork), the Mode menu is shown. The folder/roots + branch controls left the
   // composer for the Session settings drawer (§22) — folder access is standing session config.
   workspace?: string;
-  // Unattended / send-approvals-to-Inbox — folded into the Mode menu (§22): "who approves, and
-  // when" is one mental model. Absent handler = no toggle (e.g. Chat).
-  unattended?: boolean;
-  onUnattendedChange?: (on: boolean) => void;
-  // Attendance "auto" (the third position): the engine answers questions and requests
-  // by fixed rule while nobody is there. Absent handler = no toggle.
-  attendance?: "attended" | "inbox" | "auto";
-  onAutoAnswerChange?: (on: boolean) => void;
   // The pending-approval card rendered above the input (plan / work-items / team / tool /
   // folder requests). Attended sessions only — Unattended parks the prompt in the Inbox.
   approvalSlot?: ReactNode;
@@ -844,10 +835,6 @@ export function Composer(props: Props) {
               reviewerPaused={props.reviewerPaused}
               mode={props.mode}
               onModeChange={props.onModeChange}
-              unattended={props.unattended}
-              onUnattendedChange={props.onUnattendedChange}
-              attendance={props.attendance}
-              onAutoAnswerChange={props.onAutoAnswerChange}
             />
           ) : null}
 
@@ -1018,25 +1005,15 @@ function ContextRing({
 function ModeMenu({
   mode,
   onModeChange,
-  unattended,
-  onUnattendedChange,
-  attendance,
-  onAutoAnswerChange,
   reviewerPaused,
 }: {
   mode: string;
   onModeChange: (mode: string) => void;
-  unattended?: boolean;
-  onUnattendedChange?: (on: boolean) => void;
-  attendance?: "attended" | "inbox" | "auto";
-  onAutoAnswerChange?: (on: boolean) => void;
   reviewerPaused?: boolean;
 }) {
   // A session saved under the legacy "auto" spelling is the same mode as the picker's
   // "bypass-approvals" entry: compare on the canonical value so its tick shows.
   const canonical = canonicalMode(mode);
-  const inboxOn = attendance ? attendance === "inbox" : !!unattended;
-  const autoOn = attendance === "auto";
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   // The Auto-Approve entry is gated on the server flag. Fetch once on first open; a session
@@ -1066,8 +1043,7 @@ function ModeMenu({
         aria-label={t("composer.mode_label")}
         title={
           `${t("composer.mode_label")}: ${current ? t(current.label) : mode}` +
-          (reviewerPaused && mode === "auto-approve" ? " · " + t("composer.reviewer_paused_tip") : "") +
-          (unattended ? " · " + t("composer.approvals_to_inbox") : "")
+          (reviewerPaused && mode === "auto-approve" ? " · " + t("composer.reviewer_paused_tip") : "")
         }
       >
         {current ? t(current.label) : mode}
@@ -1108,39 +1084,6 @@ function ModeMenu({
                 <span className="text-label text-faint leading-snug">{t(o.description ?? "")}</span>
               </button>
             ))}
-            {onUnattendedChange && (
-              <>
-                <div className="my-1 border-t border-line" />
-                <div className="flex items-center gap-2 px-2.5 py-1.5">
-                  <span className="flex-1 min-w-0">
-                    <span className="block text-ui text-ink">{t("composer.approvals_to_inbox")}</span>
-                    <span className="block text-label text-faint leading-snug">
-                      {t("composer.approvals_to_inbox_help")}
-                    </span>
-                  </span>
-                  <Toggle
-                    checked={inboxOn}
-                    onChange={onUnattendedChange}
-                    title={t("composer.send_approvals_to_inbox")}
-                  />
-                </div>
-              </>
-            )}
-            {onAutoAnswerChange && (
-              <div className="flex items-center gap-2 px-2.5 py-1.5" data-testid="auto-answer-row">
-                <span className="flex-1 min-w-0">
-                  <span className="block text-ui text-ink">{t("composer.answer_for_me")}</span>
-                  <span className="block text-label text-faint leading-snug">
-                    {t("composer.answer_for_me_help")}
-                  </span>
-                </span>
-                <Toggle
-                  checked={autoOn}
-                  onChange={onAutoAnswerChange}
-                  title={t("composer.answer_for_me")}
-                />
-              </div>
-            )}
           </div>
         </>
       )}

@@ -1,4 +1,4 @@
-"""The box side of remote homes: `openworker join`, `openworker up`, `openworker machine …`.
+"""The box side of remote homes: `starsea join`, `starsea up`, `starsea machine …`.
 
 Joined mode runs the ENTIRE existing server — state dir, engines, the full
 ASGI app — with no listener at all. `joiner` dials the controller, proves its
@@ -503,7 +503,7 @@ async def run_joined(
                         # The link is back: running turns get the offline stretch (OB-14).
                         gaps.link_back(state)
                         log(
-                            f"[openworker] joined {controller} as "
+                            f"[starsea] joined {controller} as "
                             f"'{welcome.get('name')}' (machine {welcome.get('machine_id')})"
                         )
                         if on_welcome is not None:
@@ -525,19 +525,19 @@ async def run_joined(
                         await _serve_channel(
                             ws, dispatcher, app, identity, exporter=exporter, state=state
                         )
-                        log("[openworker] controller closed the connection")
+                        log("[starsea] controller closed the connection")
                         gaps.link_lost(state, "closed")
                 except JoinRejected as exc:
                     if exc.reason in _FATAL_REJECTS:
                         raise
-                    log(f"[openworker] rejected ({exc.reason}); retrying")
+                    log(f"[starsea] rejected ({exc.reason}); retrying")
                     gaps.link_lost(state, "failed")
                 except (OSError, websockets.WebSocketException) as exc:
-                    log(f"[openworker] connection failed: {exc}")
+                    log(f"[starsea] connection failed: {exc}")
                     gaps.link_lost(state, gaps.link_reason(exc))
                 if once:
                     return
-                log(f"[openworker] reconnecting in {backoff:.0f}s")
+                log(f"[starsea] reconnecting in {backoff:.0f}s")
                 await asyncio.sleep(backoff)
                 backoff = min(backoff * 2, _BACKOFF_CAP)
         finally:
@@ -557,7 +557,7 @@ def _build_local_app(state: Path):
     from ..server.app import create_app
     from ..server.manager import SessionManager
 
-    os.environ.pop("COWORKER_API_TOKEN", None)
+    os.environ.pop("STARSEA_API_TOKEN", None)
     cfg = load_config()
     manager = SessionManager(data_dir=state, model=cfg.model, mode=Mode(cfg.mode))
     manager.recordings_store.close_open_turns()  # the engine lock is held (observability TD-12)
@@ -574,13 +574,13 @@ def _lifespan(app):
 
 
 TOP_COMMANDS = ("join", "up")
-# `sandbox` is served but not listed in `openworker --help` until it has been tried on a fresh machine.
+# `sandbox` is served but not listed in `starsea --help` until it has been tried on a fresh machine.
 MACHINE_COMMANDS = ("status", "keys", "logs", "service", "leave", "sandbox")
 
 
 class _Only:
     """Registers a subcommand only when the caller's view includes it; the rest get a
-    throwaway parser, so one definition serves `openworker`, `openworker machine` and tests."""
+    throwaway parser, so one definition serves `starsea`, `starsea machine` and tests."""
 
     def __init__(self, sub, only):
         self._sub, self._only = sub, only
@@ -602,11 +602,11 @@ class _Only:
 
 def cli(
     argv: Optional[list[str]] = None,
-    prog: str = "openworker",
+    prog: str = "starsea",
     only: Optional[tuple[str, ...]] = None,
 ) -> int:
-    """`only` limits the subcommands offered: TOP_COMMANDS for `openworker join|up`,
-    MACHINE_COMMANDS for `openworker machine …`; None offers all of them."""
+    """`only` limits the subcommands offered: TOP_COMMANDS for `starsea join|up`,
+    MACHINE_COMMANDS for `starsea machine …`; None offers all of them."""
     from ..secrets import state_dir
 
     argv = list(sys.argv[1:] if argv is None else argv)
@@ -615,7 +615,7 @@ def cli(
         description=(
             "Manage this machine."
             if only == MACHINE_COMMANDS
-            else "Run this OpenWorker headless, joined to a controller (the desktop app or OpenWorker Cloud)."
+            else "Run this Starsea headless, joined to a controller (the desktop app or Starsea Cloud)."
         ),
     )
     sub = _Only(parser.add_subparsers(dest="command", required=True), only)
@@ -668,7 +668,7 @@ def cli(
     )
     p_uninstall = service_sub.add_parser("uninstall", help="disable and remove the unit")
     p_uninstall.add_argument("--unit", default=None, help="unit file name (default: this machine's)")
-    service_sub.add_parser("list", help="show every openworker unit on this box and its state dir")
+    service_sub.add_parser("list", help="show every starsea unit on this box and its state dir")
     p_sandbox = sub.add_parser("sandbox", hidden=True, description="Run this machine's agents in OpenShell sandboxes.")
     sandbox_sub = p_sandbox.add_subparsers(dest="sandbox_command", required=True)
     sandbox_sub.add_parser("status", help="what OpenShell sandboxes need here, and what is missing")
@@ -763,11 +763,11 @@ def _cmd_auth_join(
         return 1
     start = resp.json()
     hint = start.get("verification_url") or start.get("verification_hint") or ""
-    print(f"[openworker] this machine: {chosen} (fingerprint {identity.fingerprint})")
-    print(f"[openworker] approval code: {start['user_code']}")
+    print(f"[starsea] this machine: {chosen} (fingerprint {identity.fingerprint})")
+    print(f"[starsea] approval code: {start['user_code']}")
     if hint:
-        print(f"[openworker] {hint}")
-    print("[openworker] waiting for approval…")
+        print(f"[starsea] {hint}")
+    print("[starsea] waiting for approval…")
 
     interval = poll_interval if poll_interval is not None else float(start.get("interval") or 5)
     deadline = time.monotonic() + float(start.get("expires_in") or 900)
@@ -788,7 +788,7 @@ def _cmd_auth_join(
             # Join against the URL the user gave us — the base the controller
             # printed into join_url may not be reachable from here (tunnels).
             _, token = parse_join_url(str(poll.get("join_url", "")))
-            print("[openworker] approved — enrolling")
+            print("[starsea] approved — enrolling")
             return _cmd_join(state, f"{base}/j/{token}", chosen)
         print(f"error: approval {status or 'failed'}", file=sys.stderr)
         return 1
@@ -800,7 +800,7 @@ def _cmd_up(state: Path) -> int:
     cfg = load_remote_config(state)
     if cfg is None:
         print(
-            "error: this machine has not joined a controller (run `openworker join <link>`)",
+            "error: this machine has not joined a controller (run `starsea join <link>`)",
             file=sys.stderr,
         )
         return 2
@@ -835,7 +835,7 @@ def _run(state: Path, controller: str, name: str, token=None, on_welcome=None) -
         )
         return 0
     except KeyboardInterrupt:
-        print("\n[openworker] stopped")
+        print("\n[starsea] stopped")
         return 0
     except JoinRejected as exc:
         print(f"error: {exc.reason}: {exc.detail or 'rejected by controller'}", file=sys.stderr)
@@ -862,15 +862,15 @@ def _announce_sandbox() -> None:
     info = sandbox_status()
     if info.get("refused"):
         print(
-            f"\n[openworker] sessions cannot start yet: {info['refused']}\n"
-            "[openworker] Each session checks again when it starts.\n",
+            f"\n[starsea] sessions cannot start yet: {info['refused']}\n"
+            "[starsea] Each session checks again when it starts.\n",
             file=sys.stderr,
         )
     elif info.get("warning"):
         bar = "!" * 78
-        print(f"\n{bar}\n[openworker] {info['warning']}\n{bar}\n", file=sys.stderr)
+        print(f"\n{bar}\n[starsea] {info['warning']}\n{bar}\n", file=sys.stderr)
     else:
-        print(f"[openworker] sandbox: {info['provider']}")
+        print(f"[starsea] sandbox: {info['provider']}")
 
 
 def _cmd_secrets(state: Path, args) -> int:
@@ -896,12 +896,12 @@ def _cmd_secrets(state: Path, args) -> int:
     return 0
 
 
-SERVICE_UNIT_NAME = "openworker.service"  # legacy default (pre-2026-09-02 installs)
-_UNIT_PREFIX = "openworker"
+SERVICE_UNIT_NAME = "starsea.service"  # legacy default (pre-2026-09-02 installs)
+_UNIT_PREFIX = "starsea"
 
 
 def unit_name_for(machine_name: str) -> str:
-    """`openworker-<machine>.service` — one unit per joined identity, so two
+    """`starsea-<machine>.service` — one unit per joined identity, so two
     installs on one box can never silently share a name (or a state dir)."""
     slug = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in (machine_name or "")).strip("-")
     return f"{_UNIT_PREFIX}-{slug}.service" if slug else SERVICE_UNIT_NAME
@@ -913,7 +913,7 @@ def _systemd_unit(state: Path, exe: str, name: str = "") -> str:
     label = f" ({name})" if name else ""
     return (
         "[Unit]\n"
-        f"Description=OpenWorker headless (joined machine{label})\n"
+        f"Description=Starsea headless (joined machine{label})\n"
         # After the OpenShell gateway too, when it is installed: started before it, the
         # first sessions after a reboot wait for it (seen 2026-09-29, a 7 s gap).
         "After=network-online.target openshell-gateway.service\n"
@@ -921,7 +921,7 @@ def _systemd_unit(state: Path, exe: str, name: str = "") -> str:
         "\n"
         "[Service]\n"
         f"ExecStart={exe} up\n"
-        f"Environment=COWORKER_STATE_DIR={state}\n"
+        f"Environment=STARSEA_STATE_DIR={state}\n"
         "Restart=always\n"
         "RestartSec=5\n"
         "\n"
@@ -947,7 +947,7 @@ def _linger_on() -> bool:
 
 
 def installed_units(unit_dir: Path) -> list[dict]:
-    """Every openworker*.service user unit on this box with the state dir it
+    """Every starsea*.service user unit on this box with the state dir it
     pins — what `service install` reports so a stale twin is visible, not a
     mystery process that returns after every kill."""
     rows = []
@@ -955,7 +955,7 @@ def installed_units(unit_dir: Path) -> list[dict]:
         state = ""
         try:
             for line in path.read_text().splitlines():
-                if line.startswith("Environment=COWORKER_STATE_DIR="):
+                if line.startswith("Environment=STARSEA_STATE_DIR="):
                     state = line.split("=", 2)[2].strip()
         except OSError:
             continue
@@ -985,7 +985,7 @@ def _cmd_service(state: Path, args, platform: Optional[str] = None, home: Option
     if platform != "linux":
         print(
             "error: `service` supports Linux (systemd) and macOS (launchd). Here, run "
-            "`openworker up` in a terminal that stays open.",
+            "`starsea up` in a terminal that stays open.",
             file=sys.stderr,
         )
         return 2
@@ -1005,14 +1005,14 @@ def _cmd_service(state: Path, args, platform: Optional[str] = None, home: Option
     if args.service_command == "list":
         rows = installed_units(unit_dir)
         if not rows:
-            print("no openworker units installed")
+            print("no starsea units installed")
         for row in rows:
             print(f"{row['unit']}  state={row['state_dir'] or '?'}")
         return 0
     if cfg is None:
         print(
             "error: this machine has not joined a controller yet — run "
-            "`openworker join <link>` first, then install the service.",
+            "`starsea join <link>` first, then install the service.",
             file=sys.stderr,
         )
         return 2
@@ -1027,7 +1027,7 @@ def _cmd_service(state: Path, args, platform: Optional[str] = None, home: Option
         for r in same:
             print(
                 f"error: {r['unit']} already runs on this state dir "
-                f"({state}). Remove it first (`openworker machine service uninstall --unit "
+                f"({state}). Remove it first (`starsea machine service uninstall --unit "
                 f"{r['unit']}`) or pass --force to replace it.",
                 file=sys.stderr,
             )
@@ -1043,7 +1043,7 @@ def _cmd_service(state: Path, args, platform: Optional[str] = None, home: Option
                 "a second engine on this box; remove it if it is stale."
             )
 
-    exe = shutil.which("openworker") or f"{sys.executable} -m coworker.cli"
+    exe = shutil.which("starsea") or f"{sys.executable} -m coworker.cli"
     unit_path = unit_dir / derived
     unit_path.parent.mkdir(parents=True, exist_ok=True)
     unit_path.write_text(_systemd_unit(state, exe, str(cfg.get("name") or "")))
@@ -1065,11 +1065,11 @@ def _cmd_service(state: Path, args, platform: Optional[str] = None, home: Option
 
 # -- macOS: a launchd agent, the counterpart of the systemd user unit ----------------
 
-_AGENT_PREFIX = "com.openworker.machine"
+_AGENT_PREFIX = "com.starsea.machine"
 
 
 def agent_label_for(machine_name: str) -> str:
-    """`com.openworker.machine.<machine>` — one agent per joined identity."""
+    """`com.starsea.machine.<machine>` — one agent per joined identity."""
     slug = "".join(ch if ch.isalnum() or ch in "-_" else "-" for ch in (machine_name or "")).strip("-")
     return f"{_AGENT_PREFIX}.{slug}" if slug else _AGENT_PREFIX
 
@@ -1091,7 +1091,7 @@ def _launchd_plist(state: Path, exe: str, label: str) -> bytes:
             "Label": label,
             "ProgramArguments": [*shlex.split(exe), "up"],
             "EnvironmentVariables": {
-                "COWORKER_STATE_DIR": str(state),
+                "STARSEA_STATE_DIR": str(state),
                 "PATH": os.environ.get("PATH", "/usr/bin:/bin:/usr/sbin:/sbin"),
             },
             "RunAtLoad": True,
@@ -1105,7 +1105,7 @@ def _launchd_plist(state: Path, exe: str, label: str) -> bytes:
 
 
 def installed_agents(agent_dir: Path) -> list[dict]:
-    """Every OpenWorker launchd agent of this user with the state dir it pins."""
+    """Every Starsea launchd agent of this user with the state dir it pins."""
     import plistlib
 
     rows = []
@@ -1117,7 +1117,7 @@ def installed_agents(agent_dir: Path) -> list[dict]:
         rows.append(
             {
                 "unit": str(data.get("Label") or path.stem),
-                "state_dir": str((data.get("EnvironmentVariables") or {}).get("COWORKER_STATE_DIR") or ""),
+                "state_dir": str((data.get("EnvironmentVariables") or {}).get("STARSEA_STATE_DIR") or ""),
                 "path": str(path),
             }
         )
@@ -1148,14 +1148,14 @@ def _cmd_service_macos(state: Path, args, home: Path) -> int:
     if args.service_command == "list":
         rows = installed_agents(agent_dir)
         if not rows:
-            print("no openworker services installed")
+            print("no starsea services installed")
         for row in rows:
             print(f"{row['unit']}  state={row['state_dir'] or '?'}")
         return 0
     if cfg is None:
         print(
             "error: this machine has not joined a controller yet — run "
-            "`openworker join <link>` first, then install the service.",
+            "`starsea join <link>` first, then install the service.",
             file=sys.stderr,
         )
         return 2
@@ -1169,7 +1169,7 @@ def _cmd_service_macos(state: Path, args, home: Path) -> int:
         for r in same:
             print(
                 f"error: {r['unit']} already runs on this state dir ({state}). Remove it first "
-                f"(`openworker machine service uninstall --unit {r['unit']}`) or pass --force "
+                f"(`starsea machine service uninstall --unit {r['unit']}`) or pass --force "
                 "to replace it.",
                 file=sys.stderr,
             )
@@ -1185,7 +1185,7 @@ def _cmd_service_macos(state: Path, args, home: Path) -> int:
                 "a second engine on this Mac; remove it if it is stale."
             )
 
-    exe = shutil.which("openworker") or f"{sys.executable} -m coworker.cli"
+    exe = shutil.which("starsea") or f"{sys.executable} -m coworker.cli"
     plist = agent_dir / f"{derived}.plist"
     plist.parent.mkdir(parents=True, exist_ok=True)
     service_log_path(state).parent.mkdir(parents=True, exist_ok=True)
@@ -1194,7 +1194,7 @@ def _cmd_service_macos(state: Path, args, home: Path) -> int:
     _launchctl("bootout", f"{domain}/{derived}")  # a reinstall replaces the loaded copy
     if _launchctl("bootstrap", domain, str(plist)):
         print("service loaded: it starts at login and restarts if it stops.")
-        print("Logs: openworker machine logs -f")
+        print("Logs: starsea machine logs -f")
         print("It runs while you are logged in. For a Mac that must serve with nobody logged in,")
         print("turn on automatic login, or keep the session open.")
     else:
@@ -1233,7 +1233,7 @@ def _cmd_logs(state: Path, args, platform: Optional[str] = None) -> int:
     if platform == "darwin" and not service_log_path(state).exists():
         print(
             "no service log yet. Logs are kept when this machine runs as a service "
-            "(`openworker machine service install`); in a terminal, `openworker up` prints them there.",
+            "(`starsea machine service install`); in a terminal, `starsea up` prints them there.",
             file=sys.stderr,
         )
         return 1

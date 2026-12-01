@@ -1,9 +1,9 @@
 """CLI entry point.
 
-Public surface: `openworker join <link>` and `openworker up` (the two everyday commands),
-`openworker run` (one task, no human, a record left behind), `openworker machine
-<command>` (status, keys, logs, service, leave), `openworker version`, and help. The
-terminal UI (`openworker tui`, or a skill name as before) is unlisted until it has been
+Public surface: `starsea join <link>` and `starsea up` (the two everyday commands),
+`starsea run` (one task, no human, a record left behind), `starsea machine
+<command>` (status, keys, logs, service, leave), `starsea version`, and help. The
+terminal UI (`starsea tui`, or a skill name as before) is unlisted until it has been
 tested as a product surface.
 """
 
@@ -23,9 +23,9 @@ from .secrets import state_dir
 
 
 HELP = """\
-usage: openworker <command>
+usage: starsea <command>
 
-OpenWorker — an open-source AI coworker you govern.
+Starsea — an open-source AI coworker you govern.
 
 commands:
   join <link>   enroll this computer as a machine, then serve
@@ -41,7 +41,7 @@ commands:
                   leave     forget this machine's enrollment and identity
   version       print the version
 
-Run `openworker <command> --help` for details.
+Run `starsea <command> --help` for details.
 Desktop app and docs: https://openworker.com
 """
 
@@ -57,7 +57,7 @@ _UNDER_MACHINE = {
 def _moved(typed: str, now: str) -> None:
     import sys
 
-    print(f"error: `openworker {typed}` is `openworker {now}`.", file=sys.stderr)
+    print(f"error: `starsea {typed}` is `starsea {now}`.", file=sys.stderr)
     raise SystemExit(2)
 
 
@@ -73,12 +73,12 @@ def main(argv: Optional[list[str]] = None) -> None:
     if args[0] in ("version", "--version", "-V"):
         from .remote.channel import app_version
 
-        print(f"openworker {app_version()}")
+        print(f"starsea {app_version()}")
         return
     if args[0] in TOP_COMMANDS:
         from .remote.joiner import cli as remote_cli
 
-        raise SystemExit(remote_cli(args, prog="openworker", only=TOP_COMMANDS))
+        raise SystemExit(remote_cli(args, prog="starsea", only=TOP_COMMANDS))
     if args[0] == "run":
         from .headless.runner import main as run_main
 
@@ -90,7 +90,7 @@ def main(argv: Optional[list[str]] = None) -> None:
         rest = args[1:] or ["--help"]
         if rest[0] in _AT_TOP:
             _moved(f"machine {rest[0]}", _AT_TOP[rest[0]])
-        raise SystemExit(remote_cli(rest, prog="openworker machine", only=MACHINE_COMMANDS))
+        raise SystemExit(remote_cli(rest, prog="starsea machine", only=MACHINE_COMMANDS))
     if args[0] in _UNDER_MACHINE:
         _moved(args[0], f"machine {_UNDER_MACHINE[args[0]]}")
     if args[0] == "auth":
@@ -100,7 +100,7 @@ def main(argv: Optional[list[str]] = None) -> None:
 
     cfg = load_config()
     parser = argparse.ArgumentParser(
-        prog="openworker tui", description="Terminal UI (unlisted)."
+        prog="starsea tui", description="Terminal UI (unlisted)."
     )
     parser.add_argument(
         "skill", nargs="?", default="code", help="skill to launch (default: code)"

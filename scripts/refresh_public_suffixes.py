@@ -3,7 +3,7 @@
 The reviewer's "destination named" fact needs to know which domains are shared hosting
 platforms (`github.io`, `herokuapp.com`, ...), where naming the platform names no site on
 it. Those platforms are the PRIVATE section of the Public Suffix List. No PSL library is in
-OpenWorker's dependency tree, so the section is vendored as a generated module.
+Starsea's dependency tree, so the section is vendored as a generated module.
 
     python scripts/refresh_public_suffixes.py            # download the current list
     python scripts/refresh_public_suffixes.py list.dat   # or use a copy you already have

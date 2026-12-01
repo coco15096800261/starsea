@@ -2,11 +2,11 @@
 
 Pick an agent whose tools and instructions fit the work you want to do.
 
-The default **OpenWorker** coworker is a good starting point for research, analysis, documents and other daily work. Specialist coworkers bring a more focused workflow. You don't need to install a separate application for each one.
+The default **Starsea** coworker is a good starting point for research, analysis, documents and other daily work. Specialist coworkers bring a more focused workflow. You don't need to install a separate application for each one.
 
 <div class="app-screenshot screenshot-coworkers">
 
-[![The Coworkers settings screen groups the default OpenWorker, Code and security coworkers.](images/coworkers.jpg)](images/coworkers.jpg)
+[![The Coworkers settings screen groups the default Starsea, Code and security coworkers.](images/coworkers.jpg)](images/coworkers.jpg)
 
 </div>
 
@@ -18,7 +18,7 @@ Open **Settings → Coworkers**. Read the description and use **Configure** to i
 
 | Coworker | Use it for |
 |---|---|
-| OpenWorker | Everyday tasks, research, analysis, scripts and deliverables |
+| Starsea | Everyday tasks, research, analysis, scripts and deliverables |
 | Code | Work in a code repository, including changes and verification |
 | Security Coworker | Investigating application-code and secret findings |
 | Dependency Audit Coworker | Reviewing vulnerable dependencies and focused upgrades |

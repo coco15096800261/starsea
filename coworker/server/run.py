@@ -1,4 +1,4 @@
-"""Launch the server with uvicorn. Used by the desktop GUI sidecar and `openworker-server`."""
+"""Launch the server with uvicorn. Used by the desktop GUI sidecar and `starsea-server`."""
 
 from __future__ import annotations
 
@@ -16,12 +16,12 @@ from .manager import SessionManager
 
 
 def _exit_when_orphaned() -> None:
-    """When launched as a desktop sidecar (`COWORKER_EXIT_WITH_PARENT=1`), exit if the parent
+    """When launched as a desktop sidecar (`STARSEA_EXIT_WITH_PARENT=1`), exit if the parent
     process dies — even on an abrupt kill (e.g. the Tauri dev watcher restarting the app, or a
-    crash) that skips the shell's graceful child-kill. Standalone `openworker-server` runs are
+    crash) that skips the shell's graceful child-kill. Standalone `starsea-server` runs are
     unaffected.
 
-    The GUI passes its own PID in `COWORKER_PARENT_PID`. Watching that explicit PID (not
+    The GUI passes its own PID in `STARSEA_PARENT_PID`. Watching that explicit PID (not
     getppid) is what makes this work under PyInstaller onefile, where this process is a
     *grandchild* of the GUI — the bootloader sits in between, so getppid() points at the
     bootloader and a re-parenting check never fires when the GUI dies (the bug that leaked
@@ -30,12 +30,12 @@ def _exit_when_orphaned() -> None:
     POSIX: poll the PID with kill(pid, 0). Windows: no re-parenting semantics at all, so
     block on a process handle and exit the moment it signals (i.e. the parent exited).
     """
-    if os.environ.get("COWORKER_EXIT_WITH_PARENT") != "1":
+    if os.environ.get("STARSEA_EXIT_WITH_PARENT") != "1":
         return
     import threading
 
     try:
-        parent = int(os.environ.get("COWORKER_PARENT_PID") or 0)
+        parent = int(os.environ.get("STARSEA_PARENT_PID") or 0)
     except ValueError:
         parent = 0
     parent = parent or os.getppid()  # standalone fallback: our direct spawner
@@ -133,10 +133,10 @@ def _ensure_ca_bundle() -> None:
 
 def _ensure_api_token(port: int) -> Path | None:
     """Set launch auth; standalone/dev tokens use a user-only, port-specific file."""
-    if os.environ.get("COWORKER_API_TOKEN"):
+    if os.environ.get("STARSEA_API_TOKEN"):
         return None  # Tauri supplied an in-memory token; never persist it.
     token = secrets.token_hex(32)
-    os.environ["COWORKER_API_TOKEN"] = token
+    os.environ["STARSEA_API_TOKEN"] = token
     return write_private_text(
         state_dir() / f"sidecar-{port}.token", token + "\n"
     )
@@ -146,14 +146,14 @@ _ENGINE_LOCK = None
 
 
 def _warn_if_state_shared() -> None:
-    """The desktop sidecar can coexist with a hand-run `openworker-server` on the same
+    """The desktop sidecar can coexist with a hand-run `starsea-server` on the same
     state dir (the app moves to a free port when 8765 is taken), so this entrypoint only
-    WARNS about a second engine (statelock.py). `openworker up` refuses outright;
-    set COWORKER_STATE_LOCK=strict to make this server refuse too."""
+    WARNS about a second engine (statelock.py). `starsea up` refuses outright;
+    set STARSEA_STATE_LOCK=strict to make this server refuse too."""
     global _ENGINE_LOCK
     from ..statelock import EngineBusy, acquire
 
-    strict = os.environ.get("COWORKER_STATE_LOCK") == "strict"
+    strict = os.environ.get("STARSEA_STATE_LOCK") == "strict"
     try:
         _ENGINE_LOCK = acquire(state_dir(), timeout=10.0 if strict else 0.0)
     except EngineBusy as exc:
@@ -169,9 +169,9 @@ def main(argv=None) -> None:
     maybe_run_runner(list(sys.argv[1:] if argv is None else argv))  # `sandbox-runner ...`
     _ensure_ca_bundle()
     cfg = load_config()  # global config supplies defaults
-    # The desktop app's bundled sidecar is a program named openworker-server (packaging/
+    # The desktop app's bundled sidecar is a program named starsea-server (packaging/
     # cli_entry.py); from a checkout the server is run as a module.
-    prog = "openworker-server" if os.path.basename(sys.argv[0]).startswith("openworker-server") else "python -m coworker.server.run"
+    prog = "starsea-server" if os.path.basename(sys.argv[0]).startswith("starsea-server") else "python -m coworker.server.run"
     parser = argparse.ArgumentParser(prog=prog)
     parser.add_argument("--cwd", default=None, help="optional seed/default workspace")
     parser.add_argument("--model", default=cfg.model)
@@ -205,7 +205,7 @@ def main(argv=None) -> None:
     parser.add_argument("--port", type=int, default=cfg.port)
     args = parser.parse_args(argv)
     if args.allow_dangerous_mode:
-        os.environ["COWORKER_ALLOW_DANGEROUS_MODE"] = "1"
+        os.environ["STARSEA_ALLOW_DANGEROUS_MODE"] = "1"
     elif args.mode == "dangerously-bypass-approvals":
         parser.error("--mode dangerously-bypass-approvals requires --allow-dangerous-mode")
 
@@ -221,7 +221,7 @@ def main(argv=None) -> None:
         print("ok")
         return
 
-    os.environ["COWORKER_PORT"] = str(args.port)
+    os.environ["STARSEA_PORT"] = str(args.port)
     generated_token_path = _ensure_api_token(args.port)
     try:
         import uvicorn
@@ -244,7 +244,7 @@ def main(argv=None) -> None:
     finally:
         if generated_token_path is not None:
             generated_token_path.unlink(missing_ok=True)
-            os.environ.pop("COWORKER_API_TOKEN", None)
+            os.environ.pop("STARSEA_API_TOKEN", None)
 
 
 if __name__ == "__main__":

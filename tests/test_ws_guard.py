@@ -117,10 +117,10 @@ def test_the_server_aborts_open_websockets_before_it_waits(monkeypatch):
 
 
 def test_the_send_timeout_can_be_set_and_falls_back(monkeypatch):
-    monkeypatch.setenv("COWORKER_WS_SEND_TIMEOUT", "2.5")
+    monkeypatch.setenv("STARSEA_WS_SEND_TIMEOUT", "2.5")
     assert ws_guard._send_timeout() == 2.5
     for bad in ("0", "-1", "soon"):
-        monkeypatch.setenv("COWORKER_WS_SEND_TIMEOUT", bad)
+        monkeypatch.setenv("STARSEA_WS_SEND_TIMEOUT", bad)
         assert ws_guard._send_timeout() == ws_guard.SEND_TIMEOUT_SECONDS
 
 
@@ -129,7 +129,7 @@ def test_the_app_still_serves_its_websockets_through_the_guard(tmp_path, monkeyp
     before."""
     from coworker.server import SessionManager, create_app
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path)
     client = TestClient(create_app(manager))
     with client.websocket_connect("/ws/events"):

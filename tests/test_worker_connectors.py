@@ -20,7 +20,7 @@ from coworker.tools import ToolRegistry
 
 @pytest.fixture
 def manager(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "repo"
     ws.mkdir()
     m = SessionManager(data_dir=tmp_path / "data", workspace=str(ws))

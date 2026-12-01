@@ -28,9 +28,9 @@ cp /input/admin-token /bootstrap/admin-token
 chown -R 1000:1000 /bootstrap
 chmod 0500 /bootstrap
 chmod 0400 /bootstrap/*
-cp /input/runner /runner/openworker
+cp /input/runner /runner/starsea
 chown -R 1000:1000 /runner
-chmod 0555 /runner /runner/openworker
+chmod 0555 /runner /runner/starsea
 
 mkdir -p /models
 for provider in openai anthropic; do

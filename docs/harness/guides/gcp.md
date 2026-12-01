@@ -2,7 +2,7 @@
 
 The GCP reference targets GKE Standard, Cloud SQL PostgreSQL, Cloud Storage and
 Artifact Registry, with NVIDIA OpenShell providing tool sandboxes. The application
-uses the same OpenWorker service API and session model as other deployments.
+uses the same Starsea service API and session model as other deployments.
 
 ## Setup flow
 

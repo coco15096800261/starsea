@@ -1,7 +1,7 @@
 """OB-6: sending recordings to Langfuse or an OpenTelemetry endpoint (phase-2 design §10).
 
 A recording is built in a real store with content planted everywhere a real session puts it:
-the user's text, OpenWorker's per-turn context block, the system prompt and tool list, the
+the user's text, Starsea's per-turn context block, the system prompt and tool list, the
 AI's answer and its thinking, a tool call's arguments and result (inside the next call's
 history too), the auto-approver's input, answer and reason, a summary, the session title
 call, a failed call's error text and cost, who answered a card, the machine's name, the
@@ -198,14 +198,14 @@ def test_metadata_only_export_carries_no_content(tmp_path, dest):
     # Metadata is there: names, kinds, counts, the verdict, the notice.
     spans = cap.spans()
     names = {s["name"] for s in spans}
-    assert {"invoke_agent coworker", "openworker.context.build", "chat model-EXPORTED-zq81",
-            "openworker.policy.review run_shell", "openworker.approval.wait", "execute_tool run_shell",
-            "openworker.compaction"} <= names
-    review = next(s for s in spans if s["name"] == "openworker.policy.review run_shell")
-    assert _attr(review, "openworker.reviewer.result") == "allow"
+    assert {"invoke_agent coworker", "starsea.context.build", "chat model-EXPORTED-zq81",
+            "starsea.policy.review run_shell", "starsea.approval.wait", "execute_tool run_shell",
+            "starsea.compaction"} <= names
+    review = next(s for s in spans if s["name"] == "starsea.policy.review run_shell")
+    assert _attr(review, "starsea.reviewer.result") == "allow"
     root = next(s for s in spans if s["name"] == "invoke_agent coworker")
-    assert [e["name"] for e in root["events"]] == ["openworker.notice.interrupted"]
-    failed = next(s for s in spans if _attr(s, "openworker.step.id") == "turn-1-err")
+    assert [e["name"] for e in root["events"]] == ["starsea.notice.interrupted"]
+    failed = next(s for s in spans if _attr(s, "starsea.step.id") == "turn-1-err")
     assert _attr(failed, "error.type") == "rate_limit" and failed["status"]["code"] == 2
 
 
@@ -248,7 +248,7 @@ def test_each_switch_lets_out_only_its_content(tmp_path, case):
 
 def test_tool_parts_inside_messages_are_masked_unless_the_tool_switch_is_on(tmp_path):
     cap = export_once(tmp_path, on("messages"))
-    main = [s for s in cap.spans() if _attr(s, "openworker.step.id") == "turn-1-m2"][0]
+    main = [s for s in cap.spans() if _attr(s, "starsea.step.id") == "turn-1-m2"][0]
     history = json.loads(_attr(main, "gen_ai.input.messages"))
     parts = [p for m in history for p in m["parts"]]
     call = next(p for p in parts if p["type"] == "tool_call")
@@ -262,7 +262,7 @@ def test_tool_parts_inside_messages_are_masked_unless_the_tool_switch_is_on(tmp_
     # R4: the stored secret and the key-shaped one are masked.
     assert user.count(sp.SECRET) == 2
     # Reasoning keeps its marker, never its text (R5).
-    reply = json.loads(_attr([s for s in cap.spans() if _attr(s, "openworker.step.id") == "turn-1-m1"][0],
+    reply = json.loads(_attr([s for s in cap.spans() if _attr(s, "starsea.step.id") == "turn-1-m1"][0],
                              "gen_ai.output.messages"))
     assert {"type": "reasoning", "content": sp.REASONING} in reply[0]["parts"]
     # The turn's own input and output (Langfuse).
@@ -273,7 +273,7 @@ def test_tool_parts_inside_messages_are_masked_unless_the_tool_switch_is_on(tmp_
 
 def test_tool_switch_with_messages_lets_tool_parts_into_messages(tmp_path):
     cap = export_once(tmp_path, on("messages", "tool_io"))
-    main = [s for s in cap.spans() if _attr(s, "openworker.step.id") == "turn-1-m2"][0]
+    main = [s for s in cap.spans() if _attr(s, "starsea.step.id") == "turn-1-m2"][0]
     history = _attr(main, "gen_ai.input.messages")
     assert "ARGS-PLANT-cmd" in history and "RESULT-PLANT-out" in history
     tool = [s for s in cap.spans() if s["name"] == "execute_tool run_shell"][0]
@@ -285,7 +285,7 @@ def test_tool_switch_with_messages_lets_tool_parts_into_messages(tmp_path):
 
 def test_exported_text_is_cut_at_8_kb(tmp_path):
     cap = export_once(tmp_path, on("messages"), long_text="x" * 20_000)
-    main = [s for s in cap.spans() if _attr(s, "openworker.step.id") == "turn-1-m1"][0]
+    main = [s for s in cap.spans() if _attr(s, "starsea.step.id") == "turn-1-m1"][0]
     user = json.loads(_attr(main, "gen_ai.input.messages"))[0]["parts"][0]["content"]
     assert user.endswith(" more bytes]") and "[cut: " in user
     kept = user[: user.index("[cut: ")]
@@ -316,25 +316,25 @@ def test_credential_looking_environment_variables_are_masked():
 def test_token_numbers_follow_the_verified_rules(tmp_path):
     cap = export_once(tmp_path, OFF)
     spans = cap.spans()
-    m1 = [s for s in spans if _attr(s, "openworker.step.id") == "turn-1-m1"][0]
+    m1 = [s for s in spans if _attr(s, "starsea.step.id") == "turn-1-m1"][0]
     assert _attr(m1, "gen_ai.usage.input_tokens") == "100"
     assert _attr(m1, "gen_ai.usage.cache_read.input_tokens") == "0"
     assert _attr(m1, "gen_ai.usage.cache_creation.input_tokens") is None  # not reported: left out
     assert json.loads(_attr(m1, "langfuse.observation.usage_details")) == {"input": 100, "input_cache_read": 0, "output": 10}
     root = spans[0]
     assert _attr(root, "gen_ai.usage.input_tokens") is None  # never on a parent span
-    assert _attr(root, "openworker.usage.failed_calls") == "1"
+    assert _attr(root, "starsea.usage.failed_calls") == "1"
     assert _attr(root, "langfuse.trace.tags") == {"values": [{"stringValue": "usage-incomplete"}]}
-    err = [s for s in spans if _attr(s, "openworker.step.id") == "turn-1-err"][0]
+    err = [s for s in spans if _attr(s, "starsea.step.id") == "turn-1-err"][0]
     assert _attr(err, "langfuse.observation.level") == "ERROR"
     assert _attr(err, "langfuse.observation.status_message") == "rate_limit; usage unknown"
     # One trace per turn, children under their parents.
     assert len({s["traceId"] for s in spans}) == 1
-    rm = [s for s in spans if _attr(s, "openworker.step.id") == "turn-1-rm"][0]
-    aa = [s for s in spans if _attr(s, "openworker.step.id") == "turn-1-aa"][0]
+    rm = [s for s in spans if _attr(s, "starsea.step.id") == "turn-1-rm"][0]
+    aa = [s for s in spans if _attr(s, "starsea.step.id") == "turn-1-aa"][0]
     assert rm["parentSpanId"] == aa["spanId"] and aa["parentSpanId"] == root["spanId"]
     resource = cap.bodies[0]["resourceSpans"][0]["resource"]["attributes"]
-    assert {"key": "openworker.export.schema", "value": {"stringValue": "openworker/1.3"}} in resource
+    assert {"key": "starsea.export.schema", "value": {"stringValue": "starsea/1.3"}} in resource
     assert not any(a["key"] == "host.name" for a in resource)  # the machine name: names switch only
 
 

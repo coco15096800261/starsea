@@ -1,4 +1,4 @@
-"""`openworker run` at a terminal: approval cards and questions as plain prompts.
+"""`starsea run` at a terminal: approval cards and questions as plain prompts.
 
 A run with a person at the keyboard asks there, on standard error, so standard output
 stays the coworker's answer and nothing else. Approvals and questions are separate
@@ -150,7 +150,7 @@ class Terminal:
             except RuntimeError:  # the run is over
                 pass
 
-        threading.Thread(target=read, name="openworker-run-prompt", daemon=True).start()
+        threading.Thread(target=read, name="starsea-run-prompt", daemon=True).start()
         return await typed
 
     def _say(self, *lines: str) -> None:

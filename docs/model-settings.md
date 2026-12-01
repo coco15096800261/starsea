@@ -6,7 +6,7 @@ desktop app sets them in the model's settings dialog; the CLI reads the same fil
 
 ## Where they live
 
-`model_config.json` in OpenWorker's state folder, keyed by the model id:
+`model_config.json` in Starsea's state folder, keyed by the model id:
 
 ```json
 {
@@ -53,15 +53,15 @@ To add or change an entry, edit the file in git. Each entry has:
 
 ## Context size on a local model
 
-Without a saved `context_size`, OpenWorker chooses the window from the memory models load
+Without a saved `context_size`, Starsea chooses the window from the memory models load
 into on this machine (an NVIDIA card's memory, else system memory): 16K under 16 GB, 32K
 under 32 GB, 64K under 64 GB, 128K above, never more than the model's own limit. A
-`num_ctx` pinned in an Ollama Modelfile is kept. `OPENWORKER_OLLAMA_NUM_CTX` caps any of
+`num_ctx` pinned in an Ollama Modelfile is kept. `STARSEA_OLLAMA_NUM_CTX` caps any of
 these.
 
 ## In a run
 
-`openworker run` reads the saved settings for its model unless `--isolated` is given. A
+`starsea run` reads the saved settings for its model unless `--isolated` is given. A
 flag on the run (`--max-output-tokens`, `--reasoning-effort`) wins over the saved value.
 
 ## The API

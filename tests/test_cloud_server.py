@@ -1,4 +1,4 @@
-"""Sidecar loopback routes for OpenWorker Cloud: /oauth/callback,
+"""Sidecar loopback routes for Starsea Cloud: /oauth/callback,
 /auth/callback, /v1/cloud/*, connect-managed gating."""
 
 from __future__ import annotations
@@ -21,7 +21,7 @@ def _allow_managed_state(state: str = "s", machine_id: str = "", machine_name: s
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path)
     app = create_app(manager)
     with TestClient(app) as c:
@@ -87,7 +87,7 @@ def test_oauth_callback_writes_profile_and_returns_page(client):
     assert resp.status_code == 200
     # §30: the loopback page is a branded card, Title-cased connector name.
     assert "Gmail connected" in resp.text
-    assert "Served locally by OpenWorker" in resp.text
+    assert "Served locally by Starsea" in resp.text
 
     # Multi-account: the callback lands in gmail:account:<email>; gmail:default
     # is just the default pointer.

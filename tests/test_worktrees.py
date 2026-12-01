@@ -57,13 +57,13 @@ def test_prefix_comes_from_the_git_user_name(repo):
 def test_create_in_repo_worktree_excludes_and_names_by_policy(repo):
     info = wt.create_worktree(repo, "Add a login page", wt.WorktreeSettings())
     path = Path(info["path"])
-    assert path == repo / ".openworker" / "worktrees" / "add-a-login-page"
+    assert path == repo / ".starsea" / "worktrees" / "add-a-login-page"
     assert path.is_dir() and (path / "README.md").is_file()
     assert info["branch"] == "rp/add-a-login-page" and info["base"] == "main"
     assert info["fetched"] is False  # no origin: branched from the local main, no warning
     assert info["warnings"] == []
     exclude = (repo / ".git" / "info" / "exclude").read_text(encoding="utf-8")
-    assert ".openworker/" in exclude.splitlines()
+    assert ".starsea/" in exclude.splitlines()
     # The user's checkout is untouched and git status stays clean there.
     status = subprocess.run(["git", "status", "--porcelain"], cwd=repo, capture_output=True, text=True).stdout
     assert status.strip() == ""

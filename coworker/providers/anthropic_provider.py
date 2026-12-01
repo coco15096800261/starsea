@@ -131,7 +131,7 @@ _FALLBACK_BETA = "server-side-fallback-2026-06-01"
 _FALLBACK_MODEL = "claude-opus-4-8"
 
 
-# DIAGNOSTIC INSTRUMENT, off unless COWORKER_CACHE_DIAGNOSTICS=1 in the environment.
+# DIAGNOSTIC INSTRUMENT, off unless STARSEA_CACHE_DIAGNOSTICS=1 in the environment.
 # In one long Fable 5.1 session, one call in six failed to reuse the conversation
 # cache and rewrote the whole prompt at 1.25x input — three quarters of the session's cost.
 # Replaying those exact requests off-container caches perfectly, so the cause is not the
@@ -159,7 +159,7 @@ def _outbound_fingerprints(kwargs: dict[str, Any]) -> dict[str, Any]:
 
 
 def _cache_diagnostics_on() -> bool:
-    return (os.environ.get("COWORKER_CACHE_DIAGNOSTICS") or "").strip() not in ("", "0")
+    return (os.environ.get("STARSEA_CACHE_DIAGNOSTICS") or "").strip() not in ("", "0")
 
 
 def _needs_refusal_fallback(model: str) -> bool:

@@ -21,7 +21,7 @@
       "max_output_tokens": 10000,
       "thinking": {"available": true, "default": true},
       "sampling": {"temperature": 0.6, "top_p": 0.95},
-      "notes": "NVIDIA gives 1.0 / 1.0 for reasoning and 0.6 / 0.95 for tool calling; OpenWorker's work is tool calling.",
+      "notes": "NVIDIA gives 1.0 / 1.0 for reasoning and 0.6 / 0.95 for tool calling; Starsea's work is tool calling.",
       "source": "https://huggingface.co/nvidia/NVIDIA-Nemotron-3-Nano-30B-A3B-BF16"
     },
     {

@@ -1,11 +1,11 @@
 ---
-name: openworker-harness-builder
-description: Build or adapt desktop apps, web apps and Node.js scripts using the OpenWorker Harness SDK, including custom tools, approvals, streamed sessions, model configuration, application packaging and Railway deployment. Use for OpenWorker integrations, not general website design or unrelated agent frameworks.
+name: starsea-harness-builder
+description: Build or adapt desktop apps, web apps and Node.js scripts using the Starsea Harness SDK, including custom tools, approvals, streamed sessions, model configuration, application packaging and Railway deployment. Use for Starsea integrations, not general website design or unrelated agent frameworks.
 ---
 
-# Build apps with OpenWorker
+# Build apps with Starsea
 
-Help the developer build their product while OpenWorker owns the agent loop.
+Help the developer build their product while Starsea owns the agent loop.
 Preserve their chosen UI framework, model and deployment target.
 
 ## Choose the track
@@ -25,10 +25,10 @@ Preserve their chosen UI framework, model and deployment target.
 - For a Railway deployment, read [Railway](references/railway.md). Default to one
   Node service serving the frontend and HTTP API with a managed Rust harness.
 
-These references are bundled with the skill; an OpenWorker repository checkout
+These references are bundled with the skill; an Starsea repository checkout
 is not required. If `references/installation.json` exists, it records the exact
 SDK version this skill supports. For a source checkout, use the skill package's
-`openworkerSdkVersion`. Skill releases can advance independently of the SDK.
+`starseaSdkVersion`. Skill releases can advance independently of the SDK.
 Match the application's installed version before using these APIs;
 do not silently upgrade an existing application. Use the installed package's
 TypeScript declarations for APIs outside the bundled examples. For Rust, consult

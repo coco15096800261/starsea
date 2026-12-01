@@ -37,7 +37,7 @@ from . import seatbelt_profile
 
 SANDBOX_EXEC = "/usr/bin/sandbox-exec"
 _SECRET_NAME = re.compile(r"KEY|TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|AUTH|COOKIE|SESSION", re.IGNORECASE)
-_OWN_PREFIXES = ("COWORKER_", "OPENWORKER_")
+_OWN_PREFIXES = ("STARSEA_", "STARSEA_")
 # Caches that tools keep under the home folder, moved into the sandbox's temporary folder.
 _CACHE_VARIABLES = {
     "npm_config_cache": "npm",
@@ -73,7 +73,7 @@ def preflight() -> None:
 
 def clean_environment(base: Optional[dict[str, str]] = None) -> dict[str, str]:
     """The server's environment without anything whose name says it is a secret, and without
-    OpenWorker's own variables (one of them is the server's API token)."""
+    Starsea's own variables (one of them is the server's API token)."""
     source = os.environ if base is None else base
     return {k: v for k, v in source.items() if not k.startswith(_OWN_PREFIXES) and not _SECRET_NAME.search(k)}
 

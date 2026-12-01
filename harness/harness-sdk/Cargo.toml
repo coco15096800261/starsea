@@ -1,7 +1,7 @@
 [package]
 readme = "README.md"
 repository = "https://github.com/andrewyng/openworker"
-description = "OpenWorker sdk for durable agent applications"
+description = "Starsea sdk for durable agent applications"
 name = "openworker-sdk"
 version.workspace = true
 edition.workspace = true

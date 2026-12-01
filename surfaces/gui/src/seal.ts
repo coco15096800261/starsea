@@ -3,7 +3,7 @@
 // it unchanged:
 //
 //   ephemeral X25519 keypair → shared = X25519(eph_priv, machine_seal_pub)
-//   key   = HKDF-SHA256(shared, salt=∅, info="openworker-seal-v1"‖eph_pub‖recipient_pub)
+//   key   = HKDF-SHA256(shared, salt=∅, info="starsea-seal-v1"‖eph_pub‖recipient_pub)
 //   blob  = eph_pub(32) ‖ ChaCha20-Poly1305(key, nonce=12×0).encrypt(plaintext)
 //
 // A fresh ephemeral key per message is what makes the zero nonce safe.
@@ -15,7 +15,7 @@ import { x25519 } from "@noble/curves/ed25519.js";
 import { hkdf } from "@noble/hashes/hkdf.js";
 import { sha256 } from "@noble/hashes/sha2.js";
 
-const SEAL_INFO = new TextEncoder().encode("openworker-seal-v1");
+const SEAL_INFO = new TextEncoder().encode("starsea-seal-v1");
 
 const b64decode = (s: string): Uint8Array =>
   Uint8Array.from(atob(s), (c) => c.charCodeAt(0));

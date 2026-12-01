@@ -1,4 +1,4 @@
-"""OpenWorker Cloud integration: sign-in, managed connect callback, refresh.
+"""Starsea Cloud integration: sign-in, managed connect callback, refresh.
 
 Everything is offline: Auth0 and the cloud broker are stubbed at the httpx
 boundary. The invariants under test are the product promises — manual paste
@@ -25,7 +25,7 @@ from coworker.secrets import SecretStore
 
 @pytest.fixture
 def secrets(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     return SecretStore(path=tmp_path / "state" / "secrets.json")
 
 
@@ -52,7 +52,7 @@ class FakeResponse:
 
 
 def test_begin_login_builds_pkce_authorize_url(config, monkeypatch):
-    monkeypatch.delenv("COWORKER_PORT", raising=False)
+    monkeypatch.delenv("STARSEA_PORT", raising=False)
     out = cloud.begin_login(config)
     url = out["authorize_url"]
     assert url.startswith("https://tenant.auth0.test/authorize?")
@@ -67,7 +67,7 @@ def test_begin_login_builds_pkce_authorize_url(config, monkeypatch):
 
 
 def test_begin_login_state_carries_the_actually_bound_port(config, monkeypatch):
-    monkeypatch.setenv("COWORKER_PORT", "52341")
+    monkeypatch.setenv("STARSEA_PORT", "52341")
     out = cloud.begin_login(config)
     assert out["state"].endswith(".52341")
 
@@ -294,11 +294,11 @@ def test_managed_connect_rejected_for_unmanaged_connector(secrets):
 
 def test_managed_connect_redirect_follows_actual_port(secrets, config, monkeypatch):
     """The loopback redirect must target the sidecar's real bound port
-    (COWORKER_PORT), not config.port — the packaged app runs on a random port,
+    (STARSEA_PORT), not config.port — the packaged app runs on a random port,
     so an 8765 redirect would hit the wrong (or no) process."""
     secrets.put(cloud.CLOUD_AUTH_PROFILE, {"access_token": "at", "enabled": True})
     monkeypatch.setattr(cloud, "fresh_access_token", lambda *a, **k: "at")
-    monkeypatch.setenv("COWORKER_PORT", "52854")  # e.g. what free_port() picked
+    monkeypatch.setenv("STARSEA_PORT", "52854")  # e.g. what free_port() picked
 
     seen = {}
 

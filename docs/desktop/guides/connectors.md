@@ -8,7 +8,7 @@ Open **Settings → Connectors** to browse available integrations. A connector s
 
 Choose the service and follow its setup form. Some integrations offer a browser sign-in; others accept an API key or personal access token. Review the permissions requested by the service before granting access.
 
-Signing into OpenWorker can make supported account connections easier, but it is not required for local-file work or all manually configured integrations. The available setup method depends on the service.
+Signing into Starsea can make supported account connections easier, but it is not required for local-file work or all manually configured integrations. The available setup method depends on the service.
 
 ## Enable it for the task
 

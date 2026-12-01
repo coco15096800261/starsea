@@ -3,7 +3,7 @@
 #
 #   1. PyInstaller-bundle the server into a standalone onedir folder (no venv at runtime).
 #   2. Stage it at binaries/sidecar/ for Tauri's `resources` slot (+ sign its Mach-Os).
-#   3. `tauri build --bundles app` → OpenWorker.app (resources are copied in).
+#   3. `tauri build --bundles app` → Starsea.app (resources are copied in).
 #   4. Wrap the .app in a compressed .dmg via hdiutil (reliable + headless; Tauri's own
 #      bundle_dmg.sh uses Finder AppleScript and fails in non-interactive sessions).
 #
@@ -34,7 +34,7 @@
 #
 # Experimental (use-at-your-own-risk) connectors are EXCLUDED from this build by default —
 # the spec strips coworker.connectors.experimental. Self-builders can opt in with:
-#   COWORKER_EXPERIMENTAL=1 ./build_dmg.sh
+#   STARSEA_EXPERIMENTAL=1 ./build_dmg.sh
 # VENV PREREQS (a fresh worktree's venv, discovered the hard way 2026-08-21):
 #   .venv/bin/pip install -e ".[dev,messaging,browser,bedrock,openshell]" pyinstaller typer
 # (`typer` because PyInstaller's submodule collection imports mcp.cli, which
@@ -44,7 +44,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 PLATFORM="$(cd "$HERE/.." && pwd)"
 GUI="$PLATFORM/surfaces/gui"
-APP="OpenWorker"
+APP="Starsea"
 # Single source of truth for the version: tauri.conf.json (also stamps the bundle).
 VERSION="$(node -p "require('$GUI/src-tauri/tauri.conf.json').version")"
 TRIPLE="$(rustc -vV | sed -n 's/host: //p')"   # e.g. aarch64-apple-darwin
@@ -80,9 +80,9 @@ if ! "$PLATFORM/.venv/bin/python" -c "import grpc" 2>/dev/null; then
   exit 1
 fi
 
-echo "==> [1/5] PyInstaller: bundling openworker-server ($TRIPLE)"
+echo "==> [1/5] PyInstaller: bundling starsea-server ($TRIPLE)"
 "$PLATFORM/.venv/bin/pyinstaller" --noconfirm --clean \
-  --distpath "$HERE/dist" --workpath "$HERE/build" "$HERE/openworker-server.spec"
+  --distpath "$HERE/dist" --workpath "$HERE/build" "$HERE/starsea-server.spec"
 
 echo "==> [2/5] staging sidecar resources"
 # Onedir bundle (exe + _internal/) ships via Tauri `resources` as Contents/Resources/sidecar/
@@ -91,14 +91,14 @@ echo "==> [2/5] staging sidecar resources"
 # once clobbered another worktree's venv console script, caught 2026-07-11); also clears any
 # stale onefile binary from pre-onedir builds.
 mkdir -p "$GUI/src-tauri/binaries"
-rm -rf "$GUI/src-tauri/binaries/sidecar" "$GUI/src-tauri/binaries/openworker-server-$TRIPLE"
+rm -rf "$GUI/src-tauri/binaries/sidecar" "$GUI/src-tauri/binaries/starsea-server-$TRIPLE"
 # -L (dereference): Tauri's resource bundler flattens symlinks into duplicate REAL files.
 # Python.framework's symlinks (Python -> Versions/Current/Python, …) therefore arrive in
 # the .app as standalone copies whose framework-context signatures don't validate outside
 # the bundle — notarization rejected them twice (submissions f73463f3, ca30027a,
 # 2026-07-16). Dereferencing at staging makes what we SIGN byte-identical to what tauri
 # COPIES, and every Mach-O below gets a plain file signature that stands alone.
-cp -RL "$HERE/dist/openworker-server" "$GUI/src-tauri/binaries/sidecar"
+cp -RL "$HERE/dist/starsea-server" "$GUI/src-tauri/binaries/sidecar"
 if [ -n "$(find "$GUI/src-tauri/binaries/sidecar" -type l | head -1)" ]; then
   echo "ERROR: symlinks survived sidecar staging — tauri would flatten them into unsigned copies" >&2
   exit 1
@@ -114,11 +114,11 @@ if [ -n "$(find "$GUI/src-tauri/binaries/sidecar" -type d -name "*.framework" | 
   echo "ERROR: a .framework appeared in the sidecar — it cannot pass notarization in this layout" >&2
   exit 1
 fi
-chmod +x "$GUI/src-tauri/binaries/sidecar/openworker-server"
+chmod +x "$GUI/src-tauri/binaries/sidecar/starsea-server"
 # Start it once, against an empty state folder: a sidecar that cannot load its libraries
 # must fail the build here, not on the user's Mac (the 0.3.0 and 0.3.1 Intel apps shipped
 # with a sidecar that could not; `--help` alone did not reach the broken import).
-COWORKER_STATE_DIR="$(mktemp -d)" "$GUI/src-tauri/binaries/sidecar/openworker-server" --check
+STARSEA_STATE_DIR="$(mktemp -d)" "$GUI/src-tauri/binaries/sidecar/starsea-server" --check
 
 # Sign the sidecar's Mach-O files BEFORE tauri build: `tauri build` signs the .app (sealing
 # resources into its signature) but does NOT sign nested binaries inside resources — unsigned
@@ -132,14 +132,14 @@ if [ -n "${APPLE_SIGNING_IDENTITY:-}" ]; then
   # tree is fully dereferenced, so each file must validate standalone — that is exactly
   # what the notary service checks). Entitlements only on the entrypoint
   # (disable-library-validation: the bundled python.org dylibs carry another Team ID).
-  find "$SIDECAR" -type f ! -name "openworker-server" \
+  find "$SIDECAR" -type f ! -name "starsea-server" \
     ! -name "*.py" ! -name "*.pyc" ! -name "*.txt" ! -name "*.pem" ! -name "*.json" \
     -print0 | while IFS= read -r -d '' f; do
     file -b "$f" | grep -q "Mach-O" || continue
     codesign --force --sign "$APPLE_SIGNING_IDENTITY" --timestamp --options runtime "$f"
   done
   codesign --force --sign "$APPLE_SIGNING_IDENTITY" --timestamp --options runtime \
-    --entitlements "$GUI/src-tauri/entitlements.plist" "$SIDECAR/openworker-server"
+    --entitlements "$GUI/src-tauri/entitlements.plist" "$SIDECAR/starsea-server"
 fi
 
 echo "==> [3/5] tauri build (.app)"

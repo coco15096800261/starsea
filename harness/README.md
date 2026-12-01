@@ -1,8 +1,8 @@
-<h1 align="center">OpenWorker Harness SDK</h1>
+<h1 align="center">Starsea Harness SDK</h1>
 
-<p align="center"><strong>Build your app. OpenWorker handles the agents.</strong></p>
+<p align="center"><strong>Build your app. Starsea handles the agents.</strong></p>
 
-Build and automate complex workflows with agents that use tools, delegate work and collaborate. Create an autonomous coding agent that implements and verifies changes, a support agent that investigates issues and takes action, or a team of agents that coordinates work across your systems. You own the product experience and decide what agents can do; OpenWorker handles the agent loop, model calls, approvals and durable sessions.
+Build and automate complex workflows with agents that use tools, delegate work and collaborate. Create an autonomous coding agent that implements and verifies changes, a support agent that investigates issues and takes action, or a team of agents that coordinates work across your systems. You own the product experience and decide what agents can do; Starsea handles the agent loop, model calls, approvals and durable sessions.
 
 <p align="center"><a href="#build-with-your-coding-agent">Get started</a> · <a href="https://openworker.com/docs/sdk/">Documentation</a> · <a href="#build-your-first-agent-by-writing-code-yourself">SDK reference</a> · <a href="#choose-an-example-app">Example apps</a></p>
 
@@ -14,11 +14,11 @@ Build and automate complex workflows with agents that use tools, delegate work a
 
 Your app owns the UI, authentication and user/session ownership. It chooses the models, tools and policies. One Rust engine powers both SDKs: TypeScript manages it as a child process; Rust can embed it in-process. Browser code calls your application server or desktop IPC.
 
-![OpenWorker architecture: your application uses the TypeScript or Rust SDK to control one Rust harness, which connects to cloud/local models and app-owned or OpenShell-isolated tools.](../docs/harness/assets/architecture.svg)
+![Starsea architecture: your application uses the TypeScript or Rust SDK to control one Rust harness, which connects to cloud/local models and app-owned or OpenShell-isolated tools.](../docs/harness/assets/architecture.svg)
 
 OpenShell isolates configured shell/file execution while the agent loop remains in the trusted harness. Application callbacks still run with your application’s privileges. See [execution boundaries](../docs/harness/guides/openshell.md).
 
-The existing OpenWorker Desktop App uses its separate Python engine. This SDK provides the Rust engine for applications you build.
+The existing Starsea Desktop App uses its separate Python engine. This SDK provides the Rust engine for applications you build.
 
 <a id="build-with-codex-or-claude-code"></a>
 
@@ -155,7 +155,7 @@ Code Atlas and PDF Notes share `examples/quickstart/`; they are two complete Typ
 
 ## What the SDK handles for you
 
-| Your application needs… | OpenWorker provides |
+| Your application needs… | Starsea provides |
 | --- | --- |
 | **An agent that gets work done** | The model/tool loop, streaming, cancellation and context compaction. |
 | **Conversations that survive restarts** | Durable sessions and explicit recovery without blindly replaying uncertain actions. |

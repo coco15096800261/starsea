@@ -13,7 +13,7 @@ use std::{path::PathBuf, time::Duration};
     name = "owcluster",
     bin_name = "owcluster",
     version,
-    about = "Manage and submit agents to OpenWorker Service"
+    about = "Manage and submit agents to Starsea Service"
 )]
 struct Args {
     #[arg(long, global = true)]

@@ -25,7 +25,7 @@ def _manager(tmp_path, monkeypatch, *, ollama=OLLAMA, keys_from_store=True):
     same everywhere."""
     for var in ("OPENAI_API_KEY", "ANTHROPIC_API_KEY", "OPENROUTER_API_KEY", "TOGETHER_API_KEY"):
         monkeypatch.delenv(var, raising=False)
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     live = {"alive": bool(ollama), "models": [f"ollama:{m}" for m in ollama]}
     monkeypatch.setattr(SessionManager, "_ollama_alive", lambda self: live["alive"])
     monkeypatch.setattr(SessionManager, "_ollama_models", lambda self: list(live["models"]))

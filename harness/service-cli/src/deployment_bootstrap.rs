@@ -114,7 +114,7 @@ pub(super) fn render(p: &Plan) -> Result<BTreeMap<String, Vec<u8>>> {
             "Policies":[{"PolicyName":"deployment-scope","PolicyDocument":permissions}]
         }})
     };
-    let template = json!({"AWSTemplateFormatVersion":"2010-09-09","Description":"OpenWorker identity bootstrap only; existing execution role required; no cluster or billable infrastructure",
+    let template = json!({"AWSTemplateFormatVersion":"2010-09-09","Description":"Starsea identity bootstrap only; existing execution role required; no cluster or billable infrastructure",
         "Resources":{"SetupRole":role("setup",&setup_trust,&setup_policy),"ArtifactRole":role("artifacts",&workload_trust,&workload_policy)},
         "Outputs":{"SetupRoleArn":{"Value":{"Fn::GetAtt":["SetupRole","Arn"]}},"ArtifactRoleArn":{"Value":{"Fn::GetAtt":["ArtifactRole","Arn"]}}}});
     let (kind, operator_name) = principal(&identity.operator_arn, account, false)?;

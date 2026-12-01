@@ -1,6 +1,6 @@
-"""Run one of OpenWorker's workspace tools inside the runner. Standard library only.
+"""Run one of Starsea's workspace tools inside the runner. Standard library only.
 
-The tool DEFINITIONS (names, schemas, approval metadata) stay in the OpenWorker process.
+The tool DEFINITIONS (names, schemas, approval metadata) stay in the Starsea process.
 When a session uses a sandbox, only the execution moves here: the server sends the tool's
 name and arguments, this module runs the same code the in-process tool runs, and the result
 goes back unchanged. So a session looks the same to the model in both modes.
@@ -23,7 +23,7 @@ except ImportError:  # from a checkout (tests, development)
     from aisuite.toolkits.files import FileToolkit  # type: ignore[no-redef]
     from aisuite.toolkits.git import GitToolkit  # type: ignore[no-redef]
 
-# The values `aisuite.toolkits.files()` / `.git()` use when OpenWorker builds these tools.
+# The values `aisuite.toolkits.files()` / `.git()` use when Starsea builds these tools.
 _MAX_READ_BYTES = 200_000
 _MAX_SEARCH_BYTES = 1_000_000
 _GIT_MAX_OUTPUT_CHARS = 20000

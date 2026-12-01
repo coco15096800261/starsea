@@ -2,7 +2,7 @@
 
 `readonly.py` vets what a command DOES — carefully, and fail-closed. It said nothing about
 what a command READS, so a grant the user reads as "stop asking about my project files"
-also covered ~/.aws/credentials, another repository's history, and OpenWorker's own secrets
+also covered ~/.aws/credentials, another repository's history, and Starsea's own secrets
 file. The self-protection floor does not cover that: it guards those files against
 modification, not reading.
 """
@@ -87,7 +87,7 @@ def test_find_with_a_global_option_inside_the_root_still_runs(session):
     assert not runs(session, "find -L . -name '*.py'")
 
 
-def test_openworkers_own_secrets_are_no_longer_readable(session):
+def test_starseas_own_secrets_are_no_longer_readable(session):
     # The floor hard-denies WRITES to this file in every mode and cannot be overridden.
     # Reading was never checked, so one click on a convenience button dumped it into the
     # transcript — and from there to the model provider on the next turn.

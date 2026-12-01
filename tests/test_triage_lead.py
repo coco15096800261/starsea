@@ -65,6 +65,6 @@ def test_channel_text_is_untrusted_and_sending_is_gated(tmp_path):
 
 
 def test_stays_unshipped(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENWORKER_UNSHIPPED", raising=False)
+    monkeypatch.delenv("STARSEA_UNSHIPPED", raising=False)
     reg = PersonaRegistry(state_path=tmp_path / "personas.json")
     assert "triage-lead" not in [e["name"] for e in reg.sidebar()]

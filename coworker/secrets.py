@@ -28,27 +28,39 @@ _IS_WINDOWS = sys.platform == "win32"
 
 
 def state_dir() -> Path:
-    """Where coworker keeps its state — the one cross-platform source of truth.
+    """Where Starsea keeps its state — the one cross-platform source of truth.
 
     Resolution order:
-    1. `$COWORKER_STATE_DIR` — explicit override on any OS (used by tests/sidecars).
-    2. Windows: `%APPDATA%\\coworker` (e.g. `C:\\Users\\You\\AppData\\Roaming\\coworker`),
-       the native per-user app-data location.
-    3. macOS / Linux: `~/.config/coworker` (XDG-style, unchanged from prior behavior).
+    1. `$STARSEA_STATE_DIR` — explicit override on any OS (used by tests/sidecars).
+    2. Windows: `%APPDATA%\\starsea`, the native per-user app-data location.
+    3. macOS / Linux: `~/.config/starsea`.
+
+    A pre-rename install (`coworker` next to it) is moved into place once, on first use.
     """
-    base = os.environ.get("COWORKER_STATE_DIR")
+    base = os.environ.get("STARSEA_STATE_DIR")
     if base:
         return Path(base).expanduser()
-    # A box confined to OPENWORKER_BASE_DIR keeps its state there too
+    # A box confined to STARSEA_BASE_DIR keeps its state there too
     # (coworker/basedir.py) — nothing of the machine's lives outside it.
-    confined = os.environ.get("OPENWORKER_BASE_DIR", "").strip()
+    confined = os.environ.get("STARSEA_BASE_DIR", "").strip()
     if confined:
         return Path(confined).expanduser() / "state"
     if sys.platform == "win32":
         appdata = os.environ.get("APPDATA")
         if appdata:
-            return Path(appdata) / "coworker"
-    return Path.home() / ".config" / "coworker"
+            return _migrated(Path(appdata) / "starsea")
+    return _migrated(Path.home() / ".config" / "starsea")
+
+
+def _migrated(new: Path) -> Path:
+    """One-time move from the pre-rename directory; best-effort, never fatal."""
+    old = new.with_name("coworker")
+    try:
+        if not new.exists() and old.exists():
+            old.rename(new)
+    except OSError:
+        pass
+    return new
 
 
 def _load_dotenv(path: Path) -> dict[str, str]:
@@ -143,8 +155,8 @@ def write_private_text(path: str | Path, content: str) -> Path:
 class _StoreLock:
     """One lock per secrets file, across threads AND processes.
 
-    Several OpenWorker processes can share a state folder: the app's server, and each
-    `openworker run`. A change to the file is read, modify, write of the WHOLE file, so
+    Several Starsea processes can share a state folder: the app's server, and each
+    `starsea run`. A change to the file is read, modify, write of the WHOLE file, so
     without this two processes can each write and one change is lost. A sign-in renewal
     is worse: two processes renewing the same sign-in at once can leave it cancelled at a
     vendor that hands out a new refresh token each time.

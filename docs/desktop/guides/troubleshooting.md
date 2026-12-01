@@ -49,4 +49,4 @@ Use **Settings → General → Check for updates** when available. Save work and
 
 Include your operating system, app version, selected coworker, local or remote machine, model/provider, sandbox mode and the steps that reproduce the failure. Add the relevant error and what you expected to happen.
 
-Use a small synthetic example when possible. Redact credentials, enrollment links, private prompts and document contents before attaching screenshots or logs. Report issues in the [OpenWorker repository](https://github.com/andrewyng/openworker/issues).
+Use a small synthetic example when possible. Redact credentials, enrollment links, private prompts and document contents before attaching screenshots or logs. Report issues in the [Starsea repository](https://github.com/andrewyng/starsea/issues).

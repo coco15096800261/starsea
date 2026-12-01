@@ -1,4 +1,4 @@
-//! A partner-owned tool crate: no dependency on the OpenWorker agent loop.
+//! A partner-owned tool crate: no dependency on the Starsea agent loop.
 use openworker_tools::{
     Tool, ToolContext, ToolDescriptor, ToolError, ToolFuture, ToolOutput, ToolRegistry,
 };

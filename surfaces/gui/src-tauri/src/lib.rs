@@ -1,7 +1,7 @@
-//! OpenWorker desktop shell.
+//! Starsea desktop shell.
 //!
 //! Tauri is a thin native window over the existing React SPA. It:
-//!   1. starts the Python `openworker-server` as a managed sidecar on localhost port 8765
+//!   1. starts the Python `starsea-server` as a managed sidecar on localhost port 8765
 //!      (a fixed port: joined machines and their tunnels keep working across restarts;
 //!      OPE-212), falling back to a free port only when 8765 is taken;
 //!   2. injects the sidecar HTTP/WS addresses and per-launch authentication token before the
@@ -21,7 +21,7 @@ use std::process::{Child, Command, Stdio};
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex};
 
-use ocw_stt::{Dictation, DownloadProgress};
+use starsea_stt::{Dictation, DownloadProgress};
 use serde::Serialize;
 use tauri::{
     menu::{Menu, MenuItem},
@@ -50,10 +50,10 @@ fn free_port() -> u16 {
         .unwrap_or(DEFAULT_PORT)
 }
 
-/// 8765 when it is free (or OPENWORKER_PORT, for developers running two copies); otherwise
+/// 8765 when it is free (or STARSEA_PORT, for developers running two copies); otherwise
 /// a free port, and the Machines page says so, since tunnels to 8765 then lead nowhere.
 fn choose_port() -> u16 {
-    if let Some(p) = std::env::var("OPENWORKER_PORT").ok().and_then(|v| v.parse::<u16>().ok()) {
+    if let Some(p) = std::env::var("STARSEA_PORT").ok().and_then(|v| v.parse::<u16>().ok()) {
         return p;
     }
     // A restart (an update, a relaunch) can find the previous sidecar still shutting
@@ -205,22 +205,22 @@ fn sidecar_env() -> std::collections::HashMap<String, String> {
 }
 
 /// Path to the server entrypoint. Resolution order:
-///   1. `COWORKER_SERVER_BIN` env override.
+///   1. `STARSEA_SERVER_BIN` env override.
 ///   2. The bundled onedir sidecar shipped via Tauri `resources` (production): the
 ///      `sidecar/` folder lands in Contents/Resources on macOS and in the install dir
 ///      (next to the app exe) on Windows.
-///   3. Legacy onefile slot: `openworker-server[.exe]` next to the app binary (pre-onedir
+///   3. Legacy onefile slot: `starsea-server[.exe]` next to the app binary (pre-onedir
 ///      builds used Tauri externalBin).
 ///   4. Dev fallback: the repo venv, relative to this crate (`src-tauri` → repo-root `.venv`;
 ///      `bin/` on POSIX, `Scripts\` on Windows).
 fn server_bin() -> PathBuf {
-    if let Ok(p) = std::env::var("COWORKER_SERVER_BIN") {
+    if let Ok(p) = std::env::var("STARSEA_SERVER_BIN") {
         return PathBuf::from(p);
     }
     let exe_name = if cfg!(windows) {
-        "openworker-server.exe"
+        "starsea-server.exe"
     } else {
-        "openworker-server"
+        "starsea-server"
     };
     if let Ok(exe) = std::env::current_exe() {
         if let Some(dir) = exe.parent() {
@@ -240,42 +240,52 @@ fn server_bin() -> PathBuf {
     }
     let mut p = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     if cfg!(windows) {
-        p.push("../../../.venv/Scripts/openworker-server.exe");
+        p.push("../../../.venv/Scripts/starsea-server.exe");
     } else {
-        p.push("../../../.venv/bin/openworker-server");
+        p.push("../../../.venv/bin/starsea-server");
     }
     p
 }
 
 /// Mirror of `coworker.secrets.state_dir()` so the shell and server agree on `desktop.json`.
-/// Windows: `%APPDATA%\coworker`; POSIX: `~/.config/coworker`. `COWORKER_STATE_DIR` overrides.
+/// Windows: `%APPDATA%\starsea`; POSIX: `~/.config/starsea`. `STARSEA_STATE_DIR` overrides.
+/// A pre-rename `coworker` directory is moved into place once, on first use.
 fn state_dir() -> PathBuf {
-    if let Ok(d) = std::env::var("COWORKER_STATE_DIR") {
+    if let Ok(d) = std::env::var("STARSEA_STATE_DIR") {
         return PathBuf::from(d);
     }
     #[cfg(windows)]
     {
         if let Ok(appdata) = std::env::var("APPDATA") {
-            return PathBuf::from(appdata).join("coworker");
+            return migrate_state_dir(PathBuf::from(appdata).join("starsea"));
         }
     }
     let home = std::env::var("HOME").unwrap_or_else(|_| ".".into());
-    PathBuf::from(home).join(".config").join("coworker")
+    migrate_state_dir(PathBuf::from(home).join(".config").join("starsea"))
+}
+
+/// One-time move from the pre-rename directory; best-effort, never fatal.
+fn migrate_state_dir(new: PathBuf) -> PathBuf {
+    let old = new.with_file_name("coworker");
+    if !new.exists() && old.exists() {
+        let _ = std::fs::rename(&old, &new);
+    }
+    new
 }
 
 fn desktop_prefs_path() -> PathBuf {
     state_dir().join("desktop.json")
 }
 
-/// The sidecar's log file: `<state_dir>/logs/openworker-server.log`, fresh per
+/// The sidecar's log file: `<state_dir>/logs/starsea-server.log`, fresh per
 /// launch with the previous run kept as `.old`. None (→ /dev/null) only if the
 /// directory can't be created — logging must never block startup.
 fn server_log_file() -> Option<std::fs::File> {
     let dir = state_dir().join("logs");
     std::fs::create_dir_all(&dir).ok()?;
-    let path = dir.join("openworker-server.log");
+    let path = dir.join("starsea-server.log");
     if path.exists() {
-        let _ = std::fs::rename(&path, dir.join("openworker-server.log.old"));
+        let _ = std::fs::rename(&path, dir.join("starsea-server.log.old"));
     }
     std::fs::File::create(&path).ok()
 }
@@ -434,7 +444,7 @@ fn start_window_drag(window: tauri::WebviewWindow) -> bool {
 }
 
 // -- local dictation ---------------------------------------------------------------------------
-// The actual microphone/model code lives in the Tauri-free `ocw-stt` crate. This shell owns the
+// The actual microphone/model code lives in the Tauri-free `starsea-stt` crate. This shell owns the
 // macOS permission prompt and translates the reusable API into React-friendly Tauri commands.
 
 #[derive(Clone, Serialize)]
@@ -773,7 +783,7 @@ async fn install_update(
     }
     // Windows never reaches here (the NSIS installer takes over and relaunches).
     // macOS: the .app was swapped in place — restart into the new version. The tray
-    // Exit path's sidecar kill runs via RunEvent, so no orphaned openworker-server.
+    // Exit path's sidecar kill runs via RunEvent, so no orphaned starsea-server.
     app.restart();
 }
 
@@ -784,7 +794,7 @@ pub fn run() {
     let ws = format!("ws://127.0.0.1:{port}");
     // Debug-format yields a quoted JS string literal.
     let inject = format!(
-        "window.__COWORKER_HTTP__={http:?};window.__COWORKER_WS__={ws:?};window.__COWORKER_API_TOKEN__={api_token:?};window.__OCW_PLATFORM__={:?};window.__OCW_OS_VERSION__={:?};",
+        "window.__STARSEA_HTTP__={http:?};window.__STARSEA_WS__={ws:?};window.__STARSEA_API_TOKEN__={api_token:?};window.__OCW_PLATFORM__={:?};window.__OCW_OS_VERSION__={:?};",
         std::env::consts::OS,
         os_version()
     );
@@ -832,7 +842,7 @@ pub fn run() {
             server_cmd
                 .args(["--host", "127.0.0.1", "--port", &port.to_string()])
                 // The user's real shell environment (PATH to their tools, AWS_PROFILE,
-                // KUBECONFIG, …) — see sidecar_env(). Applied FIRST so the explicit COWORKER_*
+                // KUBECONFIG, …) — see sidecar_env(). Applied FIRST so the explicit STARSEA_*
                 // vars below always win over anything a profile happens to export.
                 .envs(sidecar_env())
                 // The sidecar self-exits if we die abruptly (dev-watcher restart, crash) —
@@ -840,9 +850,9 @@ pub fn run() {
                 // The explicit PID matters: under PyInstaller onefile the python process is a
                 // *grandchild* (bootloader in between), so getppid() never points at us and a
                 // reparenting check alone leaks both processes on quit.
-                .env("COWORKER_EXIT_WITH_PARENT", "1")
-                .env("COWORKER_PARENT_PID", std::process::id().to_string())
-                .env("COWORKER_API_TOKEN", &api_token)
+                .env("STARSEA_EXIT_WITH_PARENT", "1")
+                .env("STARSEA_PARENT_PID", std::process::id().to_string())
+                .env("STARSEA_API_TOKEN", &api_token)
                 // This GUI app has no console, so a console-subsystem child would inherit
                 // invalid std handles and crash a few seconds in when uvicorn writes its logs
                 // (the "Starting coworker…" freeze on Windows). Hand it real handles: the
@@ -896,7 +906,7 @@ pub fn run() {
             //    Overlay title bar (macOS): traffic lights float over the edge-to-edge UI.
             let mut builder =
                 WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
-                    .title("OpenWorker")
+                    .title("Starsea")
                     .inner_size(1360.0, 900.0)
                     .min_inner_size(980.0, 640.0)
                     // Let the WEBVIEW receive OS file drags: Tauri's own drag-drop handler
@@ -928,7 +938,7 @@ pub fn run() {
             });
 
             // 3. System tray: Open / Settings / Quit.
-            let open_i = MenuItem::with_id(app, "open", "Open OpenWorker", true, None::<&str>)?;
+            let open_i = MenuItem::with_id(app, "open", "Open Starsea", true, None::<&str>)?;
             let settings_i = MenuItem::with_id(app, "settings", "Settings", true, None::<&str>)?;
             let quit_i = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
             let menu = Menu::with_items(app, &[&open_i, &settings_i, &quit_i])?;
@@ -937,7 +947,7 @@ pub fn run() {
             // it for light/dark automatically — not the full-color app icon.
             let tray_icon = tauri::image::Image::new(include_bytes!("../icons/tray.rgba"), 44, 44);
             TrayIconBuilder::new()
-                .tooltip("OpenWorker")
+                .tooltip("Starsea")
                 .icon(tray_icon)
                 .icon_as_template(true)
                 .menu(&menu)
@@ -959,7 +969,7 @@ pub fn run() {
             Ok(())
         })
         .build(tauri::generate_context!())
-        .expect("error while building the OpenWorker desktop app")
+        .expect("error while building the Starsea desktop app")
         .run(|app, event| {
             // macOS: clicking the Dock icon fires Reopen. Close-to-tray only HIDES the main
             // window (see on_window_event above), and Tauri does nothing on Reopen by default,

@@ -1,6 +1,6 @@
 # Node.js workspace image and private previews
 
-Build the Linux `openworker` ToolRunner for the cluster's architecture from the same OpenWorker revision as the runtime. Copy that executable to the root of a temporary build context containing `files.py`, `runner_call.py`, and this `nodejs/` directory. From that context run:
+Build the Linux `starsea` ToolRunner for the cluster's architecture from the same Starsea revision as the runtime. Copy that executable to the root of a temporary build context containing `files.py`, `runner_call.py`, and this `nodejs/` directory. From that context run:
 
 ```sh
 docker build -f nodejs/Dockerfile -t "$NODE_IMAGE" .
@@ -56,6 +56,6 @@ Use a new pair of namespaces, a digest-pinned Node profile, the chart's preview 
 Set `OW_PREVIEW_GATEWAY` to the HTTPS loopback port forwarding to the private gateway, and `OW_PREVIEW_CA` to its CA certificate. Both the browser verifier and the Rust test must see the same fresh, private directory in `OW_PREVIEW_BARRIER`. Checkpoint files contain short-lived test credentials. Keep them outside source control.
 
 1. Provide a disposable TLS key and certificate for the browser fixture in `OW_TEST_TLS_KEY` and `OW_TEST_TLS_CERT`. Make Playwright and Chrome available; `OW_TEST_PLAYWRIGHT` can point to the installed module. Run `node deploy/workspaces/verify_browser_preview.mjs` from the repository root. Its loopback test relay uses sample project authentication. It checks an actual Vite WebSocket update and verifies that the page's time origin survives the edit.
-2. From `harness/`, run `cargo test --locked -p openworker-server-reference --features workspace-reference --lib workspace_preview_ports -- --ignored --nocapture`.
+2. From `harness/`, run `cargo test --locked -p starsea-server-reference --features workspace-reference --lib workspace_preview_ports -- --ignored --nocapture`.
 3. At the `replace.json` checkpoint, read the workspace ID, remove the registration prefix, and delete just that trial workspace pod in the workload namespace. Wait for its deletion, then create the empty `replace.ok` file in the barrier directory. The test checks old routes and exercises stop, reopen and deletion through the SDK.
 4. Remove the disposable installation, verify volume reclamation, and discard the private checkpoint directory.

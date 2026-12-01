@@ -15,7 +15,7 @@ from test_engine import ScriptedProvider, _collect, _engine, _text_turn, _tool_t
 
 @pytest.fixture
 def manager(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     (tmp_path / "repo").mkdir()
     m = SessionManager(data_dir=tmp_path / "data", workspace=tmp_path / "repo")
     m.session_store.save(

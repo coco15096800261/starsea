@@ -115,10 +115,10 @@ describe("UsageBody", () => {
   });
 
   it("names the default coworker Coworker (default) in By coworker and Heaviest turns (T3-15 e)", () => {
-    const d = data({ total: { ...data().total, names: { cowork: "OpenWorker" } } });
-    render(<UsageBody data={{ ...d, coworkers: { ...d.coworkers, names: { cowork: "OpenWorker" } } }} period="7d" t={t} />);
+    const d = data({ total: { ...data().total, names: { cowork: "Starsea" } } });
+    render(<UsageBody data={{ ...d, coworkers: { ...d.coworkers, names: { cowork: "Starsea" } } }} period="7d" t={t} />);
     expect(screen.getByTestId("usage-coworkers").textContent).toContain("Coworker (default)");
-    expect(screen.getByTestId("usage-coworkers").textContent).not.toContain("OpenWorker");
+    expect(screen.getByTestId("usage-coworkers").textContent).not.toContain("Starsea");
     expect(screen.getByTestId("usage-heaviest").textContent).toContain("Coworker (default)");
   });
 
@@ -190,7 +190,7 @@ describe("one coworker", () => {
   it("lists each coworker of the period once, by name", () => {
     const r = rollup([group({ persona_id: "sec", task_id: null }, 5), group({ persona_id: "sec", task_id: "t1" }, 1),
       group({ persona_id: "cowork", task_id: null }, 3), group({ persona_id: null, task_id: null }, 1)],
-      { names: { sec: "Security Coworker", cowork: "OpenWorker" } });
+      { names: { sec: "Security Coworker", cowork: "Starsea" } });
     // T3-15 (e): the default coworker is "Coworker (default)" in the picker
     expect(coworkerChoices(r, t)).toEqual([{ id: "cowork", name: "Coworker (default)" }, { id: "sec", name: "Security Coworker" }]);
   });
@@ -228,14 +228,14 @@ describe("RatingsCard (T3-10)", () => {
 
   it("counts the thumbs, the reasons in their fixed order, and lists the 👎 turns with their note", () => {
     const open = vi.fn();
-    render(<RatingsCard r={ratings} names={{ cowork: "OpenWorker" }} t={t} onOpenTurn={open} />);
+    render(<RatingsCard r={ratings} names={{ cowork: "Starsea" }} t={t} onOpenTurn={open} />);
     expect(screen.getByTestId("usage-ratings-counts").textContent).toBe("👍 4👎 2");
     const reasons = screen.getByTestId("usage-ratings-reasons").textContent || "";
     expect(reasons.indexOf("Wrong answer 2")).toBeLessThan(reasons.indexOf("Took too long 1"));
     expect(reasons).toContain("Did something I didn't ask 1");
     const table = screen.getByTestId("usage-ratings-down").textContent || "";
     expect(table).toContain("Fix the build");
-    expect(table).toContain("OpenWorker");
+    expect(table).toContain("Starsea");
     expect(screen.getAllByTestId("usage-ratings-note")[0].textContent).toBe("ran a command I didn't want");
     // a deleted session's turn has no Trace link
     const links = screen.getAllByTestId("usage-ratings-open");

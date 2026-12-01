@@ -119,7 +119,7 @@ def test_registry_roundtrip_and_budget_cap(tmp_path):
 
 @pytest.fixture
 def manager(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ws = tmp_path / "repo"
     ws.mkdir()
     m = SessionManager(data_dir=tmp_path / "data", workspace=str(ws))
@@ -451,7 +451,7 @@ def test_session_attachment_route_uses_the_session_board(manager, monkeypatch):
     from coworker.sessions import SessionRecord
     from coworker.teams.attachments import stored_name
 
-    monkeypatch.delenv("COWORKER_API_TOKEN", raising=False)
+    monkeypatch.delenv("STARSEA_API_TOKEN", raising=False)
     space = str(manager.default_workspace)
     manager.session_store.save(
         SessionRecord(

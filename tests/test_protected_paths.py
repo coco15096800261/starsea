@@ -1,4 +1,4 @@
-"""In-project files that run later, and OpenWorker's own settings, are matched regardless
+"""In-project files that run later, and Starsea's own settings, are matched regardless
 of letter case where the file system ignores case (OPE-231).
 
 Windows and macOS (by default) treat `.GIT/hooks` and `.git/hooks` as the same folder,
@@ -138,7 +138,7 @@ def test_matcher_is_exact_on_case_sensitive_systems(case_sensitive):
 
 
 def test_own_settings_write_is_refused_in_any_case(tmp_path, monkeypatch, case_insensitive):
-    # OpenWorker's own settings live outside the project; when a root does contain them,
+    # Starsea's own settings live outside the project; when a root does contain them,
     # a write must be refused whatever case the path is written in.
     state = tmp_path / "state"
     state.mkdir()
@@ -147,7 +147,7 @@ def test_own_settings_write_is_refused_in_any_case(tmp_path, monkeypatch, case_i
     gate = PermissionEngine(workspace_root=tmp_path, mode=Mode.AUTO_APPROVE)
     d = gate.evaluate("write_file", {"path": "STATE/CONFIG.TOML", "content": "x"})
     assert not d.allowed and not d.needs_user
-    assert "OpenWorker's own settings" in d.reason
+    assert "Starsea's own settings" in d.reason
 
 
 # -- git's own configuration, conftest.py, CI / editor / package-manager files ----------------

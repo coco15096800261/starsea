@@ -171,10 +171,10 @@
         },
         "bundle": {
           "type": "string",
-          "pattern": "^/opt/openworker/"
+          "pattern": "^/opt/starsea/"
         },
         "runner": {
-          "const": "/opt/openworker/openworker"
+          "const": "/opt/starsea/starsea"
         },
         "model": {
           "type": "string",

@@ -264,7 +264,7 @@ def test_a_sandbox_that_cannot_report_blocks_gives_the_card_no_evidence(tmp_path
     from coworker.permissions import Decision
     from coworker.sandbox.providers import openshell, seatbelt
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(openshell, "build_runner_zipapp", lambda: tmp_path / "sandbox" / "runner" / "runner-x.pyz")
     not_made = openshell.OpenShellProvider(roots=[{"path": str(tmp_path), "writable": True}], registry="abc")
     assert not_made.reports_blocked is False and not_made.blocked_since(0) == [] and seatbelt.SeatbeltProvider.reports_blocked is True
@@ -336,7 +336,7 @@ def test_a_running_sandbox_drops_a_site_taken_back(tmp_path, monkeypatch):
         proxy.close()
     from coworker.sandbox.providers import openshell
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(openshell, "build_runner_zipapp", lambda: tmp_path / "sandbox" / "runner" / "runner-x.pyz")
     project = tmp_path / "project"
     project.mkdir()

@@ -33,7 +33,7 @@ def _fresh_token_cache():
 
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path)
     app = create_app(manager)
     with TestClient(app) as c:
@@ -143,7 +143,7 @@ def test_disconnect_last_installation_never_resurrects_manual_pat(client, monkey
 def test_managed_install_pre_adds_the_installer(tmp_path, monkeypatch):
     """Connecting the App is consent to talk to your own coworker: the installing
     login is on the allow-list from the first frame (Slack's UX-027 rule)."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     secrets = SecretStore()
     github_installs.managed_connect_install(secrets, _install_form("101", login="rohit"))
     assert secrets.get("github:install:101")["allowed_users"] == ["rohit"]
@@ -164,7 +164,7 @@ def test_managed_install_pre_adds_the_installer(tmp_path, monkeypatch):
 
 
 def test_github_settings_carry_per_installation_allowlists(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     secrets = SecretStore()
     github_installs.managed_connect_install(secrets, _install_form("101"))
     secrets.put(
@@ -393,7 +393,7 @@ def _stub_broker_mint(monkeypatch, tokens: list[str]):
 
 
 def test_token_client_caches_and_force_remints(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.config import load_config
 
     secrets = SecretStore()
@@ -436,7 +436,7 @@ def _tool(secrets, name):
 
 
 def test_manual_pat_path_untouched(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     secrets = SecretStore()
     secrets.put("github:default", {"type": "token", "token": "ghp_manual"})
     seen = _capture_requests(monkeypatch)
@@ -447,7 +447,7 @@ def test_manual_pat_path_untouched(tmp_path, monkeypatch):
 
 
 def test_managed_tools_use_minted_token_by_owner(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     secrets = SecretStore()
     github_installs.managed_connect_install(secrets, _install_form("101"))
     github_installs.managed_connect_install(
@@ -471,7 +471,7 @@ def test_managed_tools_use_minted_token_by_owner(tmp_path, monkeypatch):
 
 
 def test_managed_401_reminted_once(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.connectors import integration_tools
 
     secrets = SecretStore()
@@ -491,7 +491,7 @@ def test_managed_401_reminted_once(tmp_path, monkeypatch):
 
 
 def test_review_event_validated(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     secrets = SecretStore()
     out = _tool(secrets, "github_review")("acme", "site", 5, "MERGE")
     assert "event must be" in out["error"]
@@ -501,7 +501,7 @@ def test_review_event_validated(tmp_path, monkeypatch):
 
 
 def test_list_commits_filters_and_trims(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     from coworker.connectors import integration_tools
 
     secrets = SecretStore()
@@ -586,7 +586,7 @@ def _clone_tools(secrets, tmp_path):
 def test_clone_pull_roundtrip_and_no_token_at_rest(tmp_path, monkeypatch, _origin):
     """Clone into the granted root, then pull a new upstream commit. The
     minted-token header must never persist anywhere in the clone."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("GITHUB_GIT_URL", f"file://{_origin['base']}")
     secrets = SecretStore()
     github_installs.managed_connect_install(secrets, _install_form("101"))
@@ -617,7 +617,7 @@ def test_clone_pull_roundtrip_and_no_token_at_rest(tmp_path, monkeypatch, _origi
 
 def test_clone_explicit_pr_ref_returns_full_sha(tmp_path, monkeypatch, _origin):
     from pathlib import Path
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("GITHUB_GIT_URL", f"file://{_origin['base']}")
     work = _origin["work"]
     (work / "pr.txt").write_text("PR-only change")
@@ -641,7 +641,7 @@ def test_clone_rejects_option_like_ref_before_git(tmp_path, monkeypatch):
 
 
 def test_clone_refuses_paths_outside_granted_roots(tmp_path, monkeypatch, _origin):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("GITHUB_GIT_URL", f"file://{_origin['base']}")
     secrets = SecretStore()
     granted, tools = _clone_tools(secrets, tmp_path)
@@ -671,7 +671,7 @@ def test_clone_refuses_paths_outside_granted_roots(tmp_path, monkeypatch, _origi
 
 
 def test_clone_refuses_non_empty_target(tmp_path, monkeypatch, _origin):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("GITHUB_GIT_URL", f"file://{_origin['base']}")
     secrets = SecretStore()
     granted, tools = _clone_tools(secrets, tmp_path)
@@ -688,7 +688,7 @@ def test_push_and_open_pr_tools(tmp_path, monkeypatch, _origin):
     credential (machines spec: tools are the future sandbox boundary). Push
     publishes a feature branch to origin; open_pr posts the API call with the
     clone's parsed owner/repo and branch."""
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("GITHUB_GIT_URL", f"file://{_origin['base']}")
     secrets = SecretStore()
     github_installs.managed_connect_install(secrets, _install_form("101"))

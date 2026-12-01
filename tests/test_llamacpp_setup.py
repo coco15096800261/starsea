@@ -1,4 +1,4 @@
-"""llama.cpp set up and run by OpenWorker (providers/llamacpp_setup.py, UX-057): where
+"""llama.cpp set up and run by Starsea (providers/llamacpp_setup.py, UX-057): where
 models go, what it offers, the download into llama.cpp's cache, and the managed server's
 start, check, switch, stop and clean-up — against a stand-in llama-server."""
 
@@ -25,7 +25,7 @@ GB = 1024**3
 
 @pytest.fixture(autouse=True)
 def _state(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     monkeypatch.setenv("LLAMA_CACHE", str(tmp_path / "cache"))
     monkeypatch.setenv("OLLAMA_MODELS", str(tmp_path / "ollama"))
     monkeypatch.setattr(local_machine, "model_memory_bytes", lambda: 32 * GB)
@@ -368,7 +368,7 @@ def test_a_model_that_fails_to_load_shows_the_error(fake_server, tmp_path):
     assert "error loading model" in st["error"]
 
 
-def test_the_server_does_not_outlive_openworker(fake_server, tmp_path):
+def test_the_server_does_not_outlive_starsea(fake_server, tmp_path):
     """The desktop app ends its server with SIGKILL: the watcher stops llama-server."""
     import subprocess
 

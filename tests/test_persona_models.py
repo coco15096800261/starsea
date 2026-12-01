@@ -72,7 +72,7 @@ def test_no_list_means_any_model(tmp_path, monkeypatch):
 
 
 def test_personas_index_annotates_availability(tmp_path, monkeypatch):
-    monkeypatch.setenv("OPENWORKER_UNSHIPPED", "1")  # ops is ships:false
+    monkeypatch.setenv("STARSEA_UNSHIPPED", "1")  # ops is ships:false
     mgr = _mgr(tmp_path, monkeypatch)
     monkeypatch.setattr(mgr, "_provider_configured", lambda name: name == "openai")
     client = TestClient(create_app(mgr))

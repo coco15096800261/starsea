@@ -1,6 +1,6 @@
 # Local server harness qualification
 
-This directory tracks the dedicated `openworker-poc` kind environment. It is an
+This directory tracks the dedicated `starsea-poc` kind environment. It is an
 implementation/qualification profile, not a production deployment package.
 Versions are pinned in `versions.env`; `kind.yaml` pins the node image digest.
 Use a separate kubeconfig, never the operator's default context.
@@ -13,7 +13,7 @@ directories outside this repository. These contain local secrets and are not
 artifacts to commit.
 
 ```sh
-export KUBECONFIG=/absolute/private/path/to/openworker-poc.kubeconfig
+export KUBECONFIG=/absolute/private/path/to/starsea-poc.kubeconfig
 kind create cluster --config deploy/local/kind.yaml --kubeconfig "$KUBECONFIG"
 kubectl apply --server-side -f https://raw.githubusercontent.com/projectcalico/calico/v3.33.0/manifests/calico.yaml
 kubectl apply --server-side -f https://github.com/kubernetes-sigs/agent-sandbox/releases/download/v1.0.6/sandbox.yaml
@@ -48,9 +48,9 @@ namespace. It removes only its own `ow-network-probe` namespace afterward.
 
 ## Runner and live MCP probe
 
-Build `openworker-runtime` for Linux ARM64, copy/strip its `openworker` executable
+Build `starsea-runtime` for Linux ARM64, copy/strip its `starsea` executable
 into a temporary build directory, then build using `runner.Dockerfile` and load
-with `kind load docker-image --name openworker-poc IMAGE`. Create a sandbox with
+with `kind load docker-image --name starsea-poc IMAGE`. Create a sandbox with
 `sandbox-policy.yaml` through OpenShell. The example `openshell_probe` takes
 `OW_PROBE_ENDPOINT`, `OW_PROBE_CERTS`, `OW_PROBE_SANDBOX` and optional
 `OW_PROBE_TLS_NAME` (explicit verified certificate name for port-forwarding).

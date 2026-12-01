@@ -1,6 +1,6 @@
 """The persistent shell executor. Standard library only.
 
-This module runs in two places: in the OpenWorker process (direct mode, imported
+This module runs in two places: in the Starsea process (direct mode, imported
 through `coworker.tools.shell`) and inside a sandbox as part of the tool runner,
 which is packed into one zipapp and must not import anything outside this package.
 So it may import only the standard library and its sibling modules.
@@ -184,9 +184,9 @@ class LocalExecutor(Executor):
         self.cwd = str(Path(cwd).expanduser().resolve())
         self.default_timeout = default_timeout
         self.max_output_chars = max_output_chars
-        self._marker = f"__COWORKER_DONE_{uuid.uuid4().hex}__"
+        self._marker = f"__STARSEA_DONE_{uuid.uuid4().hex}__"
         # Ends the PowerShell parse check's answer (Windows only; see run()).
-        self._parse_marker = f"__COWORKER_PARSED_{uuid.uuid4().hex}__"
+        self._parse_marker = f"__STARSEA_PARSED_{uuid.uuid4().hex}__"
         self._is_windows = _IS_WINDOWS
         self._bg_tasks: dict[str, _BackgroundTask] = {}
         self._bg_counter = 0

@@ -1,6 +1,6 @@
 # owcluster
 
-A Rust CLI over the OpenWorker Service SDK. Build with:
+A Rust CLI over the Starsea Service SDK. Build with:
 
 ```sh
 cargo build --locked --release -p openworker-service-cli

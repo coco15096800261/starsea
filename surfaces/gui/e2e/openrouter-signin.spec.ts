@@ -62,7 +62,7 @@ async function mockOpenRouter(page: Page) {
         error: null,
         attempt_id: authorizing ? "attempt-1" : null,
         authorize_url: authorizing
-          ? "https://openrouter.ai/auth?code_challenge=test&key_label=OpenWorker"
+          ? "https://openrouter.ai/auth?code_challenge=test&key_label=Starsea"
           : null,
       },
     });

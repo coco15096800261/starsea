@@ -1,4 +1,4 @@
-# Deploy OpenWorker from one YAML
+# Deploy Starsea from one YAML
 
 Use one `staging-deploy.yaml` or `prod-deploy.yaml` for deployment choices and
 advanced account/infrastructure overrides. There is no required setup-profile

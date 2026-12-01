@@ -3,7 +3,7 @@
   "version": "0.1.0-beta.2",
   "private": true,
   "type": "module",
-  "description": "Optional browser trace viewer for OpenWorker SDK applications",
+  "description": "Optional browser trace viewer for Starsea SDK applications",
   "exports": {
     ".": {
       "types": "./src/index.d.ts",

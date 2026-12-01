@@ -14,8 +14,8 @@ from coworker.sandbox.providers.openshell import OpenShellUnavailable
 
 @pytest.fixture(autouse=True)
 def clean(monkeypatch):
-    monkeypatch.delenv("OPENWORKER_SANDBOX_PROVIDER", raising=False)
-    monkeypatch.delenv("OPENWORKER_HEADLESS", raising=False)
+    monkeypatch.delenv("STARSEA_SANDBOX_PROVIDER", raising=False)
+    monkeypatch.delenv("STARSEA_HEADLESS", raising=False)
 
 
 def _openshell(monkeypatch, problem):
@@ -30,7 +30,7 @@ def test_the_desktop_and_the_terminal_app_stay_direct(monkeypatch):
 
 def test_a_headless_machine_uses_openshell_when_it_is_there(monkeypatch):
     _openshell(monkeypatch, None)
-    monkeypatch.setenv("OPENWORKER_HEADLESS", "1")
+    monkeypatch.setenv("STARSEA_HEADLESS", "1")
     assert selection.select(None).provider == "openshell"
 
 
@@ -52,9 +52,9 @@ def test_an_explicit_openshell_setting_refuses_instead_of_falling_back(monkeypat
 
 def test_the_environment_wins_over_the_config_and_unknown_names_are_refused(monkeypatch):
     _openshell(monkeypatch, None)
-    monkeypatch.setenv("OPENWORKER_SANDBOX_PROVIDER", "direct")
+    monkeypatch.setenv("STARSEA_SANDBOX_PROVIDER", "direct")
     assert selection.select("openshell", headless=True) == selection.Selection("direct", explicit=True)
-    monkeypatch.setenv("OPENWORKER_SANDBOX_PROVIDER", "firejail")
+    monkeypatch.setenv("STARSEA_SANDBOX_PROVIDER", "firejail")
     with pytest.raises(ValueError, match="unknown sandbox provider"):
         selection.select(None)
 
@@ -84,7 +84,7 @@ def test_setting_a_config_value_keeps_the_rest_of_the_file(tmp_path):
 def test_machine_status_reports_how_sessions_will_run(tmp_path, monkeypatch, capsys):
     from coworker.remote import joiner
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     _openshell(monkeypatch, "OpenShell is not installed on this machine.")
     info = joiner.machine_status(tmp_path)["sandbox"]
     assert info["provider"] == "direct" and "WITHOUT a sandbox" in info["warning"]
@@ -102,7 +102,7 @@ def test_the_sandbox_command_is_served_but_not_advertised(tmp_path, monkeypatch,
     from coworker import cli
     from coworker.sandbox import setup_cmd
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     _openshell(monkeypatch, "OpenShell is not installed on this machine.")
     # The same answer on any machine, with or without OpenShell installed.
     monkeypatch.setattr(setup_cmd, "checks", lambda: [(f"OpenShell {setup_cmd.PINNED_VERSION} is installed", False, "found none")])
@@ -117,7 +117,7 @@ def test_the_sandbox_command_is_served_but_not_advertised(tmp_path, monkeypatch,
 def test_setup_asks_before_each_change_and_makes_none_when_refused(tmp_path, monkeypatch):
     from coworker.sandbox import setup_cmd
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg"))
     monkeypatch.setattr(setup_cmd.sys, "platform", "linux")
     monkeypatch.setattr(
@@ -158,7 +158,7 @@ def test_setup_offers_the_base_image_download_and_runs_nothing_when_refused(tmp_
     # shown with its size and command, and run with no time limit only after a yes.
     from coworker.sandbox import setup_cmd
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(setup_cmd.sys, "platform", "linux")
     monkeypatch.setattr(setup_cmd, "checks", lambda: _all_but_the_image(setup_cmd))
     monkeypatch.setattr(setup_cmd.openshell, "sandbox_image", lambda: "ghcr.io/example/base@sha256:abc")
@@ -182,7 +182,7 @@ def test_setup_on_a_mac_still_offers_the_download(tmp_path, monkeypatch):
     # Desktop, and the first session hangs on it there just the same.
     from coworker.sandbox import setup_cmd
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(setup_cmd.sys, "platform", "darwin")
     monkeypatch.setattr(setup_cmd, "checks", lambda: _all_but_the_image(setup_cmd))
     monkeypatch.setattr(setup_cmd.openshell, "image_tool", lambda: "docker")
@@ -197,7 +197,7 @@ def test_setup_on_a_mac_still_offers_the_download(tmp_path, monkeypatch):
 def test_status_shows_a_missing_image_as_its_own_row_not_as_a_gateway_problem(tmp_path, monkeypatch):
     from coworker.sandbox import setup_cmd
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path))
     monkeypatch.setattr(setup_cmd.shutil, "which", lambda name: f"/usr/bin/{name}")
     monkeypatch.setattr(setup_cmd, "_run", lambda argv, timeout=600: type("Done", (), {"returncode": 0, "stdout": f"openshell {setup_cmd.PINNED_VERSION}\n"})())
     monkeypatch.setattr(setup_cmd.sys, "platform", "darwin")  # no linger row to fake

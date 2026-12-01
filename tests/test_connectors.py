@@ -526,7 +526,7 @@ def test_connectors_rest(tmp_path, monkeypatch):
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     desc = get_descriptor("telegram")
     monkeypatch.setattr(
         desc, "validate", lambda creds: ValidationResult(True, identity="@testbot")
@@ -704,7 +704,7 @@ def test_manager_allow_disallow(tmp_path, monkeypatch):
     from coworker.connectors import connect_connector
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     m = SessionManager(data_dir=tmp_path / "data")
     connect_connector(m.secrets, "telegram", {"bot_token": "T"}, validate=False)
 
@@ -1868,7 +1868,7 @@ def test_experimental_rest_roundtrip(tmp_path, monkeypatch, experimental_descrip
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     client = TestClient(create_app(SessionManager(data_dir=tmp_path / "data")))
 
     assert client.get("/v1/settings").json()["experimental_connectors"] is False

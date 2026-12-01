@@ -1,6 +1,6 @@
 """Phase 1 gate — persona registry lifecycle (installed → enabled → surfaced + default),
 plus the shipping lineup (owner calls 2026-08-21): Chat removed, Code disabled by default,
-ships:false personas hidden outside internal builds (OPENWORKER_UNSHIPPED=1)."""
+ships:false personas hidden outside internal builds (STARSEA_UNSHIPPED=1)."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ def _reg(tmp_path) -> PersonaRegistry:
 @pytest.fixture
 def internal(monkeypatch):
     """Internal build: ships:false personas (teams, ops, design…) are visible."""
-    monkeypatch.setenv("OPENWORKER_UNSHIPPED", "1")
+    monkeypatch.setenv("STARSEA_UNSHIPPED", "1")
 
 
 def test_builtins_present(tmp_path):
@@ -30,9 +30,9 @@ def test_builtins_present(tmp_path):
 
 
 def test_release_lineup(tmp_path, monkeypatch):
-    # A release build (no flag) offers exactly OpenWorker + the security coworkers;
+    # A release build (no flag) offers exactly Starsea + the security coworkers;
     # Code is listed in Settings but disabled + unsurfaced (the recovery path).
-    monkeypatch.delenv("OPENWORKER_UNSHIPPED", raising=False)
+    monkeypatch.delenv("STARSEA_UNSHIPPED", raising=False)
     reg = _reg(tmp_path)
     # 2026-09-04: the Reviewer (a solo PR reviewer for the GitHub configurations) ships
     # too. The SWE Lead is held back for 0.3.0 (owner, 2026-09-29: not fully tested yet).
@@ -54,7 +54,7 @@ def test_release_lineup(tmp_path, monkeypatch):
 
 
 def test_unshipped_hidden_unless_enabled(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENWORKER_UNSHIPPED", raising=False)
+    monkeypatch.delenv("STARSEA_UNSHIPPED", raising=False)
     reg = _reg(tmp_path)
     assert "devsecops-lead" not in {p["id"] for p in reg.list_all()}
     # Still resolvable (a session born on it keeps working)…

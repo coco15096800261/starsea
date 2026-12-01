@@ -38,7 +38,7 @@ pub struct Error {
 }
 impl std::fmt::Display for Error {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "OpenWorker service: {}", self.code)
+        write!(f, "Starsea service: {}", self.code)
     }
 }
 impl std::error::Error for Error {}

@@ -1,11 +1,11 @@
 # The Windows sandbox — run an agent's commands as an account that cannot see your files
 
-On Windows, OpenWorker can run a session's shell commands and file tools as a hidden local
+On Windows, Starsea can run a session's shell commands and file tools as a hidden local
 account that Windows itself keeps out of your profile. There is nothing to install: one
 setup step, run once with administrator rights, creates the account and its rules. After
 that every command an agent runs, and every process those commands start, runs as that
 account, in a job that ends with the session. The agent loop, your model keys and every
-connector stay outside, in OpenWorker's own process, as you.
+connector stay outside, in Starsea's own process, as you.
 
 The wall is the operating system's own: file permissions, the Windows Firewall, and
 Windows Filtering Platform filters, all written once at setup. Nothing is enforced by
@@ -14,7 +14,7 @@ environment variables alone.
 ```
  your machine
  ┌──────────────────────────────────────────┐      ┌───────────────────────────────────────────┐
- │ OpenWorker (desktop app or local server) │      │ the sandbox — one per agent session       │
+ │ Starsea (desktop app or local server) │      │ the sandbox — one per agent session       │
  │ runs as YOU                              │      │ runs as a hidden local account            │
  │                                          │      │                                           │
  │  agent loop · approvals · audit          │ named│  tool runner ── PowerShell, file tools    │
@@ -25,7 +25,7 @@ environment variables alone.
  │   grants the folders, starts the runner, │      │  a private folder for temp and caches     │
  │   proves the wall before the session ────┼──┐   │  your profile: invisible                  │
  │                                          │  │   │  network: by account (below)              │
- │  allow-list proxy (closed mode only)     │  │   │  no keys, no OpenWorker state, no token   │
+ │  allow-list proxy (closed mode only)     │  │   │  no keys, no Starsea state, no token   │
  └──────────────────────────────────────────┘  │   └───────────────────────────────────────────┘
                                                ▼
  ┌────────────────────────────────────────────────────────────────────────────────────────────┐
@@ -38,23 +38,23 @@ environment variables alone.
 A few things are true by design:
 
 - **Files: your profile is out of reach.** `C:\Users\<you>` — `.ssh`, `.aws`, documents,
-  browser profiles, OpenWorker's own state and its API token — cannot be read or listed by
+  browser profiles, Starsea's own state and its API token — cannot be read or listed by
   the sandbox account. A command can read and write the session's writable folders and one
   private folder of its own, and read its read-only folders.
 - **Network: you choose, and the choice is an account.** Open (the default on Windows) runs
   commands as an account with no network rules. Strict and Standard run them as a second
-  account whose only way out is OpenWorker's allow-list proxy: the firewall blocks its
+  account whose only way out is Starsea's allow-list proxy: the firewall blocks its
   outbound traffic and kernel filters close every local port to it except the proxy's.
 - **Secrets are absent, not denied.** The sandbox account has a profile of its own with
   nothing in it. Credentials you share on purpose are copied in for the session and
   removed with it.
-- **The wall is checked before the session starts.** OpenWorker verifies from inside that
+- **The wall is checked before the session starts.** Starsea verifies from inside that
   every session folder is reachable, that your profile is **not**, and in the closed mode
   that a local port outside the proxy's range is unreachable. If any check fails the
   session is refused rather than run open.
 - **Every tool result says which mode produced it.** The enforcement level is recorded on
   each tool-call event and in the audit trail.
-- **Nothing changes until you choose.** OpenWorker runs commands directly, as it always
+- **Nothing changes until you choose.** Starsea runs commands directly, as it always
   has, until you turn the sandbox on for the machine.
 
 ## Turn it on
@@ -66,7 +66,7 @@ administrator prompt. Once the type is chosen its options appear: the network, t
 and keys exposed to agents, and the tools shown to agents with read-only access. In `config.toml`:
 
 ```toml
-sandbox_provider = "windows"        # or "direct": commands run in the OpenWorker process
+sandbox_provider = "windows"        # or "direct": commands run in the Starsea process
 sandbox_network_profile = "open"    # the Windows default; or "allowlist"
 sandbox_network_hosts = ["github.com:443"]  # for "allowlist": the sites you ticked
 ```
@@ -74,7 +74,7 @@ sandbox_network_hosts = ["github.com:443"]  # for "allowlist": the sites you tic
 The setting is per machine; a project's own config cannot change it.
 
 Setting up the Windows sandbox also chooses it (the command line form is
-`openworker machine sandbox setup`). Setup ends by opening a throwaway sandbox and proving
+`starsea machine sandbox setup`). Setup ends by opening a throwaway sandbox and proving
 the wall from inside; only then does the choice take effect. Until setup has run, the type
 cannot be chosen and the switch goes back off. There is no weaker mode. If setup is later
 found broken (an account deleted, the rule or a filter gone), sessions on the machine are
@@ -93,16 +93,16 @@ One elevated PowerShell script, one prompt. It:
 2. writes one Windows Firewall rule that blocks every outbound connection for the closed
    account;
 3. writes four Windows Filtering Platform filters for the closed account: on loopback it may
-   reach ports 47800–47899, where OpenWorker's proxy listens, and nothing else. Windows
+   reach ports 47800–47899, where Starsea's proxy listens, and nothing else. Windows
    Firewall does not look at loopback traffic; these filters do;
-4. stores the passwords in `C:\ProgramData\OpenWorker\sandbox\account.cred`, readable by
+4. stores the passwords in `C:\ProgramData\Starsea\sandbox\account.cred`, readable by
    you, administrators and the system only;
-5. makes `C:\ProgramData\OpenWorker\sandbox\sandboxes`, where each session gets a private
+5. makes `C:\ProgramData\Starsea\sandbox\sandboxes`, where each session gets a private
    folder;
-6. records everything it changed in `setup.json`, so that `openworker machine sandbox
+6. records everything it changed in `setup.json`, so that `starsea machine sandbox
    remove` undoes exactly that.
 
-`openworker machine sandbox status` shows each of these and what is missing.
+`starsea machine sandbox status` shows each of these and what is missing.
 
 ## The network modes
 
@@ -121,7 +121,7 @@ One elevated PowerShell script, one prompt. It:
              │                                                 │
              ▼                                                 ▼
           internet                     ┌──────────────────────────────────────────┐
-                                       │ OpenWorker's allow-list proxy (loopback) │
+                                       │ Starsea's allow-list proxy (loopback) │
                                        │ CONNECT github.com:443      ✓            │
                                        │ CONNECT pypi.org:443        ✓            │
                                        │ CONNECT attacker.example:443 ✗ 403       │
@@ -144,7 +144,7 @@ One elevated PowerShell script, one prompt. It:
 
 A credential entry (below) also lets through the sites its tool needs.
 
-The coworker's **web search** and **web fetch** tools run in the OpenWorker app, not in the
+The coworker's **web search** and **web fetch** tools run in the Starsea app, not in the
 sandbox, and follow the same list. A site that is not on it asks you first; the card offers
 once, this session, or **Always allow**, which adds the site to the list. With full access
 (no approvals) the fetch is refused instead. "This session" and "Always allow" also open the
@@ -164,7 +164,7 @@ The session's **Access** section lists its sites. Those you allowed for this ses
 are marked **Session only**; you can take one back there, or allow another for the session.
 Sites from Settings are changed in Settings ▸ Sandbox. A session site ends with the session.
 
-Choosing a mode never touches the firewall. The rules are written once at setup; OpenWorker
+Choosing a mode never touches the firewall. The rules are written once at setup; Starsea
 picks the account. In the closed mode a sandbox can still **listen** on a local port (a dev
 server your browser can open); it cannot **connect** to one, other than the proxy.
 
@@ -173,7 +173,7 @@ server your browser can open); it cannot **connect** to one, other than the prox
 Read and write:
 
 - the session's writable folders (one permission entry each, removed when the session ends);
-- one private folder under `C:\ProgramData\OpenWorker\sandbox\sandboxes`, which holds the
+- one private folder under `C:\ProgramData\Starsea\sandbox\sandboxes`, which holds the
   runner, temporary files and the tool caches.
 
 Read only:
@@ -229,7 +229,7 @@ or *configuration* (host names, profiles, options), with the hosts its tool need
 
 A copy is written into the sandbox account's own profile by the runner, so that Windows
 OpenSSH accepts the key's permissions, and removed when the runner leaves. In the closed
-mode `ssh` reaches its hosts through the proxy; OpenWorker ships the tunnel command, since
+mode `ssh` reaches its hosts through the proxy; Starsea ships the tunnel command, since
 Windows has no `nc`. The agent is told what it can do ("you can push over SSH as the
 user"), never where a credential is kept. Short-lived cloud roles (AWS first) and an
 encrypted wallet for keys that cannot be short-lived are the next additions; see the
@@ -250,7 +250,7 @@ expire on their own limit what that is worth.
   Node use OpenSSL and are unaffected. PowerShell 5's `Invoke-WebRequest` ignores the proxy
   variables and sees no network in the closed mode; `curl.exe` follows them.
 - OpenShell is not available on Windows today (its Windows driver is a preview of
-  Microsoft's execution containers). The Windows sandbox is OpenWorker's own.
+  Microsoft's execution containers). The Windows sandbox is Starsea's own.
 
 ## How it compares
 

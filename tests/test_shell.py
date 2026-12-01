@@ -97,7 +97,7 @@ def test_managed_bin_dir_is_on_path_from_spawn(tmp_path, monkeypatch):
 
     from coworker import toolchain
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     ex = LocalExecutor(cwd=tmp_path, default_timeout=10)
     try:
         assert str(toolchain.bin_dir()) in ex._env["PATH"].split(_os.pathsep)

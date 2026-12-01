@@ -4,7 +4,7 @@
 
 ## What the golden test is
 
-**Context.** OpenWorker's observability is built twice: in the desktop app's Python engine now, and in the Rust harness SDK later. Both engines send the same five recording events (`turn_started`, `turn_ended`, `step_started`, `step_updated`, `step_ended`) to a recorder, which folds them into turns and steps. If both recorders fold the same events into the same recording, the app's screens, the token numbers and the export agree whichever engine ran the work. The golden test checks exactly that: **events in, recording out** (technical design §3.2 and §14, "The shared test").
+**Context.** Starsea's observability is built twice: in the desktop app's Python engine now, and in the Rust harness SDK later. Both engines send the same five recording events (`turn_started`, `turn_ended`, `step_started`, `step_updated`, `step_ended`) to a recorder, which folds them into turns and steps. If both recorders fold the same events into the same recording, the app's screens, the token numbers and the export agree whichever engine ran the work. The golden test checks exactly that: **events in, recording out** (technical design §3.2 and §14, "The shared test").
 
 Each scenario in this folder is one scripted run of the real engine from the Phase 1 lab ([phase-1/scenarios.md](../../phase-1/scenarios.md)), captured as:
 
@@ -46,7 +46,7 @@ There are fewer events than before (466, was 559): a step's `message_id` now arr
 4. Compare it with `expected-recording.json` by the rules below.
 5. Compute the screen numbers from the recording and compare them with `expected-numbers.json`.
 
-The Python reference does exactly this in `check_golden.py`, with only `recorder.py` and `calculator.py`: it does not need the OpenWorker engine.
+The Python reference does exactly this in `check_golden.py`, with only `recorder.py` and `calculator.py`: it does not need the Starsea engine.
 
 ## Comparison rules
 
@@ -83,7 +83,7 @@ Simulated parts (decision-model reviewers, the sandbox, the title call, `resolve
 
 ## How to regenerate and check
 
-From `phase-1/lab/`, with openworker installed (`pip install -e <openworker checkout>[dev]`); on Windows set `PYTHONIOENCODING=utf-8`:
+From `phase-1/lab/`, with starsea installed (`pip install -e <starsea checkout>[dev]`); on Windows set `PYTHONIOENCODING=utf-8`:
 
 ```bash
 python make_golden.py               # rewrite every scenario folder and index.json

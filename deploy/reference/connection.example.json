@@ -1,5 +1,5 @@
 {
-  "runner": "/absolute/path/to/pinned/linux-openworker-ELF",
+  "runner": "/absolute/path/to/pinned/linux-starsea-ELF",
   "openshell": {
     "identity": "local-reference",
     "endpoint": "https://127.0.0.1:61540",

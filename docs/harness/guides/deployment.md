@@ -3,7 +3,7 @@
 Start inside your app, then choose a shared service when you need one.
 
 Desktop packaging and a Node container on Railway use the managed SDK runtime.
-The `owcluster` CLI installs and operates a separate OpenWorker service cluster; it is
+The `owcluster` CLI installs and operates a separate Starsea service cluster; it is
 not needed to deploy every SDK app.
 
 On a shared cluster, each app can use its own token, agent revisions and a named model profile. See [cluster app setup](cluster-apps.md).

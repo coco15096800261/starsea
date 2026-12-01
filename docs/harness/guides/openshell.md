@@ -1,6 +1,6 @@
 # NVIDIA OpenShell integration
 
-OpenWorker keeps the session history and approvals in the cluster worker. OpenShell isolates workspace tools and can also host the agent's model loop.
+Starsea keeps the session history and approvals in the cluster worker. OpenShell isolates workspace tools and can also host the agent's model loop.
 
 ## Where each component runs
 

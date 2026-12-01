@@ -1,7 +1,7 @@
 {
   "name": "@openworkerai/harness-sdk",
   "version": "0.1.0-beta.5",
-  "description": "Node.js client for the OpenWorker Rust harness over managed private stdio",
+  "description": "Node.js client for the Starsea Rust harness over managed private stdio",
   "type": "module",
   "license": "MIT",
   "engines": {

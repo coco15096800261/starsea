@@ -3,7 +3,6 @@ import { autoSwitchTarget } from "./modelSwitch";
 import { traceRows, type TraceRow } from "./obs3";
 import { useTranslation } from "react-i18next";
 import {
-  announceInboxUnlock,
   createTempWorkspace,
   finalizeAutomationRun,
   getArtifacts,
@@ -39,8 +38,6 @@ import {
   renameSession,
   runAutomation,
   setSessionFlags,
-  setAttendance,
-  setUnattended,
   Session,
   type InboxItem,
   type MessageSource,
@@ -600,32 +597,11 @@ export function App() {
   // so we suppress the inline live cards (the Inbox / answer-in-context path shows them instead).
   // A ref too, because the WS event handler closes over stale state.
   const [unattended, setUnattendedState] = useState(false);
-  // The three-way attendance value behind the boolean: "inbox" and "auto" are both
-  // unattended; only "auto" makes the engine answer on the user's behalf.
-  const [attendance, setAttendanceState] = useState<Attendance>("attended");
   const unattendedRef = useRef(false);
   const markAttendance = useCallback((value: Attendance) => {
     unattendedRef.current = value !== "attended";
     setUnattendedState(value !== "attended");
-    setAttendanceState(value);
   }, []);
-  const markUnattended = useCallback(
-    (on: boolean) => markAttendance(on ? "inbox" : "attended"),
-    [markAttendance],
-  );
-  // The Mode menu's "Send approvals to Inbox" toggle (§22 — the old InboxControl, folded in).
-  const toggleUnattended = async (on: boolean) => {
-    await setUnattended(sessionId, on);
-    markUnattended(on);
-    // First Unattended enable = Inbox machinery engaged → the account row's chip unlocks (§26).
-    if (on) announceInboxUnlock();
-  };
-  // The Mode menu's "Answer for me while I'm away" toggle: attendance "auto".
-  const toggleAutoAnswer = async (on: boolean) => {
-    const value: Attendance = on ? "auto" : "attended";
-    await setAttendance(sessionId, value);
-    markAttendance(value);
-  };
   const resolveSessionInbox = async (id: string, resolution: string) => {
     await resolveInboxItem(id, resolution);
     getInbox(sessionId, "pending").then(inbox => setSessionInbox(pendingInbox(inbox))).catch(() => {});
@@ -2112,7 +2088,7 @@ export function App() {
         {overlay && (
           <div className="titlebar-drag" data-tauri-drag-region>
             <span className="titlebar-brand brand-wordmark">
-              <Icon name="logo" size={13} className="mark" /> OpenWorker<span className="beta-tag">beta</span>
+              <Icon name="logo" size={13} className="mark" /> Starsea<span className="beta-tag">beta</span>
             </span>
           </div>
         )}
@@ -2121,7 +2097,7 @@ export function App() {
             <span /><span /><span />
           </div>
         )}
-        {/* The real OpenWorker mark (6-point star, same as the app/tray icon) — the old
+        {/* The real Starsea mark (6-point star, same as the app/tray icon) — the old
             ✦ text glyph was a 4-point sparkle that read as another product's logo. */}
         <div className="boot-mark">
           <Icon name="logo" size={38} />
@@ -2262,16 +2238,18 @@ export function App() {
           setSurface("scheduled");
         }}
         onOpenIntegrations={() => openSettings("connectors")}
-        onOpenAudit={() => {
+        onOpenLog={() => {
           setAuditCallId(undefined);
           setActivityTab("log");
           setSurface("audit");
         }}
-        onOpenInbox={() => setSurface("inbox")}
+        onOpenUsage={() => {
+          setAuditCallId(undefined);
+          setActivityTab("usage");
+          setSurface("audit");
+        }}
         scheduledActive={surface === "scheduled"}
         integrationsActive={surface === "settings" && settingsTab === "connectors"}
-        auditActive={surface === "audit"}
-        inboxActive={surface === "inbox"}
         collapsed={navCollapsed}
         onCollapse={toggleNav}
         onPeekLeave={() => setNavPeek(false)}
@@ -2317,7 +2295,7 @@ export function App() {
           }}
         />
       ) : surface === "audit" ? (
-        <AuditView callId={auditCallId} initialTab={activityTab} onTabChange={setActivityTab} onOpenTurn={openTurnSteps}
+        <AuditView callId={auditCallId} page={auditCallId ? "log" : activityTab} onOpenTurn={openTurnSteps}
           onOpenPersona={(id) => openPersona(id, "activity")} />
       ) : surface === "inbox" ? (
         <InboxView onOpenSession={openSessionFromInbox} />
@@ -2682,7 +2660,7 @@ export function App() {
               pickedAnyway={machine ? machineSettings?.model_picked_anyway || [] : pickedAnyway}
               // "Pick or configure a model…" opens Models & Keys with the dialog up.
               onPickModel={() => {
-                try { sessionStorage.setItem("ow:pick-model", "1"); } catch { /* private window */ }
+                try { sessionStorage.setItem("starsea:pick-model", "1"); } catch { /* private window */ }
                 openSettings("models");
               }}
               running={running}
@@ -2713,10 +2691,6 @@ export function App() {
               onModelChange={changeModel}
               sessionId={sessionId}
               workspace={workspace || ""}
-              unattended={unattended}
-              onUnattendedChange={agent !== "chat" ? toggleUnattended : undefined}
-              attendance={attendance}
-              onAutoAnswerChange={agent !== "chat" ? toggleAutoAnswer : undefined}
               prefill={composerPrefill}
               resetKey={sessionId}
               usage={usage}
@@ -2855,12 +2829,12 @@ export function App() {
             teamMembers={teamMembers}
             teamSummary={teamSummary?.lead_session === sessionId ? teamSummary : null}
             teamMachine={curSession?.machine_name}
-            onOpenWorkers={(filter) => { setBoardDetailId(null); setTeamWorkerId(null); setTeamWorkerFilter(filter); setBoardRailKey(k => k + 1); setTeamViewOpen(true); setRailHidden(false); }}
+            onStarseas={(filter) => { setBoardDetailId(null); setTeamWorkerId(null); setTeamWorkerFilter(filter); setBoardRailKey(k => k + 1); setTeamViewOpen(true); setRailHidden(false); }}
             teamChatEnabled={!!curSession?.team?.chat_enabled}
             teamChatUnread={curSession?.team?.chat_unread || 0}
             teamUsage={teamMembers.length ? teamUsage(usage, teamMembers) : undefined}
             onOpenTeamChat={() => setChatTeam(curSession?.team?.team_id || "")}
-            onOpenWorker={(w) => { setBoardDetailId(null); setTeamWorkerId(w.session_id); setTeamWorkerFilter(null); setBoardRailKey(k => k + 1); setTeamViewOpen(true); setRailHidden(false); }}
+            onStarsea={(w) => { setBoardDetailId(null); setTeamWorkerId(w.session_id); setTeamWorkerFilter(null); setBoardRailKey(k => k + 1); setTeamViewOpen(true); setRailHidden(false); }}
             openBoardKey={boardRailKey}
           />
 

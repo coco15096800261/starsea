@@ -166,7 +166,7 @@ def test_exa_provider_parses_highlights(monkeypatch):
 
     assert captured["url"] == "https://api.exa.ai/search"
     assert captured["headers"]["x-api-key"] == "exa-x"
-    assert captured["headers"]["x-exa-integration"] == "andrewyng/openworker-integration"
+    assert captured["headers"]["x-exa-integration"] == "andrewyng/starsea-integration"
     assert captured["json"]["numResults"] == 2
     assert captured["json"]["contents"] == {"highlights": True}
     assert [r.to_dict() for r in results] == [
@@ -346,11 +346,11 @@ def test_you_provider_keyless_request_and_parsing(monkeypatch):
         ),
     )
 
-    out = YouProvider().search("openworker", max_results=3)
+    out = YouProvider().search("starsea", max_results=3)
     assert got["url"] == YouProvider._KEYLESS_URL  # free tier, no key
     assert "X-API-Key" not in got["headers"]
-    assert got["headers"]["User-Agent"] == "youdotcom-integration/andrewyng-openworker"
-    assert got["params"] == {"query": "openworker", "count": 3}
+    assert got["headers"]["User-Agent"] == "youdotcom-integration/andrewyng-starsea"
+    assert got["params"] == {"query": "starsea", "count": 3}
     assert [(r.title, r.url, r.snippet) for r in out] == [
         ("w", "https://w", "wd"),
         ("s", "https://s", "a b"),  # falls back to snippets when description is absent
@@ -403,7 +403,7 @@ def _rest_client(tmp_path, monkeypatch):
     from coworker.server.app import create_app
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     for name in provider_names():
         monkeypatch.delenv(f"{name.upper()}_API_KEY", raising=False)
     monkeypatch.delenv("YDC_API_KEY", raising=False)
@@ -473,7 +473,7 @@ def test_web_search_rest_test_and_save_key(tmp_path, monkeypatch):
 
     resp = client.put("/v1/web-search/keys/tavily", json={"api_key": "tvly-good"})
     assert resp.status_code == 200 and resp.json()["ok"] is True
-    assert searched[-1] == ("tavily", "tvly-good", "openworker", 1, providers_mod._VERIFY_TIMEOUT)
+    assert searched[-1] == ("tavily", "tvly-good", "starsea", 1, providers_mod._VERIFY_TIMEOUT)
     row = next(p for p in resp.json()["providers"] if p["name"] == "tavily")
     assert row["has_key"] and row["key_source"] == "store"
     assert "tvly-good" not in resp.text
@@ -551,7 +551,7 @@ def test_legacy_profile_is_read_as_a_per_provider_key(tmp_path, monkeypatch):
 
     from coworker.server.manager import SessionManager
 
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(data_dir=tmp_path / "data")
     manager.secrets = secrets
     got = manager.get_web_search()

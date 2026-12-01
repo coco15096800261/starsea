@@ -35,17 +35,17 @@ from ..sandbox.runner.executor import (
 from ..sandbox.runner.executor import Executor as Executor
 from ..sandbox.runner.executor import LocalExecutor as _StdlibLocalExecutor
 
-_SIDECAR_ENV_VARS = ("COWORKER_API_TOKEN",)
+_SIDECAR_ENV_VARS = ("STARSEA_API_TOKEN",)
 
 
 def _shell_base_env() -> dict[str, str]:
-    """The parent environment without OpenWorker's own API credential."""
+    """The parent environment without Starsea's own API credential."""
     return {k: v for k, v in os.environ.items() if k not in _SIDECAR_ENV_VARS}
 
 
 class LocalExecutor(_StdlibLocalExecutor):
     """The in-process executor (direct mode). Same behaviour as before the move; the only
-    thing added here is the part that needs the rest of OpenWorker."""
+    thing added here is the part that needs the rest of Starsea."""
 
     def __init__(self, *, cwd: str | Path, **kwargs) -> None:
         # Managed pinned tools (toolchain.install) land under one stable bin dir; putting

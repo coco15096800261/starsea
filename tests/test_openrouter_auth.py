@@ -234,7 +234,7 @@ def test_exchange_validates_key_with_authenticated_endpoint(monkeypatch):
         requests.append(request)
         if request.method == "POST":
             return httpx.Response(200, json={"key": "sk-or-test-secret"})
-        return httpx.Response(200, json={"data": {"label": "OpenWorker"}})
+        return httpx.Response(200, json={"data": {"label": "Starsea"}})
 
     client = httpx.AsyncClient(transport=httpx.MockTransport(respond))
     monkeypatch.setattr(openrouter_auth.httpx, "AsyncClient", lambda **kwargs: client)

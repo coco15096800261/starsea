@@ -143,7 +143,7 @@ def to_ocsf(
         "status": status,
         "metadata": {
             "version": _OCSF_VERSION,
-            "product": {"name": "OpenWorker", "vendor_name": "OpenWorker"},
+            "product": {"name": "Starsea", "vendor_name": "Starsea"},
             "uid": f"{machine_id}:{row.get('id')}",
         },
         "actor": {

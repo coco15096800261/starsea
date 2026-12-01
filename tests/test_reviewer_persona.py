@@ -51,7 +51,7 @@ def test_swe_lead_can_answer_the_channels_it_listens_to():
 
 
 def test_reviewer_ships_and_the_swe_team_is_held_back(tmp_path, monkeypatch):
-    monkeypatch.delenv("OPENWORKER_UNSHIPPED", raising=False)
+    monkeypatch.delenv("STARSEA_UNSHIPPED", raising=False)
     reg = PersonaRegistry(state_path=tmp_path / "personas.json")
     ids = [e["name"] for e in reg.sidebar()]
     assert "reviewer" in ids

@@ -563,7 +563,7 @@ function AvailableRow({
     const onMessage = async (ev: MessageEvent) => {
       if (ev.origin !== getCloudBase()) return;
       const d = ev.data;
-      if (!d || d.type !== "openworker-managed-grant" || d.connector !== c.name) return;
+      if (!d || d.type !== "starsea-managed-grant" || d.connector !== c.name) return;
       if (d.error) {
         setAwaiting(false);
         setError(String(d.error));
@@ -606,7 +606,7 @@ function AvailableRow({
         return;
       }
       // Open the popup FIRST (same user gesture) so blockers let it through.
-      const popup = window.open("about:blank", "openworker-connect", "popup,width=640,height=760");
+      const popup = window.open("about:blank", "starsea-connect", "popup,width=640,height=760");
       const res = await beginBrowserManagedConnect(c.name, machine.id, pub);
       if (!res.ok || !res.authorize_url) {
         popup?.close();

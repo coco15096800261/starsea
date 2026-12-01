@@ -30,7 +30,7 @@ GEMMA_SHOW = {
 
 @pytest.fixture(autouse=True)
 def _fresh_resolution(monkeypatch):
-    monkeypatch.delenv("OPENWORKER_OLLAMA_NUM_CTX", raising=False)
+    monkeypatch.delenv("STARSEA_OLLAMA_NUM_CTX", raising=False)
     monkeypatch.setattr(ollama_context, "_resolved", {})
 
 
@@ -209,13 +209,13 @@ def test_an_error_line_mid_stream_becomes_an_error_chunk():
 
 
 def test_env_override_caps_the_window(monkeypatch):
-    monkeypatch.setenv("OPENWORKER_OLLAMA_NUM_CTX", "32768")
+    monkeypatch.setenv("STARSEA_OLLAMA_NUM_CTX", "32768")
     inner = _Inner(_done(), show=httpx.Response(200, json=GEMMA_SHOW))
     OllamaContextTransport(inner=inner, memory_bytes=BIG).handle_request(_chat_request())
     assert json.loads(inner.chat_requests()[0].content)["options"]["num_ctx"] == 32768
     assert context_window_for("ollama:gemma4:e4b") == 32768
     # A cap above the trained window changes nothing.
-    monkeypatch.setenv("OPENWORKER_OLLAMA_NUM_CTX", "1000000")
+    monkeypatch.setenv("STARSEA_OLLAMA_NUM_CTX", "1000000")
     small = {"model_info": {"general.architecture": "llama", "llama.context_length": 8192}}
     inner = _Inner(_done(), show=httpx.Response(200, json=small))
     OllamaContextTransport(inner=inner, memory_bytes=BIG).handle_request(_chat_request(model="llama3.2"))

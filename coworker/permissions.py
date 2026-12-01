@@ -566,7 +566,7 @@ class Mode(str, Enum):
     # name follows the convention other harnesses use for the same switch, because the
     # name is the warning: only for a disposable machine or container. Never offered in
     # the desktop picker; the server accepts it only when started with the flag. The
-    # self-protection floor (OpenWorker's own settings files) is a refusal, not an
+    # self-protection floor (Starsea's own settings files) is a refusal, not an
     # approval, and stays.
     DANGEROUSLY_BYPASS_APPROVALS = "dangerously-bypass-approvals"
     # Interactive, but an LLM reviewer judges each would-be approval card first: clear
@@ -691,7 +691,7 @@ class PermissionEngine:
     # possibly empty: the session runs with "Only the sites you allow", so `web_fetch`,
     # `web_search` and `browser_open_url` may reach only these hosts ("host[:port]",
     # "*.example.com"), the same list its commands are held to. These tools run in the
-    # OpenWorker process, outside the sandbox; before this the list did not apply to them
+    # Starsea process, outside the sandbox; before this the list did not apply to them
     # and Bypass reached any site (reported on 0.3.0, 2026-10-02).
     sandbox_sites: Optional[list[str]] = None
     # Where `web_search` goes: the configured provider's host (it has no url argument).
@@ -841,7 +841,7 @@ class PermissionEngine:
             if hit is not None:
                 return Decision(
                     False,
-                    f"refusing to modify OpenWorker's own settings: {hit}",
+                    f"refusing to modify Starsea's own settings: {hit}",
                     needs_user=False,
                 )
 
@@ -986,7 +986,7 @@ class PermissionEngine:
                 # The classifier vets what a command DOES; the roots vet what it READS
                 # (OPE-130). Without the second half, a grant the user reads as "stop
                 # asking about my project files" also covers ~/.aws/credentials, another
-                # repo's history, and OpenWorker's own secrets file — none of which the
+                # repo's history, and Starsea's own secrets file — none of which the
                 # self-protection floor catches, since that guards writes, not reads.
                 if self._readonly_grant_covers(command):
                     return Decision(True, "read-only command (session grant)")

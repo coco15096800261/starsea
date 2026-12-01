@@ -35,7 +35,7 @@ import { Harness, resolveRuntimeExecutable } from '@openworkerai/harness-sdk';
 
 await app.whenReady();
 const filename = process.platform === 'win32'
-  ? 'openworker-harness.exe' : 'openworker-harness';
+  ? 'starsea-harness.exe' : 'starsea-harness';
 const executable = app.isPackaged
   ? join(process.resourcesPath, filename)
   : resolveRuntimeExecutable();
@@ -62,14 +62,14 @@ The default npm installation selects the build machine's architecture, not an
 arbitrary packaging target.
 
 Make `@openworkerai/harness-sdk` a production dependency. Test the unpacked packaged app
-with no `OPENWORKER_EXECUTABLE` override and without the OpenWorker checkout.
+with no `STARSEA_EXECUTABLE` override and without the Starsea checkout.
 Then qualify installers, signing and notarization on the actual target OS.
 Do not claim a complete Rust GUI when only a Rust agent-loop sample was built.
 
 ## Reference source when useful
 
 A full maintained Code Atlas example is in `harness/examples/quickstart` of
-https://github.com/andrewyng/openworker. It includes main/preload handlers, a
+https://github.com/andrewyng/starsea. It includes main/preload handlers, a
 bounded directory reader, and a renderer. Reading it is optional for the bundled
 integration above. If copying it, choose a matching revision, replace checkout
 `file:` dependencies with the published SDK version, and preserve its limits.

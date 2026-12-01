@@ -256,13 +256,13 @@ def mount_cloud_proxy(
             upstream_ws = await websockets.connect(
                 target,
                 additional_headers={"Authorization": f"Bearer {token}"},
-                subprotocols=["openworker"],
+                subprotocols=["starsea"],
                 max_size=16 * 1024 * 1024,
             )
         except Exception:
             await ws.close(code=1013)  # cloud or machine unreachable: retry later
             return
-        await ws.accept(subprotocol="openworker" if "openworker" in offered else None)
+        await ws.accept(subprotocol="starsea" if "starsea" in offered else None)
 
         async def pump_down() -> None:
             try:

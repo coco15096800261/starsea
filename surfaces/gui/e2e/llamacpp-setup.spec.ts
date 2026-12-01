@@ -1,7 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 import { test } from "./fixtures";
 
-// UX-057: on a Mac, OpenWorker sets llama.cpp up and runs it — get llama.cpp, pick a
+// UX-057: on a Mac, Starsea sets llama.cpp up and runs it — get llama.cpp, pick a
 // model, start it — and "Connect to it instead" keeps the plain form.
 
 const GB = 1024 ** 3;
@@ -106,7 +106,7 @@ test("llama.cpp: install, pick a model Ollama has, start it, and it runs", async
   await expect(running).toContainText("127.0.0.1:8080");
   await expect(page.getByTestId("llamacpp-no-tools")).toHaveCount(0);
   await expect(main).toContainText("✓ Running · 1 model");
-  // "Start with OpenWorker" is off until the user turns it on.
+  // "Start with Starsea" is off until the user turns it on.
   const auto = page.getByTestId("llamacpp-autostart");
   await expect(auto).toHaveAttribute("aria-checked", "false");
   await auto.click();

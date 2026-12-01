@@ -1312,7 +1312,7 @@ def _verify_bedrock(fields: dict[str, Any], timeout: float) -> dict[str, Any]:
     except ImportError:
         return {
             "ok": False,
-            "error": "boto3 is not installed — `pip install 'openworker[bedrock]'`.",
+            "error": "boto3 is not installed — `pip install 'starsea[bedrock]'`.",
         }
     try:
         if method == "api_key":

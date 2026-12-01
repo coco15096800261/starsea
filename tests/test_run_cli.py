@@ -1,4 +1,4 @@
-"""`openworker run` as a person uses it: this computer's settings are read and never
+"""`starsea run` as a person uses it: this computer's settings are read and never
 changed, the session is saved under the state folder by workspace path, approvals and
 questions are asked in the terminal, and the exit code says whether the task finished.
 
@@ -32,9 +32,9 @@ WRITE_THEN_DONE = [
 def _env(machine: Path) -> dict:
     env = dict(os.environ)
     env["PYTHONPATH"] = str(ROOT) + os.pathsep + env.get("PYTHONPATH", "")
-    for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "COWORKER_SCRATCH_BASE", "OPENWORKER_BASE_DIR"):
+    for name in ("ANTHROPIC_API_KEY", "OPENAI_API_KEY", "STARSEA_SCRATCH_BASE", "STARSEA_BASE_DIR"):
         env.pop(name, None)
-    env["COWORKER_STATE_DIR"] = str(machine)  # "this computer's" state folder
+    env["STARSEA_STATE_DIR"] = str(machine)  # "this computer's" state folder
     return env
 
 
@@ -572,7 +572,7 @@ def test_the_retry_line_says_why_the_model_call_failed(tmp_path: Path) -> None:
     machine = tmp_path / "machine"
     machine.mkdir()
     cmd, ws = _command(tmp_path, [REFUSED_BY_A_PROXY, {"text": "Recovered."}], "--model", "anthropic/claude-sonnet-5")
-    env = {**_env(machine), "OPENWORKER_RUN_RETRY_DELAYS": "0"}
+    env = {**_env(machine), "STARSEA_RUN_RETRY_DELAYS": "0"}
     proc = subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=300)
     assert proc.returncode == 0, proc.stderr
     assert "provider error (APIConnectionError: Connection error. Cause: the proxy answered 403 Forbidden); retry 1/1 in 0s" in proc.stderr
@@ -585,7 +585,7 @@ def test_the_retry_line_says_why_the_model_call_failed(tmp_path: Path) -> None:
     second = tmp_path / "second"
     second.mkdir()
     cmd, _ws = _command(second, [REFUSED_BY_A_PROXY, REFUSED_BY_A_PROXY], "--model", "anthropic/claude-sonnet-5")
-    proc = subprocess.run(cmd, env={**_env(machine), "OPENWORKER_RUN_RETRY_DELAYS": "0"}, capture_output=True, text=True, timeout=300)
+    proc = subprocess.run(cmd, env={**_env(machine), "STARSEA_RUN_RETRY_DELAYS": "0"}, capture_output=True, text=True, timeout=300)
     assert proc.returncode == 3
     assert proc.stderr.rstrip().splitlines()[-1].endswith("Cause: the proxy answered 403 Forbidden")
 
@@ -597,7 +597,7 @@ def test_a_stop_signal_ends_the_run_during_the_wait_between_retries(tmp_path: Pa
     machine = tmp_path / "machine"
     machine.mkdir()
     cmd, ws = _command(tmp_path, [REFUSED_BY_A_PROXY, {"text": "never reached"}], "--model", "anthropic/claude-sonnet-5")
-    env = {**_env(machine), "OPENWORKER_RUN_RETRY_DELAYS": "600"}
+    env = {**_env(machine), "STARSEA_RUN_RETRY_DELAYS": "600"}
     proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         shown = ""

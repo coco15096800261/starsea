@@ -40,7 +40,7 @@ _open: "weakref.WeakSet[Any]" = weakref.WeakSet()
 
 def _send_timeout() -> float:
     try:
-        value = float(os.environ.get("COWORKER_WS_SEND_TIMEOUT", "") or SEND_TIMEOUT_SECONDS)
+        value = float(os.environ.get("STARSEA_WS_SEND_TIMEOUT", "") or SEND_TIMEOUT_SECONDS)
     except ValueError:
         return SEND_TIMEOUT_SECONDS
     return value if value > 0 else SEND_TIMEOUT_SECONDS

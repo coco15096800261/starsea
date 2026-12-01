@@ -26,7 +26,7 @@ The service listens on HTTPS port 8443. Its runtime hosts need a private route t
 
 ## Register and use it
 
-Add a named registration and its allowed application principal to the OpenWorker service configuration. Existing Kubernetes registrations can coexist in the same map. The older `kubernetes_workspaces` configuration name remains supported. Use one spelling for the map in each config.
+Add a named registration and its allowed application principal to the Starsea service configuration. Existing Kubernetes registrations can coexist in the same map. The older `kubernetes_workspaces` configuration name remains supported. Use one spelling for the map in each config.
 
 ```json
 {
@@ -34,7 +34,7 @@ Add a named registration and its allowed application principal to the OpenWorker
     "websites": {
       "endpoint": "https://workspaces.example.internal",
       "tokenEnv": "WEBSITE_WORKSPACE_SERVICE_TOKEN",
-      "caFile": "/etc/openworker/workspace-ca.crt"
+      "caFile": "/etc/starsea/workspace-ca.crt"
     }
   },
   "workspace_grants": { "websites": ["website-builder"] }

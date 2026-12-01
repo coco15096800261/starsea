@@ -162,7 +162,7 @@ def test_event_reader_paginates(store):
 
 
 def test_real_manager_summary_and_current_wait(tmp_path, monkeypatch):
-    monkeypatch.setenv("COWORKER_STATE_DIR", str(tmp_path / "state"))
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
     manager = SessionManager(workspace=tmp_path / "repo", data_dir=tmp_path / "data")
     manager.session_store.save(
         SessionRecord(

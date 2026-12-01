@@ -22,6 +22,7 @@ export type IconName =
   | "sliders"
   | "gear"
   | "inbox"
+  | "usage"
   | "monitor"
   | "cloud"
   | "code"
@@ -97,10 +98,14 @@ export function Icon({
         </svg>
       );
     case "logo":
-      // The OpenWorker mark — a 6-point star, matching the app + macOS tray icon.
+      // The Starsea mark — asymmetric: a large stroked sparkle with a small ring at
+      // the lower right; B/W line style matching the app icon.
       return (
-        <svg {...s} fill="currentColor" stroke="none">
-          <path d="M12.00 1.80 L13.35 9.66 L20.83 6.90 L14.70 12.00 L20.83 17.10 L13.35 14.34 L12.00 22.20 L10.65 14.34 L3.17 17.10 L9.30 12.00 L3.17 6.90 L10.65 9.66 Z" />
+        <svg {...s}>
+          <g transform="translate(9.8 9.8) scale(0.68) translate(-12 -12)">
+            <path d="M12 2.4C12.55 7.6 16.4 11.45 21.6 12C16.4 12.55 12.55 16.4 12 21.6C11.45 16.4 7.6 12.55 2.4 12C7.6 11.45 11.45 7.6 12 2.4Z" />
+          </g>
+          <circle cx="18.6" cy="18.4" r="1.9" />
         </svg>
       );
     case "sidebar":
@@ -293,6 +298,15 @@ export function Icon({
         <svg {...s}>
           <path d="M22 12h-6l-2 3h-4l-2-3H2" />
           <path d="M5.4 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.4-6.9A2 2 0 0 0 16.8 4H7.2a2 2 0 0 0-1.8 1.1z" />
+        </svg>
+      );
+    case "usage":
+      // Ascending bars — token usage / statistics.
+      return (
+        <svg {...s}>
+          <path d="M5 19v-6" />
+          <path d="M12 19V9" />
+          <path d="M19 19V5" />
         </svg>
       );
     case "code":

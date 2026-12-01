@@ -2,7 +2,7 @@
 
 Run two native harness APIs and two workers against local PostgreSQL,
 S3-compatible SeaweedFS, and optional Grafana/LGTM. The separate read-only
-OpenWorker Console uses the HTTP APIs, never PostgreSQL. No AWS account, API key
+Starsea Console uses the HTTP APIs, never PostgreSQL. No AWS account, API key
 or live model is required for qualification.
 
 This is a **single-machine development/operations reference**, not an HA cluster.
@@ -37,7 +37,7 @@ repository with your gateway endpoint, certificates and pinned runner/image.
 It contains paths, not private-key contents. Do not use the placeholder image.
 
 ```sh
-cargo build --locked --manifest-path harness/Cargo.toml -p openworker-server-reference
+cargo build --locked --manifest-path harness/Cargo.toml -p starsea-server-reference
 node deploy/reference/stack.mjs init .ow-stack /private/connection.json
 node deploy/reference/stack.mjs up .ow-stack
 node deploy/reference/stack.mjs run .ow-stack
@@ -115,7 +115,7 @@ To submit your own task, use the existing
 API ports, API-token file and environment ID from `qualification.json`. The
 default scripted model is for protocol tests. Live use requires deliberately
 changing `scripted`/`model` and supplying a provider credential to the worker;
-the local setup never reads or imports an existing OpenWorker credential.
+the local setup never reads or imports an existing Starsea credential.
 
 ## Optional UIs
 
@@ -126,7 +126,7 @@ loaded sessions, not the whole database. State comes from durable APIs; a
 telemetry outage cannot erase a pending decision. The UI has no approve/cancel/
 delete controls. Use your app/CLI for those.
 
-**Grafana:** provisioned `OpenWorker · Harness operations` dashboard, plus Explore
+**Grafana:** provisioned `Starsea · Harness operations` dashboard, plus Explore
 for Tempo traces and Loki logs. Panel queries use measured harness operations,
 latencies, errors, reported tokens/retries, policy/decision transitions, recovery,
 unknown effects and telemetry health. There is no invented active-session gauge,

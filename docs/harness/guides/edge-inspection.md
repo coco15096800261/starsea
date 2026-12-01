@@ -1,6 +1,6 @@
 # An inspection app for the edge
 
-InspectionBuddy is a complete sample built with the OpenWorker Harness SDK.
+InspectionBuddy is a complete sample built with the Starsea Harness SDK.
 An inspector uploads a part photo, reviews visible findings and suggested checks,
 asks follow-up questions, and records a human decision. Six synthetic part photos
 provide a starting point.
@@ -17,7 +17,7 @@ Inspection workstation               Site-local edge server
 └───────────────────┘               │  ├─ photos + human decisions  │
                                     │  └─ Harness.connect()         │
                                     │        ▼                      │
-                                    │ OpenWorker service + workers  │
+                                    │ Starsea service + workers  │
                                     │  ├─ PostgreSQL sessions/traces│
                                     │  └─ OpenShell tool sandbox    │
                                     └──────────────┬────────────────┘
@@ -56,7 +56,7 @@ workflow, configuration, source map and tests. The directory retains its origina
 Use the [edge deployment playbook](../../../harness/examples/expertbuddy/deploy/README.md)
 to register the agent and RuntimeProfile, issue an owned operator credential, and
 connect the application to your service over HTTPS. It includes a Kubernetes app
-manifest; installing the OpenWorker service is a separate operator step.
+manifest; installing the Starsea service is a separate operator step.
 
 A [local Docker service](../../../deploy/service/README.md) runs the service roles
 and PostgreSQL in Compose but still needs a reachable OpenShell gateway backed by

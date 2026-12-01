@@ -28,12 +28,12 @@ log = logging.getLogger(__name__)
 
 LOCAL_MACHINE = "local"
 # The label that says which registry (which state folder) made an OpenShell sandbox. The
-# gateway is shared by every OpenWorker process of this user on this machine, and each
+# gateway is shared by every Starsea process of this user on this machine, and each
 # process only knows the sandboxes in its own registry; without this label a second
-# OpenWorker with another state folder (a test server, a one-shot run) took every other
+# Starsea with another state folder (a test server, a one-shot run) took every other
 # sandbox for an orphan and deleted it (seen on the Linux VM 2026-09-29).
-REGISTRY_LABEL = "openworker-registry"
-MAX_ENV = "OPENWORKER_SANDBOX_MAX"
+REGISTRY_LABEL = "starsea-registry"
+MAX_ENV = "STARSEA_SANDBOX_MAX"
 DEFAULT_MAX = 20
 
 _SCHEMA = """

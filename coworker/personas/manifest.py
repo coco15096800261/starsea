@@ -105,7 +105,7 @@ class PersonaManifest:
     recommends: list[Recommendation] = field(default_factory=list)
     # Distribution decision, not a maturity claim (owner, 2026-08-21): ships:false
     # coworkers exist in the codebase but are absent from release builds — internal
-    # builds opt them in via OPENWORKER_UNSHIPPED=1.
+    # builds opt them in via STARSEA_UNSHIPPED=1.
     ships: bool = True
     # Settings-page grouping ("general" | "security"). Cosmetic — grouping never
     # gates behavior, so a third-party persona claiming "security" is harmless.

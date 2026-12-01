@@ -301,9 +301,9 @@ def test_ratings_go_out_as_a_langfuse_score_and_an_otlp_span(tmp_path):
         else:
             span = fb[0][1]["resourceSpans"][0]["scopeSpans"][0]["spans"][0]
             attrs = {a["key"]: a["value"] for a in span["attributes"]}
-            assert span["name"] == "openworker.feedback" and span["parentSpanId"] == spans.root_span_id("T1")
-            assert attrs["openworker.feedback.rating"] == {"stringValue": "down"}
-            assert "PLANT" not in json.dumps(attrs) and "openworker.feedback.note" in attrs
+            assert span["name"] == "starsea.feedback" and span["parentSpanId"] == spans.root_span_id("T1")
+            assert attrs["starsea.feedback.rating"] == {"stringValue": "down"}
+            assert "PLANT" not in json.dumps(attrs) and "starsea.feedback.note" in attrs
         # sent once; a changed rating goes again, under the same fixed id
         posts.clear()
         exp.flush_once()
@@ -320,9 +320,9 @@ def test_the_turn_span_names_the_coworker_and_keeps_agent_name(tmp_path):
                                    only=None, session_title=None)
     root = built[0]["attrs"]
     assert root["gen_ai.agent.name"] == "coworker"  # TD3-25: the 1.0 value stays
-    assert root["openworker.persona.id"] == "devsecops-lead" and root["openworker.persona.fp"] == "a1b2c3"
-    assert root["openworker.wake.reason"] == "review" and root["openworker.team.role"] == "lead"
-    assert root["openworker.automation.run_id"] == "run-1" and root["openworker.automation.trigger"] == "manual"
+    assert root["starsea.persona.id"] == "devsecops-lead" and root["starsea.persona.fp"] == "a1b2c3"
+    assert root["starsea.wake.reason"] == "review" and root["starsea.team.role"] == "lead"
+    assert root["starsea.automation.run_id"] == "run-1" and root["starsea.automation.trigger"] == "manual"
 
 
 def test_run_health_counts_a_stuck_run_as_failed():

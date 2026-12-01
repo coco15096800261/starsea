@@ -1,10 +1,10 @@
 # Website builder with persistent projects
 
-Alice can build a homepage, ask a reviewer to inspect it, and return to edit the saved page after the app restarts. Bob has a separate project. This browser example uses one Node server and the OpenWorker service SDK. Project files live in the workspace provider.
+Alice can build a homepage, ask a reviewer to inspect it, and return to edit the saved page after the app restarts. Bob has a separate project. This browser example uses one Node server and the Starsea service SDK. Project files live in the workspace provider.
 
 ## Run the example
 
-1. Use an OpenWorker service and SDK built from the workspace-provider branch. Install the [Kubernetes workspace provider](../../../../deploy/workspaces/README.md) as `websites` and grant the app’s service principal access. Choose shared storage or same-node shared mounting for the separate reviewer.
+1. Use an Starsea service and SDK built from the workspace-provider branch. Install the [Kubernetes workspace provider](../../../../deploy/workspaces/README.md) as `websites` and grant the app’s service principal access. Choose shared storage or same-node shared mounting for the separate reviewer.
 2. Activate a `builder` release with the workspace tools `list_files`, `read_file`, `write_file` and `edit_file`. Activate a `reviewer` release with only `list_files` and `read_file`. Configure a model on the worker and a profile that allows these tools to complete unattended. The example does not implement approval cards.
 3. In `harness/typescript-sdk`, run `npm ci && npm run build`. Set `OW_SERVICE_URL`, `OW_SERVICE_NAMESPACE` and `OW_SERVICE_TOKEN` for your service. Generate two demo login tokens, keep them available across restarts, and start the app from that directory.
 

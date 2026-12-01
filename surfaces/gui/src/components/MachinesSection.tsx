@@ -91,7 +91,7 @@ export function MachinesSection() {
   // section — the local list above it is never blocked.
   const [cloud, setCloud] = useState<CloudMachinesInfo | null>(null);
   // The cloud machines list is not announced yet (owner, 2026-09-30): it exists only on
-  // internal builds (the OPENWORKER_UNSHIPPED switch, as for unshipped coworkers). The
+  // internal builds (the STARSEA_UNSHIPPED switch, as for unshipped coworkers). The
   // release neither shows it nor asks the cloud for it. Sign-in itself stays: the
   // one-click connections need it.
   const [internal, setInternal] = useState(false);
@@ -432,7 +432,7 @@ export function MachinesSection() {
       {!isCloudMode() && internal && cloud && cloud.session !== "signed_out" && (
         <div className="mt-7" data-testid="cloud-machines-section">
           <div className="mb-2.5 text-label text-faint font-medium">
-            OpenWorker Cloud{cloud.org?.name ? ` · ${cloud.org.name}` : ""}
+            Starsea Cloud{cloud.org?.name ? ` · ${cloud.org.name}` : ""}
           </div>
           {cloud.session === "expired" ? (
             <div className={ROW} data-testid="cloud-session-expired">
@@ -464,7 +464,7 @@ export function MachinesSection() {
 // The signed-in identity + org switcher moved to Settings ▸ Account
 // (UX-046 tail, 2026-08-30) — this page is the fleet list only.
 
-// Typed-code approval for `openworker join` (GitHub device-flow style).
+// Typed-code approval for `starsea join` (GitHub device-flow style).
 // The machine printed a code; the user types it here, checks the fingerprint
 // against what the machine printed, and decides. Approval mints the one join
 // token, bound to that machine's identity — a mistyped code shows a stranger's
@@ -572,7 +572,7 @@ function ApproveMachineCard({
               components={{
                 cmd: (
                   <span className="font-mono text-ink">
-                    {`openworker join <${t("machines.approve.this_url")}>`}
+                    {`starsea join <${t("machines.approve.this_url")}>`}
                   </span>
                 ),
               }}
@@ -701,7 +701,7 @@ function AddMachineCard({
       return "9787";
     }
   })();
-  const command = joinUrl ? `openworker join ${joinUrl} --name=my-box` : "…";
+  const command = joinUrl ? `starsea join ${joinUrl} --name=my-box` : "…";
 
   const copy = async () => {
     if (!joinUrl) return;
@@ -853,7 +853,7 @@ function AddMachineCard({
 // Per-machine key deploy for wallet-less backends (OPE-149). The value is
 // sealed IN THIS TAB to the machine's attested sealing key; the backend
 // relays ciphertext and records only names. The fingerprint shown here is
-// the user's verification anchor: `openworker machine status` on the box prints the
+// the user's verification anchor: `starsea machine status` on the box prints the
 // same sixteen characters.
 const KEY_PROVIDERS = [
   { id: "anthropic", label: "Anthropic" },

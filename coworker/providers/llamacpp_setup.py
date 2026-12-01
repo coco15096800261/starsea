@@ -1,19 +1,19 @@
-"""llama.cpp on this Mac, set up and run by OpenWorker (UX-057).
+"""llama.cpp on this Mac, set up and run by Starsea (UX-057).
 
 The llama.cpp page offers three steps: get llama.cpp (Homebrew), pick a model sized to
-this machine, and start it. After that OpenWorker runs `llama-server` itself, one model at
+this machine, and start it. After that Starsea runs `llama-server` itself, one model at
 a time, and points the `llamacpp` provider at it. "Connect to it instead" (a server the
 user runs) stays the plain provider form; nothing here touches it unless the user starts
 a model.
 
 Where models go: llama.cpp's own cache, the Hugging Face layout `llama-server -hf` uses
-(`$LLAMA_CACHE`, else the Hugging Face hub cache, `~/.cache/huggingface/hub`). OpenWorker
+(`$LLAMA_CACHE`, else the Hugging Face hub cache, `~/.cache/huggingface/hub`). Starsea
 downloads the files itself, into that layout, because `-hf` cannot fetch a model's second
 file (the MTP draft) and gives no progress; a later `llama-server -hf` finds them there.
 Models Ollama already downloaded are GGUF files too, and are loaded in place.
 
 The desktop app ends its server with SIGKILL, so no shutdown code runs on quit. Two guards
-keep a model from holding memory after OpenWorker is gone: a small watcher process kills
+keep a model from holding memory after Starsea is gone: a small watcher process kills
 llama-server when this server exits, and the pid file lets the next start stop one left
 over.
 
@@ -822,7 +822,7 @@ class LlamaCppRunner:
 
     def on_app_start(self) -> None:
         """At server start: stop a llama-server an earlier run left behind, then start the
-        last model if the user turned on "Start with OpenWorker"."""
+        last model if the user turned on "Start with Starsea"."""
         try:
             left = json.loads(_state_path("llamacpp.pid").read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):

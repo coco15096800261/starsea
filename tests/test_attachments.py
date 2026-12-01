@@ -3,7 +3,7 @@
 Layered: (1) the pure content builder, (2) the pass-through assumption — an image attachment
 reaches the provider's `messages` byte-for-byte unmodified (a spy provider, no network),
 (3) persistence of list-content messages, and (4) an OPT-IN live vision call that proves the
-model actually reads the image (`COWORKER_LIVE_VISION=1`, key read from the SecretStore).
+model actually reads the image (`STARSEA_LIVE_VISION=1`, key read from the SecretStore).
 """
 
 from __future__ import annotations
@@ -163,8 +163,8 @@ def test_list_content_message_persists_and_titles(tmp_path):
 
 # -- (4) live vision (opt-in) --------------------------------------------------
 @pytest.mark.skipif(
-    os.environ.get("COWORKER_LIVE_VISION") != "1",
-    reason="opt-in: real OpenAI vision call (set COWORKER_LIVE_VISION=1)",
+    os.environ.get("STARSEA_LIVE_VISION") != "1",
+    reason="opt-in: real OpenAI vision call (set STARSEA_LIVE_VISION=1)",
 )
 def test_live_vision_model_reads_image():
     from coworker.providers import OpenAIProvider

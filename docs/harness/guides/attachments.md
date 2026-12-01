@@ -65,7 +65,7 @@ document block can use a base64 source:
 ```
 
 Use `{type: 'attachment', id}` as the source only for an already committed
-OpenWorker attachment **in this session**. These are not OpenAI or Anthropic file
+Starsea attachment **in this session**. These are not OpenAI or Anthropic file
 IDs. The harness rechecks ownership and type at admission; a label cannot change
 the stored file. URLs and provider-owned file IDs are outside this initial API.
 

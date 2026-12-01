@@ -107,9 +107,9 @@ interface Props {
   // Tokens by model for the lead plus its workers (spec §5) — shown under the members.
   teamUsage?: SessionUsage;
   onOpenTeamChat?: () => void;
-  onOpenWorker?: (s: SessionInfo) => void;
+  onStarsea?: (s: SessionInfo) => void;
   onOpenTeamView?: () => void;
-  onOpenWorkers?: (filter: WorkerFilter) => void;
+  onStarseas?: (filter: WorkerFilter) => void;
   teamSummary?: TeamSummary | null;
   teamMachine?: string;
   // Bumped when a [.](board:) chip in the transcript is clicked — expands the Board section.
@@ -154,9 +154,9 @@ export function RightRail({
   teamChatUnread = 0,
   teamUsage,
   onOpenTeamChat,
-  onOpenWorker,
+  onStarsea,
   onOpenTeamView,
-  onOpenWorkers,
+  onStarseas,
   teamSummary,
   teamMachine,
   openBoardKey = 0,
@@ -571,7 +571,7 @@ export function RightRail({
           {teamMembers.length > 0 && <TeamRail key={sessionId} leadSessionId={sessionId} members={teamMembers} summary={teamSummary}
             open={open.team} onToggle={() => setOpen({ ...open, team: !open.team })}
             usage={teamUsage} machine={teamMachine} chatEnabled={teamChatEnabled} unread={teamChatUnread}
-            onChat={onOpenTeamChat} onWorker={onOpenWorker} onTeam={onOpenTeamView} onWorkers={onOpenWorkers} />}
+            onChat={onOpenTeamChat} onWorker={onStarsea} onTeam={onOpenTeamView} onWorkers={onStarseas} />}
 
           {showArtifacts && (
           <RailSection

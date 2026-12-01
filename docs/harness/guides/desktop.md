@@ -1,9 +1,9 @@
 # Build a desktop app that explains a codebase
 
-Learn OpenWorker by building **Code Atlas**, a working desktop app.
+Learn Starsea by building **Code Atlas**, a working desktop app.
 We'll walk through the important SDK calls, from creating an agent to streaming
 its responses and packaging your application. Follow the snippets yourself, or
-use the OpenWorker skill to build it with Codex or Claude Code.
+use the Starsea skill to build it with Codex or Claude Code.
 
 ## What you'll build
 
@@ -27,11 +27,11 @@ The app supplies the source text, so this example's agent needs no tools.
 
 ## Build with your coding agent
 
-Install the shared [OpenWorker app-building skill](../../../skills/README.md),
+Install the shared [Starsea app-building skill](../../../skills/README.md),
 then paste this prompt into Codex or Claude Code in your app project:
 
 ```text
-Use the openworker-harness-builder skill to build a desktop app that summarizes a
+Use the starsea-harness-builder skill to build a desktop app that summarizes a
 selected code directory. Start from Code Atlas and explain the SDK calls as
 you build. Run the relevant tests and prepare a local package.
 ```
@@ -39,20 +39,20 @@ you build. Run the relevant tests and prepare a local package.
 <details><summary>Install the skill for this project</summary>
 
 Run one of these commands from your app project to install the latest published
-skill. No OpenWorker repository checkout is required.
+skill. No Starsea repository checkout is required.
 
 <!-- sdk-install-tabs -->
 
 ### Codex
 
 ```sh frame="none"
-npx @openworkerai/openworker-harness-builder --agent codex --project .
+npx @openworkerai/starsea-harness-builder --agent codex --project .
 ```
 
 ### Claude Code
 
 ```sh frame="none"
-npx @openworkerai/openworker-harness-builder --agent claude --project .
+npx @openworkerai/starsea-harness-builder --agent claude --project .
 ```
 
 <!-- /sdk-install-tabs -->
@@ -74,7 +74,7 @@ The complete Electron example requires **Node.js 22.12+**.
 
 <details><summary>Run Code Atlas from the repository</summary>
 
-From an OpenWorker checkout:
+From an Starsea checkout:
 
 ```sh
 cd harness/examples/quickstart

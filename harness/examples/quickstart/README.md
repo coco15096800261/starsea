@@ -1,4 +1,4 @@
-# Two small apps built with OpenWorker
+# Two small apps built with Starsea
 
 - **Code Atlas:** Electron UI selects a code directory, previews the file list and streams a summary.
 - **PDF Notes:** browser UI attaches a PDF to its own session and streams answers with requested page citations.

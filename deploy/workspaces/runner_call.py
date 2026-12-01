@@ -18,7 +18,7 @@ def call(request):
         {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": operation},
     ]
     proc = subprocess.run(
-        ["/opt/openworker/openworker", "mcp-coding", "--workspace", "/data", "--environment-processes"],
+        ["/opt/starsea/starsea", "mcp-coding", "--workspace", "/data", "--environment-processes"],
         input="".join(json.dumps(m) + "\n" for m in messages), stdout=subprocess.PIPE,
         stderr=subprocess.DEVNULL, text=True, timeout=20, check=True,
     )
