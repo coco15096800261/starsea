@@ -1,22 +1,15 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { getI18n, Trans, useTranslation } from "react-i18next";
 import { getStoredLanguage, setLanguage as setI18nLanguage, type Lang } from "../i18n";
 import {
-  announceCloudChanged,
-  CLOUD_CHANGED,
-  cloudLogin,
   getCloudConnections,
   getConnectors,
-  cloudLogout,
   getActiveOrg,
   getCloudMachines,
-  getCloudStatus,
   getMachines,
   MACHINES_CHANGED,
   getMe,
   isCloudMode,
-  waitForCloudSignIn,
-  type CloudStatus,
   type Machine,
   type MeInfo,
   getSettings,
@@ -38,6 +31,11 @@ import {
   setWorktreeSettings,
   setSessionsPeek,
   setWorkspaceTrusted,
+  accountLogin,
+  accountLogout,
+  accountRegister,
+  getAccountStatus,
+  type AccountStatus,
   type CompactionSettings,
   type ModelSettings,
   type PdfSettings,
@@ -76,7 +74,6 @@ import { ModelsTab } from "./ManageTabs";
 import { ConnectorsSection } from "./connectors/ConnectorsSection";
 import { MachineModelsPanel } from "./MachineModelsPanel";
 import { MachinesSection } from "./MachinesSection";
-import { MySyncSection } from "./MySyncSection";
 import { RemoteConnectorsPanel } from "./RemoteConnectorsPanel";
 import { MemorySection } from "./MemorySection";
 import { SandboxSection } from "./SandboxSection";
@@ -96,7 +93,6 @@ import { showPersonas } from "../flags";
 export type SetTab =
   | "appearance"
   | "account"
-  | "sync"
   | "models"
   | "context"
   | "skills"
@@ -259,7 +255,6 @@ const SET_GROUPS: { name: string; nameKey?: string; scope: "app" | "machine" | "
       { key: "appearance", label: "General", labelKey: "settings.tab.general", icon: "sliders" },
       { key: "voice", label: "Voice input", labelKey: "settings.tab.voice", icon: "mic" },
       { key: "account", label: "Account", labelKey: "settingsx.tab.account", icon: "user" },
-      { key: "sync", label: "Sync", labelKey: "settings.tab.sync", icon: "refresh" },
       { key: "slack", label: "Slack", labelKey: "settingsx.tab.slack", icon: "plug" },
       { key: "github", label: "GitHub", labelKey: "settingsx.tab.github", icon: "plug" },
     ],
@@ -294,6 +289,7 @@ export function SettingsView({
   onCreateSkill,
   onAskWorker,
   onBack,
+  onOpenProfile,
   onSandboxProviderChanged,
 }: {
   initialTab?: SetTab;
@@ -309,6 +305,8 @@ export function SettingsView({
   onCreateSkill?: (description: string, machineId?: string | null) => void;
   // Memory's remote CTA: start a conversation ON that machine to change its memory.
   onAskWorker?: (machineId: string) => void;
+  // Opens the account's profile page (the four token numbers + the display fields).
+  onOpenProfile?: () => void;
 }) {
   const { t } = useTranslation();
   // Personas is flag-gated (hidden for launch) — filter the tab AND coerce a stale
@@ -481,9 +479,7 @@ export function SettingsView({
           {tab === "appearance" ? (
             <AppearanceSection />
           ) : tab === "account" ? (
-            <AccountSection />
-          ) : tab === "sync" ? (
-            <MySyncSection />
+            <AccountSection onOpenProfile={onOpenProfile ?? (() => {})} />
           ) : tab === "models" ? (
             scoped ? (
               <MachineModelsPanel machine={scoped} />
@@ -848,13 +844,152 @@ function PersonasSection({
   );
 }
 
+// Settings ▸ Account ▸ desktop. The account lives on a service the user hosts
+// themselves; signing in is what makes the profile page exist. Conversations and
+// keys stay on this machine — the service sees a username and a token.
+function AccountCard({ onOpenProfile }: { onOpenProfile: () => void }) {
+  const { t } = useTranslation();
+  const [status, setStatus] = useState<AccountStatus | null>(null);
+  const [server, setServer] = useState("http://127.0.0.1:8788");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [invite, setInvite] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  const refresh = () =>
+    getAccountStatus()
+      .then((s) => {
+        setStatus(s);
+        if (s.server) setServer(s.server);
+        if (s.account) setUsername(s.account);
+      })
+      .catch(() => setStatus(null));
+
+  useEffect(() => {
+    refresh();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const run = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      if (invite.trim()) {
+        const reg = await accountRegister(server, username, password, invite);
+        if (!reg.ok) {
+          setError(reg.error || t("account.register_failed"));
+          setBusy(false);
+          return;
+        }
+      }
+      const res = await accountLogin(server, username, password);
+      if (!res.ok) {
+        setError(res.error || t("account.sign_in_failed"));
+      } else {
+        setPassword("");
+        setInvite("");
+        await refresh();
+      }
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      await accountLogout();
+      await refresh();
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (status?.signed_in) {
+    return (
+      <div className={CARD + " p-4"} data-testid="account-signed-in">
+        <div className={FIELD_LABEL}>{t("account.signed_in_as", { account: status.account })}</div>
+        <p className="text-meta text-muted mt-1">
+          {t("account.server_line", { server: status.server })}
+        </p>
+        <div className="flex items-center gap-2 mt-3">
+          <button className={BTN_ACCENT} onClick={onOpenProfile} data-testid="account-open-profile">
+            {t("account.open_profile")}
+          </button>
+          <button className={BTN_BORDERED} disabled={busy} onClick={() => void signOut()}>
+            {t("account.sign_out")}
+          </button>
+        </div>
+        {error && <p className="text-ui text-warnInk mt-2">{error}</p>}
+      </div>
+    );
+  }
+
+  return (
+    <div className={CARD + " p-4"} data-testid="account-sign-in">
+      <div className={FIELD_LABEL}>{t("account.title")}</div>
+      <p className="text-meta text-muted mt-0.5 mb-3">{t("account.sub")}</p>
+      <div className="grid gap-2 max-w-md">
+        <label className="text-meta text-muted">
+          {t("account.server")}
+          <input
+            className={INPUT + " w-full mt-1"}
+            value={server}
+            placeholder={t("account.server_placeholder")}
+            onChange={(e) => setServer(e.target.value)}
+          />
+        </label>
+        <label className="text-meta text-muted">
+          {t("account.username")}
+          <input
+            className={INPUT + " w-full mt-1"}
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+          />
+        </label>
+        <label className="text-meta text-muted">
+          {t("account.password")}
+          <input
+            className={INPUT + " w-full mt-1"}
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
+        </label>
+        <label className="text-meta text-muted">
+          {t("account.invite")}
+          <input
+            className={INPUT + " w-full mt-1"}
+            value={invite}
+            placeholder={t("account.invite_placeholder")}
+            onChange={(e) => setInvite(e.target.value)}
+          />
+        </label>
+      </div>
+      <div className="flex items-center gap-2 mt-3">
+        <button className={BTN_ACCENT} disabled={busy} onClick={() => void run()} data-testid="account-sign-in-btn">
+          {invite.trim() ? t("account.register_and_sign_in") : t("account.sign_in")}
+        </button>
+      </div>
+      {error && <p className="text-ui text-warnInk mt-2">{error}</p>}
+      <p className="text-meta text-faint mt-4">{t("account.privacy_note")}</p>
+    </div>
+  );
+}
+
 // -- Account -------------------------------------------------------------------
 // Two deployments, two meanings of "account". On the hosted dashboard the page
 // is the signed-in identity: who you are, the organization this browser acts
 // in, and the way out (moved here from the Machines page's inline bar). On
-// desktop and self-hosted browsers it is the optional Starsea Cloud
-// sign-in — the same one the sidebar's account menu offers, given a full page.
-function AccountSection() {
+// desktop it is the account service the user hosts themselves — signing in is
+// what gives the profile page its name, avatar and token totals.
+function AccountSection({ onOpenProfile }: { onOpenProfile: () => void }) {
   const { t } = useTranslation();
   return (
     <section>
@@ -866,7 +1001,7 @@ function AccountSection() {
             : t("settingsx.account.sub_desktop")
         }
       />
-      {isCloudMode() ? <HostedAccountCards /> : <DesktopCloudCard />}
+      {isCloudMode() ? <HostedAccountCards /> : <AccountCard onOpenProfile={onOpenProfile} />}
     </section>
   );
 }
@@ -922,74 +1057,6 @@ function HostedAccountCards() {
           {t("settingsx.account.organization_help")}
         </div>
       </div>
-    </div>
-  );
-}
-
-function DesktopCloudCard() {
-  const { t } = useTranslation();
-  const [status, setStatus] = useState<CloudStatus | null>(null);
-  const [waiting, setWaiting] = useState(false);
-  const cancelWait = useRef<(() => void) | null>(null);
-
-  useEffect(() => {
-    const load = () =>
-      getCloudStatus()
-        .then(setStatus)
-        .catch(() => setStatus({ signed_in: false, account: "", user_id: "" }));
-    load();
-    window.addEventListener(CLOUD_CHANGED, load);
-    return () => {
-      window.removeEventListener(CLOUD_CHANGED, load);
-      cancelWait.current?.();
-    };
-  }, []);
-
-  const signIn = async () => {
-    setWaiting(true);
-    await cloudLogin().catch(() => {});
-    cancelWait.current?.();
-    cancelWait.current = waitForCloudSignIn((s) => {
-      setWaiting(false);
-      if (s) setStatus(s);
-      if (s?.signed_in) announceCloudChanged();
-    });
-  };
-  const signOut = async () => {
-    await cloudLogout().catch(() => {});
-    announceCloudChanged();
-  };
-
-  return (
-    <div className={CARD + " p-4"} data-testid="cloud-signin-card">
-      <div className={FIELD_LABEL}>{t("settingsx.starsea_cloud")}</div>
-      {status === null ? (
-        <div className="text-meta text-muted mt-2">{t("settingsx.account.checking_signin")}</div>
-      ) : status.signed_in ? (
-        <div className="mt-2 flex items-center gap-3">
-          <span className="w-8 h-8 rounded-full bg-accentSoft text-accent grid place-items-center text-ui font-semibold">
-            {(status.account || "?").slice(0, 1).toUpperCase()}
-          </span>
-          <span className="text-ui text-ink min-w-0 truncate">{status.account}</span>
-          <button className={BTN_BORDERED + " ml-auto"} onClick={() => void signOut()}>
-            {t("sidebar.sign_out")}
-          </button>
-        </div>
-      ) : (
-        <>
-          <div className={FIELD_HELP}>
-            {t("settingsx.account.signin_help")}
-          </div>
-          <button
-            className={BTN_ACCENT + " mt-3"}
-            onClick={() => void signIn()}
-            disabled={waiting}
-            data-testid="account-page-sign-in"
-          >
-            {waiting ? t("cloud.check_browser") : t("cloud.sign_in")}
-          </button>
-        </>
-      )}
     </div>
   );
 }

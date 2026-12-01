@@ -172,7 +172,7 @@ from ..inbox import VIS_INBOX, VIS_INLINE, args_preview
 from ..permissions import Mode
 from ..providers import AssistantTurn
 from .. import toolchain
-from .. import mysync as _mysync
+from .. import account as _account
 
 
 def _session_sandbox(engine: Any) -> dict[str, Any]:
@@ -2751,37 +2751,83 @@ def create_app(manager: SessionManager) -> FastAPI:
         # Composer: show the context-window fill bar, or just the popover (owner ask).
         return manager.set_context_bar((body or {}).get("context_bar", True))
 
-    # -- self-hosted sync (sessions + settings; secrets stay local) --------------
-    @app.get("/v1/mysync/status")
-    def mysync_status() -> dict[str, Any]:
-        return _mysync.status(manager.secrets)
+    # -- self-hosted account: login, profile fields, per-day token totals --------
+    # What the account service sees is a username, four display fields and one
+    # integer per day. Conversations and keys never leave this machine.
+    @app.get("/v1/account/status")
+    def account_status() -> dict[str, Any]:
+        return _account.status(manager.secrets)
 
-    @app.post("/v1/mysync/login")
-    async def mysync_login(body: dict) -> dict[str, Any]:
+    @app.post("/v1/account/register")
+    async def account_register(body: dict) -> dict[str, Any]:
         b = body or {}
         try:
-            st = await asyncio.to_thread(
-                _mysync.login,
+            await asyncio.to_thread(
+                _account.register,
                 manager.secrets,
                 b.get("server", ""),
                 b.get("username", ""),
                 b.get("password", ""),
-                bool(b.get("register")),
+                b.get("invite", ""),
+            )
+            return {"ok": True}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    @app.post("/v1/account/login")
+    async def account_login(body: dict) -> dict[str, Any]:
+        b = body or {}
+        try:
+            st = await asyncio.to_thread(
+                _account.login,
+                manager.secrets,
+                b.get("server", ""),
+                b.get("username", ""),
+                b.get("password", ""),
             )
             return {"ok": True, **st}
         except Exception as exc:  # surface the message, never a stack trace
             return {"ok": False, "error": str(exc)}
 
-    @app.post("/v1/mysync/logout")
-    async def mysync_logout() -> dict[str, Any]:
-        return await asyncio.to_thread(_mysync.logout, manager.secrets)
+    @app.post("/v1/account/logout")
+    async def account_logout() -> dict[str, Any]:
+        return await asyncio.to_thread(_account.logout, manager.secrets)
 
-    @app.post("/v1/mysync/sync")
-    async def mysync_now() -> dict[str, Any]:
+    @app.get("/v1/account/me")
+    async def account_me() -> dict[str, Any]:
         try:
-            return await asyncio.to_thread(
-                _mysync.sync, manager.secrets, manager.session_store
+            prof = await asyncio.to_thread(_account.me, manager.secrets)
+            return {"ok": True, "profile": prof}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    @app.post("/v1/account/profile")
+    async def account_profile(body: dict) -> dict[str, Any]:
+        b = body or {}
+        try:
+            prof = await asyncio.to_thread(
+                _account.set_profile,
+                manager.secrets,
+                b.get("nickname"),
+                b.get("avatar"),
+                b.get("label"),
+                b.get("bio"),
             )
+            # mirror the two fields the sidebar already reads, so it keeps working offline
+            manager.set_profile(prof.get("nickname", ""), prof.get("avatar", ""))
+            return {"ok": True, "profile": prof}
+        except Exception as exc:
+            return {"ok": False, "error": str(exc)}
+
+    @app.get("/v1/account/stats")
+    async def account_stats() -> dict[str, Any]:
+        """Refresh this machine's day totals, then read the account's numbers back."""
+        try:
+            days = await asyncio.to_thread(
+                manager.audit_store.usage_by_day, days=_account.STAT_WINDOW_DAYS
+            )
+            stats = await asyncio.to_thread(_account.stats, manager.secrets, days)
+            return {"ok": True, **stats}
         except Exception as exc:
             return {"ok": False, "error": str(exc)}
 

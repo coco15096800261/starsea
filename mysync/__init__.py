@@ -1,1 +1,0 @@
-"""Starsea self-hosted sync (sessions + settings; never secrets)."""

@@ -6173,6 +6173,8 @@ class SessionManager:
             "experimental_connectors": experimental_enabled(self.secrets),
             "surfaces": self._surfaces(),
             "nav_layout": self._nav_layout(),
+            # Local identity for the sidebar's account row.
+            **self.profile(),
             "sessions_peek": self.sessions_peek(),
             "context_bar": self.context_bar(),
             # #611: collapse/hide the live thinking stream while a turn runs (OFF by default so
@@ -6230,6 +6232,39 @@ class SessionManager:
         self._prefs["nav_layout"] = value
         self._save_prefs()
         return {"ok": True, "nav_layout": value}
+
+    # prefs.json is a settings file, not a blob store — the GUI downscales before
+    # sending, so this only guards a client that ignores that.
+    MAX_AVATAR_CHARS = 400_000
+
+    def profile(self) -> dict[str, Any]:
+        """The local identity: what the sidebar's account row shows. No account, no
+        sign-in — purely a name and an avatar the user picks for themselves."""
+        return {
+            "display_name": str(self._prefs.get("display_name") or ""),
+            "avatar": str(self._prefs.get("avatar") or ""),
+        }
+
+    def set_profile(self, display_name: Any, avatar: Any) -> dict[str, Any]:
+        """Update the local profile. ``None`` leaves a field alone; empty string clears it."""
+        if display_name is not None:
+            name = str(display_name).strip()[:40]
+            if name:
+                self._prefs["display_name"] = name
+            else:
+                self._prefs.pop("display_name", None)
+        if avatar is not None:
+            data = str(avatar)
+            if not data:
+                self._prefs.pop("avatar", None)
+            elif not data.startswith("data:image/"):
+                return {"ok": False, "error": "头像必须是图片"}
+            elif len(data) > self.MAX_AVATAR_CHARS:
+                return {"ok": False, "error": "头像太大，选一张小一点的"}
+            else:
+                self._prefs["avatar"] = data
+        self._save_prefs()
+        return {"ok": True, **self.profile()}
 
     DEFAULT_SESSIONS_PEEK = 5
 

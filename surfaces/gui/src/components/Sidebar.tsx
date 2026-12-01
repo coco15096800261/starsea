@@ -11,6 +11,7 @@ import {
   getSettings,
   isCloudMode,
   PERSONAS_CHANGED,
+  PROFILE_CHANGED,
   setNavLayout,
   type Automation,
   type CloudStatus,
@@ -162,6 +163,9 @@ interface Props {
   onOpenIntegrations: () => void;
   onOpenLog: () => void;
   onOpenUsage: () => void;
+  // The account's own page (token totals + display fields). Optional so a surface
+  // without an account can leave it out.
+  onOpenProfile?: () => void;
   // Remote homes (UX-045): at least one machine is enrolled — unlocks the
   // Machine grouping entry. Row badges key off each session's own tag.
   hasMachines?: boolean;
@@ -301,19 +305,26 @@ export function Sidebar(props: Props) {
   const [layout, setLayout] = useState<"flat" | "grouped" | "machine">(defaultLayout);
   // Sessions shown per group before "Show more" — Settings ▸ Appearance ▸ Sidebar.
   const [peek, setPeek] = useState(5);
+  // The local identity (Settings ▸ Account): a name and an avatar, no account behind it.
+  const [identity, setIdentity] = useState({ display_name: "", avatar: "" });
   useEffect(() => {
-    getSettings()
-      .then((s) => {
-        setLayout(
-          s.nav_layout === "grouped" || s.nav_layout === "machine"
-            ? s.nav_layout
-            : s.nav_layout === "flat"
-              ? "flat"
-              : defaultLayout,
-        );
-        if (s.sessions_peek) setPeek(s.sessions_peek);
-      })
-      .catch(() => {});
+    const load = () =>
+      getSettings()
+        .then((s) => {
+          setLayout(
+            s.nav_layout === "grouped" || s.nav_layout === "machine"
+              ? s.nav_layout
+              : s.nav_layout === "flat"
+                ? "flat"
+                : defaultLayout,
+          );
+          if (s.sessions_peek) setPeek(s.sessions_peek);
+          setIdentity({ display_name: s.display_name || "", avatar: s.avatar || "" });
+        })
+        .catch(() => {});
+    load();
+    window.addEventListener(PROFILE_CHANGED, load);
+    return () => window.removeEventListener(PROFILE_CHANGED, load);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const setGroupBy = (next: "flat" | "grouped" | "machine") => {
@@ -398,6 +409,9 @@ export function Sidebar(props: Props) {
     ? accountEmail.split("@")[0].replace(/^./, (c) => c.toUpperCase())
     : "";
   const accountSignedIn = Boolean(hostedActor) || Boolean(cloud?.signed_in);
+  // With no cloud identity the row shows the local profile; empty falls back to "Local".
+  const rowName = accountSignedIn ? accountName : identity.display_name;
+  const rowAvatar = accountSignedIn ? "" : identity.avatar;
 
   // Roll the per-session attention/liveness up to the persona header and the footer Inbox: the
   // accent count bubbles (sum), the liveness dot aggregates (working wins over sleeping).
@@ -1269,6 +1283,9 @@ export function Sidebar(props: Props) {
                   </div>
                 ) : null}
                 {appMenuItem("plug", t("nav.connectors"), props.onOpenIntegrations, props.integrationsActive)}
+                {props.onOpenProfile
+                  ? appMenuItem("user", t("sidebar.profile"), props.onOpenProfile)
+                  : null}
                 <div className="h-px bg-line my-1 mx-2" />
                 {appMenuItem(
                   "gear",
@@ -1303,21 +1320,35 @@ export function Sidebar(props: Props) {
             }}
             aria-haspopup="menu"
             aria-expanded={appMenuOpen}
-            aria-label={accountSignedIn ? t("sidebar.account_aria", { email: accountEmail }) : t("sidebar.account_not_signed_in_aria")}
+            aria-label={
+              accountSignedIn
+                ? t("sidebar.account_aria", { email: accountEmail })
+                : rowName
+                  ? t("sidebar.account_local_aria", { name: rowName })
+                  : t("sidebar.account_not_signed_in_aria")
+            }
           >
             <span
               className={
-                "w-6 h-6 rounded-full grid place-items-center text-label font-semibold shrink-0 " +
+                "w-6 h-6 rounded-full overflow-hidden grid place-items-center text-label font-semibold shrink-0 " +
                 (accountSignedIn
                   ? "bg-accentSoft text-accent"
-                  : "bg-panel text-faint border border-line")
+                  : rowAvatar
+                    ? "border border-line"
+                    : "bg-panel text-faint border border-line")
               }
               aria-hidden
             >
-              {accountSignedIn ? accountName.slice(0, 1).toUpperCase() : "?"}
+              {rowAvatar ? (
+                <img src={rowAvatar} alt="" className="w-full h-full object-cover" />
+              ) : rowName ? (
+                rowName.slice(0, 1).toUpperCase()
+              ) : (
+                "?"
+              )}
             </span>
-            <span className={"truncate " + (accountSignedIn ? "" : "text-muted")}>
-              {accountSignedIn ? accountName : t("sidebar.local_only")}
+            <span className={"truncate " + (rowName ? "" : "text-muted")}>
+              {rowName || t("sidebar.local_only")}
             </span>
             {accountSignedIn && (
               <span

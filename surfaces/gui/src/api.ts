@@ -1221,6 +1221,9 @@ export interface ModelSettings {
   // bounded per-persona cards. Defaults to "flat" (absent → flat) so the GUI is robust to an older
   // backend that hasn't shipped the field yet.
   nav_layout?: "flat" | "grouped" | "machine";
+  // Local identity: what the sidebar account row shows instead of "Local".
+  display_name?: string;
+  avatar?: string; // downscaled data URL, "" when unset
   // Sidebar: sessions shown per group before "Show more" (default 5, 1–50).
   sessions_peek?: number;
   // Composer: show the context-window fill bar (default FALSE; absent → the chip shows
@@ -4999,49 +5002,97 @@ export async function findStepByCall(sessionId: string, callId: string): Promise
   return null;
 }
 
-// -- self-hosted sync (sessions + settings; secrets never leave the machine) -----
-export interface MySyncStatus {
-  configured: boolean;
+// -- self-hosted account: login, profile fields, per-day token totals ------------
+// Fired when the display identity changes (an account profile save), so the sidebar's
+// account row refetches its mirrored copy from prefs instead of waiting for a reload.
+export const PROFILE_CHANGED = "coworker:profile-changed";
+export function announceProfileChanged() {
+  window.dispatchEvent(new CustomEvent(PROFILE_CHANGED));
+}
+
+export interface AccountStatus {
+  signed_in: boolean;
   server: string;
-  username: string;
-  last_sync: number;
+  account: string;
+  last_push: number;
+  device: string;
 }
 
-export interface MySyncResult {
-  ok: boolean;
-  error?: string;
-  pushed_sessions?: number;
-  pushed_settings?: number;
-  pulled_sessions?: number;
-  pulled_settings?: number;
-  last_sync?: number;
+export interface AccountProfile {
+  account: string;
+  nickname: string;
+  avatar: string;
+  label: string;
+  bio: string;
 }
 
-export async function getMySyncStatus(): Promise<MySyncStatus> {
-  const res = await fetch(`${httpBase()}/v1/mysync/status`);
+export interface AccountStats {
+  total_1y: number;
+  peak_day: string;
+  peak_tokens: number;
+  streak_days: number;
+  active_days: number;
+  window_start: string;
+  devices: number;
+}
+
+export async function getAccountStatus(): Promise<AccountStatus> {
+  const res = await fetch(`${httpBase()}/v1/account/status`);
   return res.json();
 }
 
-export async function mySyncLogin(
+export async function accountRegister(
   server: string,
   username: string,
   password: string,
-  register = false,
-): Promise<MySyncStatus & { ok: boolean; error?: string }> {
-  const res = await fetch(`${httpBase()}/v1/mysync/login`, {
+  invite: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const res = await fetch(`${httpBase()}/v1/account/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ server, username, password, register }),
+    body: JSON.stringify({ server, username, password, invite }),
   });
   return res.json();
 }
 
-export async function mySyncLogout(): Promise<MySyncStatus> {
-  const res = await fetch(`${httpBase()}/v1/mysync/logout`, { method: "POST" });
+export async function accountLogin(
+  server: string,
+  username: string,
+  password: string,
+): Promise<{ ok: boolean; error?: string } & Partial<AccountStatus>> {
+  const res = await fetch(`${httpBase()}/v1/account/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ server, username, password }),
+  });
   return res.json();
 }
 
-export async function mySyncNow(): Promise<MySyncResult> {
-  const res = await fetch(`${httpBase()}/v1/mysync/sync`, { method: "POST" });
+export async function accountLogout(): Promise<AccountStatus> {
+  const res = await fetch(`${httpBase()}/v1/account/logout`, { method: "POST" });
+  return res.json();
+}
+
+export async function getAccountMe(): Promise<{ ok: boolean; error?: string; profile?: AccountProfile }> {
+  const res = await fetch(`${httpBase()}/v1/account/me`);
+  return res.json();
+}
+
+export async function saveAccountProfile(input: {
+  nickname: string;
+  avatar: string;
+  label: string;
+  bio: string;
+}): Promise<{ ok: boolean; error?: string; profile?: AccountProfile }> {
+  const res = await fetch(`${httpBase()}/v1/account/profile`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  return res.json();
+}
+
+export async function getAccountStats(): Promise<({ ok: true } & AccountStats) | { ok: false; error?: string }> {
+  const res = await fetch(`${httpBase()}/v1/account/stats`);
   return res.json();
 }

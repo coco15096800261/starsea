@@ -259,6 +259,29 @@ class AuditStore:
             "decided": len(decided), "matched": matched,
         }
 
+    def usage_by_day(self, *, days: int = 365) -> list[dict[str, Any]]:
+        """Per-day token totals over the last `days`, bucketed into the machine's local day.
+
+        ``recordings.db``'s ``turn_usage`` ledger is pruned after 90 days; these rows are
+        never deleted, so this is the only source that reaches back a year. The sum follows
+        the usage page's rule: fresh input + cache read + cache write + output.
+        """
+        with self._lock:
+            rows = self._conn.execute(
+                """
+                SELECT strftime('%Y-%m-%d', timestamp, 'localtime') AS day,
+                       COALESCE(SUM(tokens_in + tokens_out + cache_read + cache_write), 0)
+                           AS tokens
+                FROM audit_events
+                WHERE stage = 'usage'
+                  AND timestamp >= datetime('now', ?)
+                GROUP BY day
+                ORDER BY day
+                """,
+                (f"-{int(days) - 1} days",),
+            ).fetchall()
+        return [{"day": r["day"], "tokens": int(r["tokens"] or 0)} for r in rows]
+
     def list(
         self,
         *,

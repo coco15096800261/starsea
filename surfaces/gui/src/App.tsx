@@ -97,6 +97,7 @@ import { RightRail } from "./components/RightRail";
 import { SettingsView, type SetTab } from "./components/SettingsView";
 import { PersonaView } from "./components/PersonaView";
 import { AuditView } from "./components/AuditView";
+import { ProfileView } from "./components/ProfileView";
 import { useSessionFooters } from "./components/TurnFooter";
 import { InboxView } from "./components/InboxView";
 import {
@@ -403,7 +404,7 @@ export function App() {
   // OPE-238: Activity opened on one tool call's audit rows (unset = all activity).
   const [auditCallId, setAuditCallId] = useState<string | undefined>(undefined);
   const [surface, setSurface] = useState<
-    "session" | "scheduled" | "audit" | "inbox" | "persona" | "settings"
+    "session" | "scheduled" | "audit" | "inbox" | "persona" | "settings" | "profile"
   >("session");
   // The active session rides the URL (#/s/{id}) so refresh and bookmarks
   // come back here. Deep-link intent (approve) wins until consumed, and the
@@ -2248,6 +2249,7 @@ export function App() {
           setActivityTab("usage");
           setSurface("audit");
         }}
+        onOpenProfile={() => setSurface("profile")}
         scheduledActive={surface === "scheduled"}
         integrationsActive={surface === "settings" && settingsTab === "connectors"}
         collapsed={navCollapsed}
@@ -2266,6 +2268,7 @@ export function App() {
           key={settingsTab}
           initialTab={settingsTab}
           onBack={() => setSurface("session")}
+          onOpenProfile={() => setSurface("profile")}
           onSandboxProviderChanged={(ids) => {
             // The session on screen was built under the old sandbox rule: reconnect, so
             // the server rebuilds it under the new one (or refuses it with the reason).
@@ -2294,6 +2297,8 @@ export function App() {
             );
           }}
         />
+      ) : surface === "profile" ? (
+        <ProfileView onOpenSettings={() => openSettings("account")} />
       ) : surface === "audit" ? (
         <AuditView callId={auditCallId} page={auditCallId ? "log" : activityTab} onOpenTurn={openTurnSteps}
           onOpenPersona={(id) => openPersona(id, "activity")} />

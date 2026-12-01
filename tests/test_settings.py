@@ -68,6 +68,32 @@ def test_settings_rest_roundtrip(tmp_path, monkeypatch):
     )
 
 
+def test_profile_mirror_rules(tmp_path, monkeypatch):
+    """The account service owns the display fields; prefs keeps a copy so the
+    sidebar's account row works offline. Empty clears, None leaves alone, a
+    non-image avatar is refused."""
+    from coworker.server.manager import SessionManager
+
+    monkeypatch.setenv("STARSEA_STATE_DIR", str(tmp_path / "state"))
+    data_dir = tmp_path / "data"
+    manager = SessionManager(data_dir=data_dir)
+    assert manager.profile() == {"display_name": "", "avatar": ""}
+
+    saved = manager.set_profile("  法平 ", "data:image/webp;base64,AAAA")
+    assert saved["ok"] is True and saved["display_name"] == "法平"
+    assert manager.get_settings()["display_name"] == "法平"
+
+    assert manager.set_profile(None, "not-an-image")["ok"] is False
+    assert manager.profile()["display_name"] == "法平"
+
+    cleared = manager.set_profile(None, "")
+    assert cleared["avatar"] == "" and cleared["display_name"] == "法平"
+    assert SessionManager(data_dir=data_dir).profile() == {
+        "display_name": "法平",
+        "avatar": "",
+    }
+
+
 def test_default_model_and_onboarding_persist(tmp_path, monkeypatch):
     from fastapi.testclient import TestClient
 
