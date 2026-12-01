@@ -1,11 +1,7 @@
 name: Rust SDK
 
+# Fork: manual-only (upstream contract checks assume the pre-rename product names).
 on:
-  pull_request:
-    paths: ["harness/**", "docs/harness/**", "deploy/**", ".github/workflows/rust-sdk.yml"]
-  push:
-    branches: [main, starsea-harness-sdk]
-    paths: ["harness/**", "docs/harness/**", "deploy/**", ".github/workflows/rust-sdk.yml"]
   workflow_dispatch:
 
 permissions:

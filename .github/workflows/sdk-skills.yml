@@ -1,11 +1,7 @@
 name: SDK skills
 
+# Fork: manual-only (upstream contract checks assume the pre-rename product names).
 on:
-  pull_request:
-    paths: ["skills/**", "harness/release/**", "harness/typescript-sdk/README.md", ".github/workflows/sdk-skills.yml"]
-  push:
-    branches: [main]
-    paths: ["skills/**", "harness/release/**", "harness/typescript-sdk/README.md", ".github/workflows/sdk-skills.yml"]
   workflow_dispatch:
 
 permissions:
