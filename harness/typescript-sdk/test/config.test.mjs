@@ -50,17 +50,17 @@ for (const kind of ["directory", "file", "resources"])
   test(`bundled executable discovery: ${kind}`, async (t) => {
     const root = await mkdtemp(join(tmpdir(), "ow-sdk-path-"));
     const original = process.argv[1],
-      environment = process.env.OPENWORKER_EXECUTABLE;
+      environment = process.env.STARSEA_EXECUTABLE;
     const resources = Object.getOwnPropertyDescriptor(process, "resourcesPath");
     t.after(async () => {
       process.argv[1] = original;
-      if (environment === undefined) delete process.env.OPENWORKER_EXECUTABLE;
-      else process.env.OPENWORKER_EXECUTABLE = environment;
+      if (environment === undefined) delete process.env.STARSEA_EXECUTABLE;
+      else process.env.STARSEA_EXECUTABLE = environment;
       if (resources) Object.defineProperty(process, "resourcesPath", resources);
       else delete process.resourcesPath;
       await rm(root, { recursive: true, force: true });
     });
-    delete process.env.OPENWORKER_EXECUTABLE;
+    delete process.env.STARSEA_EXECUTABLE;
     const bin = join(root, "bin");
     await mkdir(bin);
     const runtime = join(

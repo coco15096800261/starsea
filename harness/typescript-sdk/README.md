@@ -9,7 +9,7 @@ Starsea manages the agent loop.
 ## Install
 
 ```sh
-npm install @openworkerai/harness-sdk
+npm install https://github.com/coco15096800261/starsea/releases/download/sdk-v0.1.0-beta.5/starsea-harness-sdk-0.1.0-beta.5.tgz
 ```
 
 Requires Node.js 20+ and ESM. This documentation-only client release uses the
@@ -25,7 +25,7 @@ environment or a private env file. Use an exact model ID available to your accou
 
 ```typescript
 import { resolve } from 'node:path';
-import { Harness } from '@openworkerai/harness-sdk';
+import { Harness } from 'starsea-harness-sdk';
 
 const model = process.env.OPENWORKER_MODEL;
 if (!model) throw new Error('Set OPENWORKER_MODEL');

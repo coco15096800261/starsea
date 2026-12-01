@@ -26,12 +26,12 @@ export function resolveOptions(
     .resourcesPath;
   const filename =
     process.platform === "win32"
-      ? "openworker-harness.exe"
-      : "openworker-harness";
+      ? "starsea-harness.exe"
+      : "starsea-harness";
   let packaged = false;
   const executable =
     options.executable ??
-    process.env.OPENWORKER_EXECUTABLE ??
+    process.env.STARSEA_EXECUTABLE ??
     [
       resources && join(resources, filename),
       join(entry, filename),

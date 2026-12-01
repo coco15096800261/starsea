@@ -2,7 +2,7 @@ import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import { Service } from "@openworkerai/harness-sdk";
+import { Service } from "starsea-harness-sdk";
 
 // In a hosted app this catalog comes from the signed-in user's project store.
 // Project IDs stay stable across process restarts. Workspace IDs needn't.

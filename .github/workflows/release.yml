@@ -30,9 +30,9 @@
 
 name: Release
 
+# Fork: manual-only. `harness-packages.yml` builds the SDK artifacts; this workflow's
+# upstream signing/notarization steps assume the pre-rename product and CI secrets.
 on:
-  push:
-    tags: ["v*", "app-v*"]
   workflow_dispatch:
 
 defaults:
