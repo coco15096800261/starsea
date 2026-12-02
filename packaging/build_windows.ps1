@@ -37,6 +37,38 @@ $Gui      = Join-Path $Platform "surfaces\gui"
 $Venv     = Join-Path $Platform ".venv"
 $PyInst   = Join-Path $Venv "Scripts\pyinstaller.exe"
 
+# Updater signing key. build_dmg.sh sources an env file on mac; here pick the key up
+# automatically from .starsea-updater next to the repo so local releases are signed
+# without extra setup (keyless builds strand installs without auto-update).
+if (-not $env:TAURI_SIGNING_PRIVATE_KEY -and -not $env:TAURI_SIGNING_PRIVATE_KEY_PATH) {
+    $KeyDir = Join-Path (Split-Path -Parent $Platform) ".starsea-updater"
+    $Key    = Join-Path $KeyDir "starsea-updater.key"
+    if (Test-Path $Key) {
+        # The bundler's signing step only reads TAURI_SIGNING_PRIVATE_KEY (the key body).
+        # The _PATH form works for `tauri signer sign` but is ignored during a build.
+        $env:TAURI_SIGNING_PRIVATE_KEY = (Get-Content -Raw $Key).Trim()
+        $Pw = Join-Path $KeyDir ".pw"
+        if (Test-Path $Pw) {
+            $env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = (Get-Content -Raw $Pw).Trim()
+        }
+        Write-Host "    updater signing key: $Key" -ForegroundColor DarkGray
+    }
+}
+
+# bindgen (whisper-rs-sys) needs libclang. The venv already ships it as the `libclang`
+# wheel, but bindgen only finds it through LIBCLANG_PATH — set it here so a release
+# builds the same way no matter what the caller's shell profile happens to export.
+$LibClang = Join-Path $Venv "Lib\site-packages\clang\native"
+if (-not $env:LIBCLANG_PATH -and (Test-Path (Join-Path $LibClang "libclang.dll"))) {
+    $env:LIBCLANG_PATH = $LibClang
+    Write-Host "    libclang: $LibClang" -ForegroundColor DarkGray
+}
+
+# whisper-rs-sys shells out to cmake, and the venv ships cmake (the pip `cmake` wheel).
+# A shell that never activated the venv has no Scripts dir on PATH and dies with
+# "is `cmake` not installed?", so put it there explicitly.
+$env:PATH = "$Venv\Scripts;${env:PATH}"
+
 function Require-Cmd($name) {
     if (-not (Get-Command $name -ErrorAction SilentlyContinue)) {
         throw "Required tool '$name' not found on PATH. See the prerequisites in this script's header."
@@ -87,7 +119,7 @@ Write-Host "==> [3/3] tauri build (--bundles $Bundles)" -ForegroundColor Cyan
 # the overlay so dev builds keep working; keyless RELEASES strand installs without
 # auto-update.
 $UpdaterArgs = @()
-if ($env:TAURI_SIGNING_PRIVATE_KEY) {
+if ($env:TAURI_SIGNING_PRIVATE_KEY -or $env:TAURI_SIGNING_PRIVATE_KEY_PATH) {
     # Pass the overlay as a FILE: inline JSON loses its quotes through the
     # PowerShell -> npm.cmd -> cmd hop ("key must be a string", v0.1.3 run).
     $Overlay = Join-Path ([IO.Path]::GetTempPath()) "ocw-updater-overlay.json"

@@ -3,8 +3,12 @@
 
 Run by the release CI job after all platform builds are staged in one directory:
 
+    python3 make_update_manifest.py --version 0.1.2 --base-url \
+        https://starsea.qingteng.xin/releases --dist dist/ --out dist/latest.json
+
+    # or, for assets sitting on a GitHub release:
     python3 make_update_manifest.py --version 0.1.2 --tag v0.1.2 \
-        --repo andrewyng/aisuite --dist dist/ --out dist/latest.json
+        --repo coco15096800261/starsea --dist dist/ --out dist/latest.json
 
 Looks for the updater artifacts by their STABLE names (the same names release.yml
 uploads):
@@ -13,15 +17,15 @@ uploads):
     Starsea-macos-x64.app.tar.gz(.sig)     -> platforms["darwin-x86_64"]
     Starsea-windows-setup.exe(.sig)        -> platforms["windows-x86_64"]
 
-URLs point at the TAG-pinned GitHub download path (releases/download/<tag>/<asset>),
-never at `latest/` — a manifest must reference exactly the artifacts it shipped with,
-or a half-published release would mix versions. Platforms whose artifact or .sig is
+With --base-url the assets are looked up by name under that URL (self-hosted); with
+--repo/--tag they resolve to the TAG-pinned GitHub download path
+(releases/download/<tag>/<asset>). Never at `latest/` — a manifest must reference
+exactly the artifacts it shipped with, or a half-published release would mix versions. Platforms whose artifact or .sig is
 missing are SKIPPED with a warning (e.g. a mac-only hotfix release), so shipped apps
 on other platforms simply see no update rather than a broken one.
 
-The desktop app finds this file through https://download.openworker.com/latest.json
-(branded redirect) falling back to the repo's releases/latest/download/latest.json —
-see tauri.conf.json `plugins.updater.endpoints`.
+The desktop app fetches it from the single endpoint compiled into its
+tauri.conf.json `plugins.updater.endpoints`.
 """
 
 from __future__ import annotations
@@ -44,9 +48,13 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--version", required=True, help="bare version, e.g. 0.1.2")
     ap.add_argument(
-        "--tag", required=True, help="git tag the assets live under, e.g. v0.1.2"
+        "--tag", help="git tag the assets live under, e.g. v0.1.2 (with --repo)"
     )
-    ap.add_argument("--repo", required=True, help="owner/name, e.g. andrewyng/aisuite")
+    ap.add_argument("--repo", help="owner/name, e.g. coco15096800261/starsea")
+    ap.add_argument(
+        "--base-url",
+        help="self-hosted download base, e.g. https://starsea.qingteng.xin/releases",
+    )
     ap.add_argument(
         "--dist", required=True, type=pathlib.Path, help="staged artifacts dir"
     )
@@ -55,6 +63,14 @@ def main() -> int:
         "--notes", default="", help="release notes line shown in the update prompt"
     )
     args = ap.parse_args()
+
+    if args.base_url:
+        base = args.base_url.rstrip("/") + "/"
+    elif args.repo and args.tag:
+        base = f"https://github.com/{args.repo}/releases/download/{args.tag}/"
+    else:
+        print("error: pass --base-url, or both --repo and --tag", file=sys.stderr)
+        return 1
 
     platforms: dict[str, dict[str, str]] = {}
     for asset, platform in ARTIFACTS.items():
@@ -74,7 +90,7 @@ def main() -> int:
             continue
         platforms[platform] = {
             "signature": sig.read_text().strip(),
-            "url": f"https://github.com/{args.repo}/releases/download/{args.tag}/{asset}",
+            "url": f"{base}{asset}",
         }
 
     if not platforms:

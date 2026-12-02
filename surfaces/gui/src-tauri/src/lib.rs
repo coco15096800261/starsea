@@ -693,7 +693,8 @@ fn show_main(app: &tauri::AppHandle) {
 // else — no global plugin JS): check, background pre-download, install. Update
 // artifacts are minisign-verified against the pubkey in tauri.conf.json before
 // anything is installed; the manifest lives at the endpoints configured there
-// (download.openworker.com → GitHub Releases).
+// (https://starsea.qingteng.xin/releases/latest.json, published by
+// packaging/publish_windows_release.ps1).
 
 #[derive(serde::Serialize)]
 struct UpdateInfo {
