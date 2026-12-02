@@ -2758,22 +2758,6 @@ def create_app(manager: SessionManager) -> FastAPI:
     def account_status() -> dict[str, Any]:
         return _account.status(manager.secrets)
 
-    @app.post("/v1/account/register")
-    async def account_register(body: dict) -> dict[str, Any]:
-        b = body or {}
-        try:
-            await asyncio.to_thread(
-                _account.register,
-                manager.secrets,
-                b.get("server", ""),
-                b.get("username", ""),
-                b.get("password", ""),
-                b.get("invite", ""),
-            )
-            return {"ok": True}
-        except Exception as exc:
-            return {"ok": False, "error": str(exc)}
-
     @app.post("/v1/account/login")
     async def account_login(body: dict) -> dict[str, Any]:
         b = body or {}
@@ -2785,13 +2769,24 @@ def create_app(manager: SessionManager) -> FastAPI:
                 b.get("username", ""),
                 b.get("password", ""),
             )
+            # Pull the account's display fields right away, so the sidebar shows the
+            # name/avatar from the first moment instead of waiting for a profile save.
+            try:
+                prof = await asyncio.to_thread(_account.me, manager.secrets)
+                manager.set_profile(prof.get("nickname", ""), prof.get("avatar", ""))
+            except Exception:
+                pass  # the login itself succeeded; the mirror can catch up later
             return {"ok": True, **st}
         except Exception as exc:  # surface the message, never a stack trace
             return {"ok": False, "error": str(exc)}
 
     @app.post("/v1/account/logout")
     async def account_logout() -> dict[str, Any]:
-        return await asyncio.to_thread(_account.logout, manager.secrets)
+        st = await asyncio.to_thread(_account.logout, manager.secrets)
+        # The mirrored name/avatar belong to the account; signing out takes them with it,
+        # so the sidebar falls back to "Local" instead of showing a stale identity.
+        manager.set_profile("", "")
+        return st
 
     @app.get("/v1/account/me")
     async def account_me() -> dict[str, Any]:

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  accountLogout,
   announceProfileChanged,
   getAccountMe,
   getAccountStats,
@@ -39,6 +40,7 @@ export function ProfileView({ onOpenSettings }: { onOpenSettings: () => void }) 
   const [error, setError] = useState("");
   const [editing, setEditing] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
 
   const [nickname, setNickname] = useState("");
   const [label, setLabel] = useState("");
@@ -97,6 +99,23 @@ export function ProfileView({ onOpenSettings }: { onOpenSettings: () => void }) 
       setError(String(err));
     } finally {
       setBusy(false);
+    }
+  };
+
+  const signOut = async () => {
+    setSigningOut(true);
+    setError("");
+    try {
+      await accountLogout();
+      // The server forgets the token and the backend clears the mirrored name/avatar,
+      // so the sidebar drops back to "Local" as soon as it refetches.
+      announceProfileChanged();
+      await refreshStatus();
+      setEditing(false);
+    } catch (err) {
+      setError(String(err));
+    } finally {
+      setSigningOut(false);
     }
   };
 
@@ -266,6 +285,23 @@ export function ProfileView({ onOpenSettings }: { onOpenSettings: () => void }) 
                   {tile.note ? <div className="text-meta text-faint mt-0.5">{tile.note}</div> : null}
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className={CARD + " mt-5 p-4"} data-testid="profile-session">
+            <div className="flex items-center justify-between gap-4">
+              <div className="min-w-0">
+                <div className="text-ui font-medium text-ink">{t("profile.session_title")}</div>
+                <p className="text-meta text-muted mt-0.5">{t("profile.session_note")}</p>
+              </div>
+              <button
+                className={BTN_BORDERED + " text-warnInk"}
+                disabled={signingOut}
+                onClick={() => void signOut()}
+                data-testid="profile-sign-out"
+              >
+                {t("profile.sign_out")}
+              </button>
             </div>
           </div>
 

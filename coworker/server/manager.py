@@ -10325,6 +10325,23 @@ class SessionManager:
                     temperature=0.2,
                     max_tokens=self._AUTOTITLE_REASONING_MAX_TOKENS,
                 )
+            usage = getattr(turn, "usage", None)
+            if usage is not None:
+                # The engine audits its own round-trips; this one is the manager's call,
+                # so it is audited here — the profile's token totals must see it too
+                # (measured gap 2026-12-02: ~130 tokens per generated title).
+                self.audit_store.append(
+                    {
+                        "session_id": session_id,
+                        "stage": "usage",
+                        "status": "ok",
+                        "arguments": {"model": engine.model, "purpose": "title"},
+                        "tokens_in": int(getattr(usage, "input", 0) or 0),
+                        "tokens_out": int(getattr(usage, "output", 0) or 0),
+                        "cache_read": int(getattr(usage, "cache_read", 0) or 0),
+                        "cache_write": int(getattr(usage, "cache_write", 0) or 0),
+                    }
+                )
             raw = (getattr(turn, "text", None) or "").strip()
             # Sanitize: surrounding quotes off, whitespace collapsed, capped at 60.
             title = " ".join(raw.strip("\"'“”‘’`").split())

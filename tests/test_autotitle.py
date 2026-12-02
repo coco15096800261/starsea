@@ -11,6 +11,7 @@ import asyncio
 import time
 
 from coworker.providers import AssistantTurn, ModelCapabilities, ProviderClient
+from coworker.providers.base import TokenUsage
 from coworker.server.manager import SessionManager
 
 
@@ -149,6 +150,27 @@ async def test_sanitizes_and_rejects_absurd_output(tmp_path):
     mgr2, _ = _mgr(tmp_path / "b", [_text("ok")], ["x" * 90])
     await _turn(mgr2, "s8", "the login page 500s")
     assert mgr2.session_store.title_state("s8")["auto_title"] is None
+
+
+async def test_title_usage_is_audited_for_the_stats(tmp_path):
+    """The title call is the manager's own provider round-trip, outside the engine's
+    audit hook — it must be audited here or the profile page's token totals miss it."""
+
+    class UsageTitleProvider(TitleAwareProvider):
+        def complete(self, *, model, messages, tools=None, **settings):
+            if messages and "title chat sessions" in str(messages[0].get("content", "")):
+                return AssistantTurn(
+                    text="A Title",
+                    finish_reason="stop",
+                    usage=TokenUsage(input=10, output=5, cache_read=1, cache_write=0),
+                )
+            return self._chat.pop(0)
+
+    mgr = SessionManager(workspace=tmp_path, provider=UsageTitleProvider([_text("sure")], []))
+    await _turn(mgr, "s9", "hello there")
+
+    days = mgr.audit_store.usage_by_day()
+    assert days and days[-1]["tokens"] == 16  # 10 + 5 + 1 + 0
 
 
 def test_turn_start_titles_before_the_turn_completes(tmp_path):

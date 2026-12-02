@@ -110,6 +110,9 @@ def test_login_profile_and_stats_end_to_end(tmp_path, monkeypatch):
         assert stats["devices"] == 1
 
         assert client.post("/v1/account/logout").json()["signed_in"] is False
+        # the sidebar's mirrored identity goes with the account
+        assert manager.get_settings()["display_name"] == ""
+        assert manager.get_settings()["avatar"] == ""
         assert client.get("/v1/account/stats").json()["ok"] is False
     finally:
         server.should_exit = True

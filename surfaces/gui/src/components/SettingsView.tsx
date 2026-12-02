@@ -33,7 +33,6 @@ import {
   setWorkspaceTrusted,
   accountLogin,
   accountLogout,
-  accountRegister,
   getAccountStatus,
   type AccountStatus,
   type CompactionSettings,
@@ -53,6 +52,7 @@ import {
   isTauri,
   listenDictationDownloadProgress,
   markDictationTestPassed,
+  openExternal,
   pickFolder,
   setAutostart,
   setKeepAwake,
@@ -847,13 +847,14 @@ function PersonasSection({
 // Settings ▸ Account ▸ desktop. The account lives on a service the user hosts
 // themselves; signing in is what makes the profile page exist. Conversations and
 // keys stay on this machine — the service sees a username and a token.
+// One deployment, one address: it is a constant, not a field on the page.
+const ACCOUNT_SERVER = "https://starsea.qingteng.xin";
+
 function AccountCard({ onOpenProfile }: { onOpenProfile: () => void }) {
   const { t } = useTranslation();
   const [status, setStatus] = useState<AccountStatus | null>(null);
-  const [server, setServer] = useState("http://127.0.0.1:8788");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [invite, setInvite] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -861,7 +862,6 @@ function AccountCard({ onOpenProfile }: { onOpenProfile: () => void }) {
     getAccountStatus()
       .then((s) => {
         setStatus(s);
-        if (s.server) setServer(s.server);
         if (s.account) setUsername(s.account);
       })
       .catch(() => setStatus(null));
@@ -875,20 +875,11 @@ function AccountCard({ onOpenProfile }: { onOpenProfile: () => void }) {
     setBusy(true);
     setError("");
     try {
-      if (invite.trim()) {
-        const reg = await accountRegister(server, username, password, invite);
-        if (!reg.ok) {
-          setError(reg.error || t("account.register_failed"));
-          setBusy(false);
-          return;
-        }
-      }
-      const res = await accountLogin(server, username, password);
+      const res = await accountLogin(ACCOUNT_SERVER, username, password);
       if (!res.ok) {
         setError(res.error || t("account.sign_in_failed"));
       } else {
         setPassword("");
-        setInvite("");
         await refresh();
       }
     } catch (err) {
@@ -915,9 +906,6 @@ function AccountCard({ onOpenProfile }: { onOpenProfile: () => void }) {
     return (
       <div className={CARD + " p-4"} data-testid="account-signed-in">
         <div className={FIELD_LABEL}>{t("account.signed_in_as", { account: status.account })}</div>
-        <p className="text-meta text-muted mt-1">
-          {t("account.server_line", { server: status.server })}
-        </p>
         <div className="flex items-center gap-2 mt-3">
           <button className={BTN_ACCENT} onClick={onOpenProfile} data-testid="account-open-profile">
             {t("account.open_profile")}
@@ -937,15 +925,6 @@ function AccountCard({ onOpenProfile }: { onOpenProfile: () => void }) {
       <p className="text-meta text-muted mt-0.5 mb-3">{t("account.sub")}</p>
       <div className="grid gap-2 max-w-md">
         <label className="text-meta text-muted">
-          {t("account.server")}
-          <input
-            className={INPUT + " w-full mt-1"}
-            value={server}
-            placeholder={t("account.server_placeholder")}
-            onChange={(e) => setServer(e.target.value)}
-          />
-        </label>
-        <label className="text-meta text-muted">
           {t("account.username")}
           <input
             className={INPUT + " w-full mt-1"}
@@ -962,19 +941,17 @@ function AccountCard({ onOpenProfile }: { onOpenProfile: () => void }) {
             onChange={(e) => setPassword(e.target.value)}
           />
         </label>
-        <label className="text-meta text-muted">
-          {t("account.invite")}
-          <input
-            className={INPUT + " w-full mt-1"}
-            value={invite}
-            placeholder={t("account.invite_placeholder")}
-            onChange={(e) => setInvite(e.target.value)}
-          />
-        </label>
       </div>
       <div className="flex items-center gap-2 mt-3">
         <button className={BTN_ACCENT} disabled={busy} onClick={() => void run()} data-testid="account-sign-in-btn">
-          {invite.trim() ? t("account.register_and_sign_in") : t("account.sign_in")}
+          {t("account.sign_in")}
+        </button>
+        <button
+          className={BTN_BORDERED}
+          onClick={() => openExternal(ACCOUNT_SERVER)}
+          data-testid="account-go-register"
+        >
+          {t("account.go_register")}
         </button>
       </div>
       {error && <p className="text-ui text-warnInk mt-2">{error}</p>}

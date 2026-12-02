@@ -5041,20 +5041,6 @@ export async function getAccountStatus(): Promise<AccountStatus> {
   return res.json();
 }
 
-export async function accountRegister(
-  server: string,
-  username: string,
-  password: string,
-  invite: string,
-): Promise<{ ok: boolean; error?: string }> {
-  const res = await fetch(`${httpBase()}/v1/account/register`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ server, username, password, invite }),
-  });
-  return res.json();
-}
-
 export async function accountLogin(
   server: string,
   username: string,

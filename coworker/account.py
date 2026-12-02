@@ -48,29 +48,6 @@ def _headers(a: dict[str, Any]) -> dict[str, str]:
     return {"Authorization": f"Bearer {a.get('token', '')}"}
 
 
-def register(secrets: SecretStore, server: str, username: str, password: str, invite: str) -> dict[str, Any]:
-    """Open an account with an invite code. The code is what keeps a service that
-    faces the network from handing out accounts to whoever asks."""
-    server = (server or "").strip().rstrip("/")
-    username = (username or "").strip()
-    if not server or not username or not password:
-        raise RuntimeError("服务器地址、账号、密码都要填写")
-    if not (invite or "").strip():
-        raise RuntimeError("需要邀请码")
-    with httpx.Client(timeout=TIMEOUT) as client:
-        res = client.post(
-            f"{server}/api/register",
-            json={"username": username, "password": password, "invite": invite.strip()},
-        )
-    if res.status_code == 409:
-        raise RuntimeError("账号已存在，或邀请码已被用过")
-    if res.status_code == 403:
-        raise RuntimeError("邀请码不对")
-    if res.status_code >= 400:
-        raise RuntimeError(f"注册失败：{res.text[:200]}")
-    return {"ok": True}
-
-
 def login(secrets: SecretStore, server: str, username: str, password: str) -> dict[str, Any]:
     server = (server or "").strip().rstrip("/")
     username = (username or "").strip()
